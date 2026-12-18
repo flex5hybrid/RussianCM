@@ -24,6 +24,8 @@ internal sealed partial class CMUIncidentMap
         public Vector2? Position;
         public int HandIndex = -1;
         public int BodyIndex = -1;
+        public int OutfitIndex = -1;
+        public CMUSceneGear[] Worn = [];
         public byte Progress;
     }
 
@@ -54,11 +56,13 @@ internal sealed partial class CMUIncidentMap
             var index = _drawOrder.FindIndex(p => p.Track == track.Key);
             CMUSceneSymbol symbol;
             var prone = false;
+            CMUSceneGear[] worn = [];
             if (index >= 0 && _scene?.Actors != null &&
                 Array.Find(_scene.Actors, a => a.Track == track.Key) is { } actor)
             {
-                symbol = _scene.Symbols[_scene.Objects[actor.ObjectIndex * 2 + 1]];
+                symbol = _scene.Symbols[_scene.SymbolAt(actor.ObjectIndex)];
                 prone = actor.Prone;
+                worn = actor.Gear.Where(part => part.Hand == null).ToArray();
                 // The selected event has an exact sub-tile pose, even if it fell between two samples.
                 var pos = actor.ObjectIndex * 3;
                 if (sceneAt is { } time && _scene.Poses is { } poses && pos + 2 < poses.Length)
@@ -91,7 +95,7 @@ internal sealed partial class CMUIncidentMap
                 _drawOrder.Add(new PlacedSprite(uid, -1, Vector2.Zero, Angle.Zero, sprite.DrawDepth, track.Key));
                 symbol = new CMUSceneSymbol(track.Prototype, track.Name, track.Vehicle ? CMUSceneKind.Vehicle : CMUSceneKind.Mob);
             }
-            _moving[track.Key] = new Moving(track, symbol, prone);
+            _moving[track.Key] = new Moving(track, symbol, prone) { Worn = worn };
         }
         _summary = Loc.GetString("cmu-logs-replay-examine");
         Describe?.Invoke(_summary);
@@ -120,10 +124,12 @@ internal sealed partial class CMUIncidentMap
         {
             var fraction = (at - a.Millis) / (float) gap;
             position = Vector2.Lerp(start, end, fraction);
+            if (a.Progress > 0 && b.Progress >= a.Progress)
+                pose = a with { Progress = (byte) Math.Round(a.Progress + (b.Progress - a.Progress) * fraction) };
             if (vehicle)
             {
                 var turn = unchecked((sbyte) (b.Facing - a.Facing));
-                pose = a with { Facing = unchecked((byte) (a.Facing + (int) Math.Round(turn * fraction))) };
+                pose = pose with { Facing = unchecked((byte) (a.Facing + (int) Math.Round(turn * fraction))) };
             }
             return true;
         }
@@ -135,6 +141,7 @@ internal sealed partial class CMUIncidentMap
 
     internal void Seek(int at, CMUReplayCue? cue, int follow)
     {
+        var previous = _millis;
         _millis = at;
         _cue = cue;
         _following = follow;
@@ -158,12 +165,22 @@ internal sealed partial class CMUIncidentMap
                 _drawOrder[i] = entry with { Cell = cell, Offset = point - center, Facing = facing };
                 if (entry.Track == follow)
                     _camera = point;
+                if (moving.Track.Worn is { Length: > 0 } outfits)
+                {
+                    var outfit = Math.Max(0, HandIndexAt(outfits, at));
+                    if (outfit != moving.OutfitIndex)
+                    {
+                        ReplaceOutfit(entry.Uid, moving.Worn, outfits[outfit].Items);
+                        moving.Worn = outfits[outfit].Items;
+                        moving.OutfitIndex = outfit;
+                    }
+                }
                 if (moving.Track.Hands is { Length: > 0 } changes)
                 {
                     var handIndex = HandIndexAt(changes, at);
                     if (handIndex != moving.HandIndex)
                     {
-                        ReplaceHands(entry.Uid, changes[handIndex].Items);
+                        ReplaceHands(entry.Uid, handIndex < 0 ? [] : changes[handIndex].Items);
                         moving.HandIndex = handIndex;
                         changed = true;
                     }
@@ -205,14 +222,15 @@ internal sealed partial class CMUIncidentMap
         if (_moving.Count != 0)
             SortSprites();
         SyncBubbles();
-        if (changed && (_pinned ?? _hover) is { } selected)
+        if ((_pinned ?? _hover) is { } selected && (changed ||
+            _groundItems.Any(item => (previous >= item.Start && previous < item.End) != (at >= item.Start && at < item.End))))
             Describe?.Invoke(DescribeCell(selected));
     }
 
     internal static int HandIndexAt(CMUHandChange[] changes, int at)
     {
         var index = changes.Length - 1;
-        while (index > 0 && changes[index].Millis > at)
+        while (index >= 0 && changes[index].Millis > at)
             index--;
         return index;
     }

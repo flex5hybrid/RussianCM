@@ -14,14 +14,17 @@ public enum CMUPointRole : byte
 }
 
 [Serializable, NetSerializable]
-public sealed record CMURecordedSpeech(string Text, string? Style = null, string? LanguageIcon = null);
+public sealed record CMURecordedSpeech(string Text, string? Style = null, string? LanguageIcon = null,
+    string? Channel = null, string? Accent = null);
 
 [Serializable, NetSerializable]
 public readonly record struct CMULogPoint(int Map, int X, int Y, string Name, Guid? Player,
     int Track = 0,
     CMUPointRole Role = CMUPointRole.Other,
     CMURecordedSpeech? Speech = null,
-    float? Damage = null);
+    float? Damage = null,
+    // Fractional position in 1/32 tiles. Older recordings have only a tile.
+    ushort? Offset = null);
 
 [Serializable, NetSerializable]
 public sealed class CMUFollowFightRequest(int? round = null, int? logId = null, Guid? participant = null)

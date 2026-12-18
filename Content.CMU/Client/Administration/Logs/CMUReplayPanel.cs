@@ -30,13 +30,14 @@ internal sealed partial class CMUReplayPanel : BoxContainer
     private readonly Button _next = new() { Text = Loc.GetString("cmu-logs-next") };
     private readonly int _start;
     private readonly int _end;
+    private readonly int _forwardLimit;
+    private readonly int _reverseLimit;
     private int _active = -1;
     private bool _scroll;
     private bool _playing;
     private int _follow;
     private float _speed = 1;
     private float _cursor;
-    private float _hold;
     internal int Millis => (int) _cursor;
     internal bool Playing => _playing;
     internal int? ActiveEvent => _active >= 0 ? _clip.Cues[_active].Id : null;
@@ -58,7 +59,12 @@ internal sealed partial class CMUReplayPanel : BoxContainer
             _screen.ShowSpeech = settings.Speech;
             _screen.ShowActions = settings.Actions;
             _screen.ShowSubfloor = settings.Subfloor;
-            _feed.Visible = settings.Feed;
+            _share = settings.Share;
+            _hearing = settings.Hearing;
+            _history = settings.History;
+            _detached = settings.Detached;
+            _until = settings.Until;
+            _direction = settings.Direction;
         }
         _clip = clip;
         Orientation = LayoutOrientation.Vertical;
@@ -68,6 +74,24 @@ internal sealed partial class CMUReplayPanel : BoxContainer
         var samples = clip.Tracks.SelectMany(track => track.Samples).ToArray();
         _start = window?.Start ?? Math.Min((int) clip.Cues[0].Millis, samples.Length == 0 ? 0 : samples.Min(s => s.Millis));
         _end = window?.End ?? Math.Max((int) clip.Cues[^1].Millis, samples.Length == 0 ? 0 : samples.Max(s => s.Millis));
+        _forwardLimit = _end;
+        _reverseLimit = _start;
+        if (window != null && _follow > 0 && clip.Tracks.FirstOrDefault(t => t.Key == _follow) is { } followed)
+        {
+            // Ask for the next camera position while the tracked person is still in view.
+            // Keep a margin for fast vehicles and load in either playback direction.
+            foreach (var sample in followed.Samples)
+            {
+                const int margin = 5 * 32;
+                const int far = CMUIncidentReplay.MapWidth * 32 - margin;
+                if (sample.X >= margin && sample.Y >= margin && sample.X < far && sample.Y < far)
+                    continue;
+                if (sample.Millis > CMUIncidentReplay.SampleMs)
+                    _forwardLimit = Math.Min(_forwardLimit, sample.Millis);
+                else if (sample.Millis < -CMUIncidentReplay.SampleMs)
+                    _reverseLimit = Math.Max(_reverseLimit, sample.Millis);
+            }
+        }
         var top = new WrapContainer { SeparationOverride = 6, CrossSeparationOverride = 4 };
         top.AddChild(MakeButton("cmu-logs-return", back));
         top.AddChild(_prev);
@@ -100,7 +124,11 @@ internal sealed partial class CMUReplayPanel : BoxContainer
             status += " " + (window.SceneAt is { } time
                 ? Loc.GetString("cmu-logs-scene-at", ("time", ClockTime(window.Center + time)))
                 : Loc.GetString("cmu-logs-static"));
-        if (clip.Limited)
+        if (window != null && (scene == null || scene.Coverage?.Contains(false) == true))
+            status += " " + Loc.GetString("cmu-logs-coverage");
+        if (window?.ReferenceTerrain == true)
+            status += " " + Loc.GetString("cmu-logs-reference");
+        if (clip.Limited || scene?.Truncated == true)
             status += " " + Loc.GetString("cmu-logs-capped");
         var p = window?.Origin ?? anchor.Points![0];
         var where = Loc.GetString("cmu-logs-map", ("map", p.Map), ("x", p.X), ("y", p.Y));
@@ -115,6 +143,8 @@ internal sealed partial class CMUReplayPanel : BoxContainer
         _screen.SetScene(scene);
         _screen.StartMotion(clip.Tracks, clip.Cues, window == null ? (short) 0 : window.SceneAt);
         _screen.SetFlights(clip.Flights);
+        _screen.SetGround(clip.Ground);
+        _screen.Panned += () => _detached = true;
         _body.AddChild(_screen);
         var rows = new BoxContainer
         {
@@ -133,7 +163,8 @@ internal sealed partial class CMUReplayPanel : BoxContainer
             jump.OnPressed += _ => SeekCue(index);
             heading.AddChild(jump);
             var title = new RichTextLabel { VerticalAlignment = VAlignment.Center };
-            title.SetMessage(AdminLogLabel.DisplayType(cue.Type.ToString()), CueColor(cue));
+            title.SetMessage(cue.Chat == CMUChatKind.None ? AdminLogLabel.DisplayType(cue.Type.ToString()) :
+                ChatTitle(cue.Chat, cue.Speech?.Channel), ChatTint(cue.Chat, cue.Speech?.Accent) ?? CueColor(cue));
             heading.AddChild(title);
             line.AddChild(heading);
             var details = new RichTextLabel { HorizontalExpand = true };
@@ -145,7 +176,7 @@ internal sealed partial class CMUReplayPanel : BoxContainer
             Highlight(i, false);
         }
         _feed.AddChild(rows);
-        _body.AddChild(_feed);
+        AddSidebar(settings?.Feed ?? true);
         AddChild(_body);
 
         var focusBar = new WrapContainer { SeparationOverride = 6, CrossSeparationOverride = 3 };
@@ -167,18 +198,14 @@ internal sealed partial class CMUReplayPanel : BoxContainer
                 focus.SelectId(e.Id);
                 if (e.Id > clip.Tracks.Length)
                     return;
-                _follow = e.Id == 0 ? 0 : clip.Tracks[e.Id - 1].Key;
-                _screen.SetZoom(0);
-                UpdateCursor(Millis);
+                Follow(e.Id == 0 ? 0 : clip.Tracks[e.Id - 1].Key);
             };
             focusBar.AddChild(new Label { Text = Loc.GetString("cmu-logs-camera"), VerticalAlignment = VAlignment.Center });
             focusBar.AddChild(focus);
             _screen.FocusTrack += key =>
             {
-                _follow = key;
-                _screen.SetZoom(0);
                 focus.SelectId(Array.FindIndex(clip.Tracks, track => track.Key == key) + 1);
-                UpdateCursor(Millis);
+                Follow(key);
             };
         }
         AddMapButtons(focusBar);
@@ -237,6 +264,7 @@ internal sealed partial class CMUReplayPanel : BoxContainer
     {
         _body.Orientation = availableSize.X >= 760 || availableSize.Y < 560
             ? LayoutOrientation.Horizontal : LayoutOrientation.Vertical;
+        LayoutDivider();
         return base.MeasureOverride(availableSize);
     }
 
@@ -248,20 +276,26 @@ internal sealed partial class CMUReplayPanel : BoxContainer
 
     internal void TogglePlay()
     {
-        if (!_playing && Millis == _end)
+        if (_waiting)
+        {
+            EndRun();
+            UpdateCursor(Millis);
+            return;
+        }
+        if (!_playing && Millis == _end && _clip.Window == null)
             UpdateCursor(_start);
         SetRunning(!_playing && _start != _end);
     }
 
     internal void Scrub(int at)
     {
-        SetRunning(false);
-        _hold = 0;
+        EndRun();
         UpdateCursor(Math.Clamp(at, _start, _end));
     }
 
     internal void JumpToIncident()
     {
+        EndRun();
         var index = Array.FindIndex(_clip.Cues, c => c.Id == _anchor.Id);
         if (index >= 0)
             SeekCue(index);
@@ -276,8 +310,7 @@ internal sealed partial class CMUReplayPanel : BoxContainer
     {
         if (index < 0 || index >= _clip.Cues.Length)
             return;
-        SetRunning(false);
-        _hold = 0;
+        EndRun();
         UpdateCursor(_clip.Cues[index].Millis, index);
     }
 
@@ -312,54 +345,82 @@ internal sealed partial class CMUReplayPanel : BoxContainer
             (index < 0 || index == 0 && Millis == _clip.Cues[0].Millis);
         _next.Disabled = (_clip.Window == null || Center + _end >= _clip.Window.Last) && index == _clip.Cues.Length - 1;
         _slider.SetValueWithoutEvent(Millis);
-        _clock.Text = ClockTime(AbsoluteMillis, true);
+        UpdateClock();
+        UpdateListening();
         if (_marks != null)
             _marks.Cursor = Millis;
         if (_clip.Window is { } w && w.Last > w.First)
             _roundSlider.SetValueWithoutEvent((AbsoluteMillis - w.First) * 10000f / (w.Last - w.First));
-        _screen.Seek(Millis, index < 0 ? null : _clip.Cues[index], _follow);
-        _outside.Text = _follow > 0 && !_screen.FollowingInFrame ? Loc.GetString("cmu-logs-outside") : "";
+        _screen.Seek(Millis, index < 0 ? null : _clip.Cues[index], _detached ? 0 : _follow);
+        _outside.Text = _follow > 0 && !_detached && !_screen.FollowingInFrame ? Loc.GetString("cmu-logs-lost") : "";
     }
 
     internal void Advance(float seconds)
     {
         if (!_playing)
             return;
-        if (_hold > 0)
+        var dir = _direction;
+        var edge = dir > 0 ? _end : _start;
+        var limit = dir > 0 ? _forwardLimit : _reverseLimit;
+        if (!_detached && dir * (limit - _cursor) > 0)
+            edge = limit;
+        var next = Math.Clamp(_cursor + dir * seconds * 1000 * _speed,
+            dir < 0 ? edge : _start, dir > 0 ? edge : _end);
+        if (_until is { } until && dir * (next - (until - Center)) >= 0)
         {
-            _hold -= seconds;
+            UpdateCursor(until - Center);
+            EndRun();
             return;
         }
-
         var wasFollowing = _screen.FollowingInFrame;
-        var next = Math.Min(_end, _cursor + seconds * 1000 * _speed);
-        if (Center + _cursor < 0 && Center + next >= 0 && Array.FindIndex(_clip.Cues, c => c.Id == _anchor.Id) is var eventIndex && eventIndex >= 0)
+        // A legacy, single-scene clip can stop on the incident for inspection.
+        if (_clip.Window == null && _cursor < 0 && next >= 0)
         {
-            UpdateCursor(-Center, eventIndex);
-            _hold = 0.75f;
+            JumpToIncident();
+            return;
         }
-        else
-            UpdateCursor(next);
-        if (_clip.Window is { } window && _follow != 0 && AbsoluteMillis < window.Last &&
-            (_screen.FollowingAtEdge && Math.Abs(Millis) > 500 ||
-             wasFollowing && !_screen.FollowingInFrame && Math.Abs(Millis) > CMUIncidentReplay.SampleMs))
+        UpdateCursor(next);
+        var window = _clip.Window;
+        if (window == null)
         {
-            // Re-centre before the tracked character or vehicle leaves the recorded map.
+            if (Millis == edge)
+                EndRun();
+            return;
+        }
+        if (dir > 0 ? AbsoluteMillis >= window.Last : AbsoluteMillis <= window.First)
+        {
+            EndRun();
+            return;
+        }
+        if (Millis != edge && _follow != 0 && !_detached && Math.Abs(Millis) > CMUIncidentReplay.SampleMs &&
+            (_screen.FollowingAtEdge || wasFollowing && !_screen.FollowingInFrame))
+        {
             RequestPage(AbsoluteMillis, true, AbsoluteMillis);
             return;
         }
-        if (Millis < _end)
+
+        var offset = Math.Clamp(Center + (_follow == 0 ? dir * CMUIncidentReplay.PageStepMs : edge),
+            window.First, window.Last);
+        if (Millis == edge)
+        {
+            RequestPage(offset, true, AbsoluteMillis);
             return;
-        if (_clip.Window is { } page && AbsoluteMillis < page.Last)
-            RequestPage(Math.Min(page.Last, Center + CMUIncidentReplay.PageStepMs), true, AbsoluteMillis);
-        else
-            SetRunning(false);
+        }
+        var remaining = dir * (edge - _cursor);
+        if (_prefetched != offset && remaining <= 1800 * _speed &&
+            (_until == null || dir * (_until - Center - edge) > 0) &&
+            (dir > 0 ? Center + edge < window.Last : Center + edge > window.First))
+        {
+            _prefetched = offset;
+            PrefetchRequested?.Invoke(offset, _follow);
+        }
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        if (_scroll && _feed.Height > 0)
+        ScrollListening();
+        if (_scroll && !_hearing && _feed.Height > 0)
         {
             var y = _active < 0 ? 0 : _rows[_active].Position.Y;
             _feed.SetScrollValue(new Vector2(0, Math.Max(0, y - _feed.Height * 0.25f)));

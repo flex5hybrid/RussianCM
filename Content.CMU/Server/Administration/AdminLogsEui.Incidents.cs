@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using System.Threading;
 using Content.Shared.Database;
 using Robust.Shared.Network;
@@ -83,15 +84,24 @@ public sealed partial class AdminLogsEui
 
             var origin = ReplayOrigin(anchor.Points[0], frames, page.At, follow);
             var tracks = CMUIncidentSceneSystem.BuildTracks(frames,
-                anchor with { Date = page.At, Points = [origin] }, out var limited, follow, MapRadius);
-            var (scene, sceneAt) = await LoadScenery(manager, request.Round, anchor, origin, page, token);
+                anchor with { Date = page.At, Points = [origin] }, out var limited, follow, MapRadius, recorder.Outfits);
+            var ground = recorder.GroundAt(request.Round, origin, page.At, out var crowded);
+            var (scene, sceneAt, reference) = await LoadScenery(recorder, manager, request.Round, anchor, origin, page, token, ground != null);
             if (!Valid())
                 return;
-            var window = new CMUReplayWindow(page.Center, page.First, page.Last, origin, scene, sceneAt, live);
+            var window = new CMUReplayWindow(page.Center, page.First, page.Last, origin, scene, sceneAt, live, reference);
             var flights = CMUIncidentSceneSystem.BuildFlights(frames, origin, page.At, out var clipped);
             var replay = BuildReplay(anchor, page.Logs, tracks, limited || page.Limited || clipped, window)
-                with { Flights = flights };
-            _replayTracks.Clear();
+                with
+                {
+                    Flights = flights,
+                    Listening = CMUIncidentSceneSystem.BuildListening(frames, anchor.Date, window, follow),
+                    Ground = ground,
+                };
+            if (crowded)
+                replay = replay with { Limited = true };
+            // An adjacent section can be prefetched while the old section is still interactive.
+            // Retain only keys sent under this anchor. They are cleared when the anchor changes.
             foreach (var track in tracks)
                 _replayTracks.Add(track.Key);
             if (follow != 0)
@@ -122,7 +132,7 @@ public sealed partial class AdminLogsEui
             return origin;
         foreach (var frame in frames.OrderBy(f => Math.Abs((f.At - at).TotalMilliseconds)))
         {
-            if (Math.Abs((frame.At - at).TotalMilliseconds) > 2 * SampleMs)
+            if (Math.Abs((frame.At - at).TotalMilliseconds) > RadiusMs)
                 break;
             foreach (var p in frame.People)
             {
@@ -147,9 +157,12 @@ public sealed partial class AdminLogsEui
             var offset = (log.Date - center).TotalMilliseconds;
             if (Math.Abs(offset) > RadiusMs || !ids.Add(log.Id))
                 continue;
-            var cells = new List<byte>();
-            byte? source = null;
-            byte? target = null;
+            var cells = new List<ushort>();
+            ushort? source = null;
+            ushort? target = null;
+            Vector2? from = null;
+            Vector2? to = null;
+            var targetTrack = 0;
             CMURecordedSpeech? speech = null;
             string? tool = null;
             float? damage = null;
@@ -164,16 +177,21 @@ public sealed partial class AdminLogsEui
                         tool = point.Name;
                     if (point.Map != origin.Map || x < 0 || y < 0 || x >= width || y >= width)
                         continue;
-                    var cell = (byte) (x + y * width);
+                    var cell = (ushort) (x + y * width);
+                    Vector2? precise = point.Offset is { } fractions
+                        ? new Vector2(x + fractions % 32 / 32f, y + fractions / 32 / 32f) : null;
                     if (point.Role == CMUPointRole.Actor)
                     {
                         source = cell;
+                        from = precise;
                         actor = point.Track;
                         speech = point.Speech;
                     }
                     if (point.Role is CMUPointRole.Aim or CMUPointRole.Target)
                     {
                         target = cell;
+                        targetTrack = point.Track;
+                        to = precise;
                         damage = point.Damage;
                     }
                     if (!cells.Contains(cell))
@@ -197,6 +215,9 @@ public sealed partial class AdminLogsEui
             {
                 if (text.StartsWith("Say from ", StringComparison.Ordinal))
                     kind = CMUChatKind.Say;
+                else if (text.StartsWith("Radio message from ", StringComparison.Ordinal) ||
+                         text.StartsWith("Tunable frequency message from ", StringComparison.Ordinal))
+                    kind = CMUChatKind.Radio;
                 else if (text.StartsWith("Whisper from ", StringComparison.Ordinal))
                     kind = CMUChatKind.Whisper;
                 else if (text.StartsWith("Emote from ", StringComparison.Ordinal))
@@ -214,12 +235,27 @@ public sealed partial class AdminLogsEui
                 {
                     var body = text[(split + 2)..];
                     speech = new((kind is CMUChatKind.Say or CMUChatKind.Whisper) && body.EndsWith('.') ? body[..^1] : body);
+                    if (kind == CMUChatKind.Radio)
+                    {
+                        var end = text.LastIndexOf(" in ", split, StringComparison.Ordinal);
+                        if (end < 0)
+                            end = split;
+                        var start = text.LastIndexOf(" on ", end, StringComparison.Ordinal);
+                        if (start > 0 && start + 4 < end)
+                            speech = speech with { Channel = text[(start + 4)..end] };
+                    }
+                }
+                if (kind == CMUChatKind.Radio && speech != null &&
+                    Content.Server.CMU14.Radio.CMURadioEmote.TryGetBody(speech.Text, out var emote))
+                {
+                    kind = CMUChatKind.RadioEmote;
+                    speech = speech with { Text = emote };
                 }
             }
             else
                 speech = null;
             cues.Add(new CMUReplayCue(log.Id, (short) Math.Round(offset), log.Type, log.Impact, text, cells.ToArray(),
-                actor, source, target, speech, tool, damage, kind));
+                actor, source, target, speech, tool, damage, kind, from, to, targetTrack));
         }
         var chosen = cues.OrderBy(c => c.Id != anchor.Id).ThenBy(c => Math.Abs((int) c.Millis)).Take(MaxCues)
             .OrderBy(c => c.Millis).ThenBy(c => c.Id).ToArray();

@@ -13,14 +13,25 @@ namespace Content.Client.Administration.UI.Logs;
 internal sealed partial class CMUReplayPanel
 {
     internal sealed record ViewSettings(float Speed, int Follow, int Zoom, Vector2? Pan, bool Names,
-        bool Speech, bool Actions, bool Subfloor, bool Feed);
+        bool Speech, bool Actions, bool Subfloor, bool Feed, float Share, bool Hearing, bool Detached,
+        int Direction, long? Until, Transcript History);
 
     private readonly Slider _roundSlider = new() { MinValue = 0, MaxValue = 10000, HorizontalExpand = true };
     private readonly Marks? _marks;
     private long Center => _clip.Window?.Center ?? 0;
     internal long AbsoluteMillis => Center + Millis;
     internal ViewSettings Settings => new(_speed, _follow, _screen.ZoomSetting, _screen.Pan, _screen.ShowNames,
-        _screen.ShowSpeech, _screen.ShowActions, _screen.ShowSubfloor, _feed.Visible);
+        _screen.ShowSpeech, _screen.ShowActions, _screen.ShowSubfloor, _side.Visible, _share, _hearing,
+        _detached, _direction, _until, _history);
+    internal event Action<long, int>? PrefetchRequested;
+    internal event Action? CancelRequested;
+    internal int Direction => _direction;
+    internal long? Until => _until;
+    private int _direction = 1;
+    private long? _until;
+    private long? _prefetched;
+    private bool _waiting;
+    private bool _detached;
     internal event Action<long, bool, long?, int>? PageRequested;
 
     private string ClockTime(long offset, bool precise = false) =>
@@ -29,8 +40,14 @@ internal sealed partial class CMUReplayPanel
     private void AddRoundTimeline(CMUReplayWindow range)
     {
         var row = new BoxContainer { SeparationOverride = 5 };
-        row.AddChild(MakeButton("cmu-logs-minus-five", () => SkipMinutes(-5)));
-        row.AddChild(MakeButton("cmu-logs-minus-one", () => SkipMinutes(-1)));
+        Button Run(string key, int minutes)
+        {
+            var button = MakeButton(key, () => PlayMinutes(minutes));
+            button.ToolTip = Loc.GetString("cmu-logs-play-interval");
+            return button;
+        }
+        row.AddChild(Run("cmu-logs-minus-five", -5));
+        row.AddChild(Run("cmu-logs-minus-one", -1));
         row.AddChild(new Label { Text = ClockTime(range.First), VerticalAlignment = VAlignment.Center });
         long SliderTime() => range.First + (long) Math.Round((range.Last - range.First) * (_roundSlider.Value / 10000d));
         _roundSlider.ToolTip = Loc.GetString("cmu-logs-round-seek");
@@ -39,18 +56,78 @@ internal sealed partial class CMUReplayPanel
         _roundSlider.OnReleased += _ => SeekTime(SliderTime());
         row.AddChild(_roundSlider);
         row.AddChild(new Label { Text = ClockTime(range.Last), VerticalAlignment = VAlignment.Center });
-        row.AddChild(MakeButton("cmu-logs-plus-one", () => SkipMinutes(1)));
-        row.AddChild(MakeButton("cmu-logs-plus-five", () => SkipMinutes(5)));
-        row.AddChild(MakeButton("cmu-logs-latest", () => RequestPage(long.MaxValue, false, long.MaxValue)));
+        row.AddChild(Run("cmu-logs-plus-one", 1));
+        row.AddChild(Run("cmu-logs-plus-five", 5));
+        row.AddChild(MakeButton("cmu-logs-latest", () =>
+        {
+            EndRun();
+            RequestPage(long.MaxValue, false, long.MaxValue);
+        }));
         AddChild(row);
     }
 
-    internal void SkipMinutes(int count) => SeekTime(AbsoluteMillis + count * 60000L);
+    internal void PlayMinutes(int count)
+    {
+        if (_clip.Window is not { } range || count == 0)
+            return;
+        CancelWait();
+        var direction = Math.Sign(count);
+        var from = _direction == direction && _until != null ? _until.Value : AbsoluteMillis;
+        _direction = direction;
+        _until = Math.Clamp(from + count * 60000L, range.First, range.Last);
+        if (_until == AbsoluteMillis)
+        {
+            EndRun();
+            return;
+        }
+        SetRunning(true);
+        UpdateClock();
+    }
+
+    private void UpdateClock()
+    {
+        var text = ClockTime(AbsoluteMillis, true);
+        if (_until is { } stop)
+            text += $"  {(_direction < 0 ? "◀" : "▶")} {ClockTime(stop)}";
+        _clock.Text = text;
+    }
+
+    private void CancelWait()
+    {
+        if (!_waiting)
+            return;
+        _waiting = false;
+        _prefetched = null;
+        CancelRequested?.Invoke();
+    }
+
+    private void EndRun()
+    {
+        CancelWait();
+        _direction = 1;
+        _until = null;
+        SetRunning(false);
+        UpdateClock();
+    }
+
+    internal void Follow(int track)
+    {
+        _detached = false;
+        _screen.SetZoom(0);
+        if (_follow != track)
+            _history = new Transcript();
+        _follow = track;
+        if (_clip.Window == null)
+            UpdateCursor(Millis);
+        else
+            RequestPage(AbsoluteMillis, _playing, AbsoluteMillis);
+    }
 
     internal void SeekTime(long at)
     {
         if (_clip.Window is not { } range)
             return;
+        EndRun();
         var time = Math.Clamp(at, range.First, range.Last);
         if (range.Live && at > range.Last)
             RequestPage(at, false, at);
@@ -63,11 +140,19 @@ internal sealed partial class CMUReplayPanel
     private void RequestPage(long offset, bool play, long at)
     {
         SetRunning(false);
+        _waiting = true;
+        _play.Text = Loc.GetString(play ? "cmu-logs-pause" : "cmu-logs-cancel-load");
         _outside.Text = Loc.GetString("cmu-logs-buffer");
         PageRequested?.Invoke(offset, play, at, _follow);
     }
 
-    internal void LoadFailed() => _outside.Text = Loc.GetString("cmu-logs-load-failed");
+    internal void LoadFailed()
+    {
+        _waiting = false;
+        _prefetched = null;
+        SetRunning(false);
+        _outside.Text = Loc.GetString("cmu-logs-load-failed");
+    }
 
     private void AddMapButtons(WrapContainer bar)
     {
@@ -88,7 +173,10 @@ internal sealed partial class CMUReplayPanel
             _screen.SetZoom(_clip.Window == null ? CMUIncidentScene.Width : CMUIncidentReplay.MapWidth);
             _screen.SyncBubbles();
         }));
-        Toggle("cmu-logs-event-list", _feed.Visible, value => _feed.Visible = value);
+        _expand.OnPressed += _ => Expand(_side.Visible);
+        bar.AddChild(_expand);
+        if (_follow > 0)
+            bar.AddChild(MakeButton("cmu-logs-locate", () => Follow(_follow)));
         Toggle("cmu-logs-names", _screen.ShowNames, value => _screen.ShowNames = value);
         Toggle("cmu-logs-bubbles", _screen.ShowSpeech, value => _screen.ShowSpeech = value);
         Toggle("cmu-logs-effects", _screen.ShowActions, value => _screen.ShowActions = value);

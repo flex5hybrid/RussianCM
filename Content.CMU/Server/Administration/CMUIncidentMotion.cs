@@ -39,10 +39,35 @@ public sealed partial class CMUIncidentSceneSystem
     private MotionArchive? _archive;
     private int _historyRound;
     private DateTime _nextFrame;
-    internal sealed record MotionFrame(DateTime At, MotionPoint[] People, ProjectilePoint[]? Projectiles = null);
+    internal sealed record MotionFrame(DateTime At, MotionPoint[] People, ProjectilePoint[]? Projectiles = null,
+        Delivery[]? Heard = null);
     internal readonly record struct MotionPoint(int Key, int Map, Vector2 Position, byte Facing, bool Prone,
         string Name, string Prototype, string? Doll, CMUSceneGear[]? Hands = null, byte Progress = 0, bool Vehicle = false,
-        CMUReplayBody? Body = null);
+        CMUReplayBody? Body = null, CMURadioState? Radio = null, CMURadioState? Pack = null, int Outfit = -1);
+
+    // Store an outfit only when a visible slot changes. Motion pages refer to that
+    // immutable snapshot by index, including while the wearer is far from any log.
+    private readonly List<CMUSceneGear> _wornScratch = new();
+    private readonly Dictionary<EntityUid, int> _lastOutfit = new();
+    internal readonly List<CMUSceneGear[]> Outfits = new();
+
+    private int CaptureOutfit(EntityUid uid)
+    {
+        _wornScratch.Clear();
+        CaptureWorn(uid, _wornScratch);
+        if (_lastOutfit.TryGetValue(uid, out var index) && Outfits[index].Length == _wornScratch.Count)
+        {
+            var same = true;
+            for (var i = 0; i < _wornScratch.Count; i++)
+                same &= _wornScratch[i] == Outfits[index][i];
+            if (same)
+                return index;
+        }
+
+        _lastOutfit[uid] = Outfits.Count;
+        Outfits.Add(_wornScratch.ToArray());
+        return Outfits.Count - 1;
+    }
 
     public override void Update(float frameTime)
     {
@@ -60,10 +85,15 @@ public sealed partial class CMUIncidentSceneSystem
             _historyRound = _ticker.RoundId;
         }
         CaptureProjectiles(now);
+        FlushGround(now);
+        SampleTerrain(now);
         if (now < _nextFrame)
             return;
         _nextFrame = now.AddMilliseconds(SampleMs);
-        RecordMotion(_ticker.RoundId, CaptureMotion(now) with { Projectiles = _projectiles.ToArray() });
+        var frame = CaptureMotion(now) with { Projectiles = _projectiles.ToArray(), Heard = _heard.Count == 0 ? null : _heard.ToArray() };
+        _heard.Clear();
+        QueueTerrain(frame);
+        RecordMotion(_ticker.RoundId, frame);
         _projectiles.Clear();
     }
 
@@ -93,7 +123,8 @@ public sealed partial class CMUIncidentSceneSystem
             var name = meta.EntityName;
             people.Add(new MotionPoint(GetNetEntity(uid).Id, (int) transform.MapID, pos, facing, prone,
                 name.Length <= 80 ? name : name[..80], meta.EntityPrototype.ID, doll, CaptureHands(uid),
-                _actions.CMUReplayProgress(uid), Body: CaptureBody(uid)));
+                _actions.CMUReplayProgress(uid), Body: CaptureBody(uid), Radio: CaptureRadio(uid), Pack: CapturePack(uid),
+                Outfit: doll == null ? -1 : CaptureOutfit(uid)));
         }
         CaptureVehicles<VehicleComponent>(people);
         CaptureVehicles<MechComponent>(people);
@@ -158,6 +189,11 @@ public sealed partial class CMUIncidentSceneSystem
         _history.Clear();
         _projectiles.Clear();
         _pages.Clear();
+        ClearTerrain();
+        ClearGround();
+        _lastOutfit.Clear();
+        Outfits.Clear();
+        _heard.Clear();
         _archive?.Dispose();
         _archive = null;
         _historyRound = 0;
@@ -177,7 +213,7 @@ public sealed partial class CMUIncidentSceneSystem
             _pages.Add(_archive.Store(_history.ToArray()));
             _history.Clear();
         }
-        if (frame.People.Length > 0 || frame.Projectiles is { Length: > 0 })
+        if (frame.People.Length > 0 || frame.Projectiles is { Length: > 0 } || frame.Heard is { Length: > 0 })
             _history.Add(frame);
     }
 
@@ -206,14 +242,14 @@ public sealed partial class CMUIncidentSceneSystem
     }
 
     internal static CMUReplayTrack[] BuildTracks(IEnumerable<MotionFrame> frames, SharedAdminLog log,
-        out bool limited, int follow = 0, int radius = Radius)
+        out bool limited, int follow = 0, int radius = Radius, IReadOnlyList<CMUSceneGear[]>? outfits = null)
     {
         limited = false;
         var center = log.Points![0];
         var corner = new Vector2(center.X - radius, center.Y - radius);
         var width = radius * 2 + 1;
         var tracks = new Dictionary<int, (MotionPoint Person, List<CMUMotionSample> Samples,
-            List<CMUHandChange> Hands, List<CMUBodyChange> Bodies)>();
+            List<CMUHandChange> Hands, List<CMUBodyChange> Bodies, List<CMUHandChange> Worn)>();
         foreach (var frame in frames)
         {
             var millis = (frame.At - log.Date).TotalMilliseconds;
@@ -235,7 +271,7 @@ public sealed partial class CMUIncidentSceneSystem
                         limited = true;
                         continue;
                     }
-                    tracks.Add(person.Key, track = (person, [], [], []));
+                    tracks.Add(person.Key, track = (person, [], [], [], []));
                 }
 
                 if (person.Doll != null && (track.Bodies.Count == 0 ||
@@ -244,6 +280,9 @@ public sealed partial class CMUIncidentSceneSystem
                 if (person.Hands is { } items && (track.Hands.Count == 0 ||
                     !track.Hands[^1].Items.AsSpan().SequenceEqual(items)))
                     track.Hands.Add(new CMUHandChange((short) Math.Round(millis), items));
+                if (outfits != null && person.Outfit >= 0 && person.Outfit < outfits.Count &&
+                    (track.Worn.Count == 0 || track.Worn[^1].Items != outfits[person.Outfit]))
+                    track.Worn.Add(new CMUHandChange((short) Math.Round(millis), outfits[person.Outfit]));
                 track.Samples.Add(new CMUMotionSample((short) Math.Round(millis), (short) (relative.X * 32),
                     (short) (relative.Y * 32), person.Facing, person.Prone, person.Progress));
             }
@@ -251,6 +290,6 @@ public sealed partial class CMUIncidentSceneSystem
 
         return tracks.Values.Select(pair => new CMUReplayTrack(pair.Person.Key, pair.Person.Name,
             pair.Person.Prototype, pair.Person.Doll, pair.Samples.ToArray(), pair.Hands.ToArray(),
-            pair.Person.Vehicle, pair.Bodies.ToArray())).ToArray();
+            pair.Person.Vehicle, pair.Bodies.ToArray(), pair.Worn.ToArray())).ToArray();
     }
 }

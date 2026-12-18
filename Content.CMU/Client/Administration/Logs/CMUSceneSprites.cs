@@ -29,7 +29,7 @@ namespace Content.Client.Administration.UI.Logs;
 /// </summary>
 internal sealed partial class CMUIncidentMap
 {
-    private readonly record struct PlacedSprite(EntityUid Uid, int Cell, Vector2 Offset, Angle Facing, int Depth, int Track, bool Covered = false);
+    private readonly record struct PlacedSprite(EntityUid Uid, int Cell, Vector2 Offset, Angle Facing, int Depth, int Track, bool Covered = false, CMUFloorItem? Ground = null);
 
     private readonly List<PlacedSprite> _drawOrder = new();
     private readonly List<EntityUid> _previews = new();
@@ -41,6 +41,7 @@ internal sealed partial class CMUIncidentMap
     internal void ClearSprites()
     {
         _drawOrder.Clear();
+        _groundItems = [];
         _decals.Clear();
         _moving.Clear();
         ClearBubbles();
@@ -88,8 +89,8 @@ internal sealed partial class CMUIncidentMap
 
         for (var i = 0; i + 1 < scene.Objects.Length; i += 2)
         {
-            var cell = scene.Objects[i];
-            var symbolIndex = scene.Objects[i + 1];
+            var cell = scene.CellAt(i / 2);
+            var symbolIndex = scene.SymbolAt(i / 2);
             if (cell >= Side * Side || symbolIndex >= scene.Symbols.Length)
                 continue;
             var symbol = scene.Symbols[symbolIndex];
@@ -150,6 +151,37 @@ internal sealed partial class CMUIncidentMap
                 smoothing.CMUConnectPreview(entry.Uid, entry.Cell, entry.Facing, Side, neighbors);
         }
 
+        SortSprites();
+    }
+
+    private CMUFloorItem[] _groundItems = [];
+
+    internal void SetGround(CMUFloorItem[]? ground)
+    {
+        if (ground == null)
+            return;
+        _groundItems = ground;
+        var prototypes = IoCManager.Resolve<IPrototypeManager>();
+        var entities = IoCManager.Resolve<IEntityManager>();
+        var instances = new Dictionary<string, EntityUid>();
+        foreach (var item in ground)
+        {
+            if (!instances.TryGetValue(item.Prototype, out var uid))
+            {
+                if (!prototypes.TryIndex<EntityPrototype>(item.Prototype, out var proto) || !proto.Components.ContainsKey("Sprite"))
+                    continue;
+                uid = entities.Spawn(item.Prototype, MapCoordinates.Nullspace);
+                _previews.Add(uid);
+                instances.Add(item.Prototype, uid);
+                entities.System<SpriteSystem>().ForceUpdate(uid);
+            }
+            if (!entities.TryGetComponent(uid, out SpriteComponent? sprite))
+                continue;
+            var cell = item.X / 32 + item.Y / 32 * Side;
+            var offset = new Vector2(item.X % 32 / 32f - 0.5f, 0.5f - item.Y % 32 / 32f);
+            _drawOrder.Add(new PlacedSprite(uid, cell, offset, new Angle(item.Facing * Math.Tau / 256),
+                sprite.DrawDepth, 0, Ground: item));
+        }
         SortSprites();
     }
 
@@ -232,6 +264,23 @@ internal sealed partial class CMUIncidentMap
         }
     }
 
+    private void ReplaceOutfit(EntityUid uid, CMUSceneGear[] previous, CMUSceneGear[] current)
+    {
+        if (previous.AsSpan().SequenceEqual(current))
+            return;
+        var entities = IoCManager.Resolve<IEntityManager>();
+        var inventory = entities.System<InventorySystem>();
+        foreach (var part in previous)
+        {
+            if (Array.IndexOf(current, part) < 0 && inventory.TryGetSlotEntity(uid, part.Slot, out var item) &&
+                item is { } equipment && _previews.Remove(equipment))
+                entities.DeleteEntity(equipment);
+        }
+        EquipPreview(entities, IoCManager.Resolve<IPrototypeManager>(), uid,
+            Array.FindAll(current, part => Array.IndexOf(previous, part) < 0));
+        entities.System<SpriteSystem>().ForceUpdate(uid);
+    }
+
     private void ReplaceHands(EntityUid uid, CMUSceneGear[] gear)
     {
         var entities = IoCManager.Resolve<IEntityManager>();
@@ -265,6 +314,8 @@ internal sealed partial class CMUIncidentMap
         }
         foreach (var entry in _drawOrder)
         {
+            if (entry.Ground is { } item && (_millis < item.Start || _millis >= item.End))
+                continue;
             if (entry.Cell < 0 || entry.Covered && !ShowSubfloor || !entities.TryGetComponent(entry.Uid, out SpriteComponent? sprite))
                 continue;
             var center = new Vector2(entry.Cell % Side + 0.5f, Side - 0.5f - entry.Cell / Side);

@@ -121,6 +121,9 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         }
 
         if (TryComp(parent, out ActorComponent? actor))
+        { // CMU14
             _netMan.ServerSendMessage(args.ChatMsg, actor.PlayerSession.Channel);
+            EntityManager.System<Content.Server.Administration.Logs.CMUIncidentSceneSystem>().RecordHeard(parent, args.ChatMsg.Message);
+        }
     }
 }

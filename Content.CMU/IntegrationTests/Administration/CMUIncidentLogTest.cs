@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using System.Text.Json;
 using System.Threading;
@@ -12,6 +13,7 @@ using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body.Part;
+using Content.Shared.Chat;
 using Content.Shared.CMU14.Medical.Anatomy.BodyParts.Events;
 using Content.Shared.CMU14.Medical.Core;
 using Content.Shared.CMU14.Medical.Presentation.Visuals;
@@ -255,7 +257,7 @@ public sealed class CMUIncidentLogTest : GameTest
             other with { Id = 27, Points = [new CMULogPoint(7, 25, 20, "Lee", null)] }, anchor], tracks, false);
         Assert.That(replay.Cues.Select(c => c.Id), Is.EqualTo(new[] { 19, 20, 21 }));
         Assert.That(replay.Cues[^1].Message, Is.EqualTo("help"));
-        Assert.That(replay.Cues[^1].Cells, Is.EqualTo(new byte[] { 25 }));
+        Assert.That(replay.Cues[^1].Cells, Is.EqualTo(new ushort[] { 25 }));
     }
 
     [Test]
@@ -270,17 +272,32 @@ public sealed class CMUIncidentLogTest : GameTest
             var system = Server.System<CMUIncidentSceneSystem>();
             var person = new CMUIncidentSceneSystem.MotionPoint(500, 7, new Vector2(20.25f, 20.5f), 4,
                 false, "Sam", "CMMobHuman", "AppearanceCMUHuman", [new("left", "CMWirecutter", null, 0)], 54,
-                Body: new(0, [new(HumanoidVisualLayers.RLeg, true, false, 10, 0, 42)]));
+                Body: new(0, [new(HumanoidVisualLayers.RLeg, true, false, 10, 0, 42)]),
+                Radio: new("Headset", false, "Medical", "Command"));
             system.RecordMotion(_ticker.RoundId, new(now, [person], [
                 new(23, 7, now, new(20, 20), "bullet"),
                 new(23, 7, now.AddMilliseconds(30), new(20.75f, 20), "bullet"),
-                new(24, 3, now, new(20, 20), "wrong map")]));
-            system.RecordMotion(_ticker.RoundId, new(now.AddMilliseconds(200), [person with { Hands = [], Progress = 0, Body = null }]));
+                new(24, 3, now, new(20, 20), "wrong map")],
+                [
+                    new(500, now, new(1, 0, CMUChatKind.Whisper, "h...p", null, null)),
+                    new(501, now, new(2, 0, CMUChatKind.Radio, "private", "Command", null)),
+                ]));
+            system.RecordMotion(_ticker.RoundId, new(now.AddMilliseconds(200), [person with { Hands = [], Progress = 0, Body = null, Radio = null }]));
             system.RecordMotion(_ticker.RoundId, new(now.AddHours(2), [person]));
             saved = system.ReplayFrames(_ticker.RoundId, now, CancellationToken.None);
         });
         var frames = await saved.WaitAsync(TimeSpan.FromSeconds(15));
         Assert.That(frames.Length, Is.EqualTo(2));
+        var window = new CMUReplayWindow(0, -6000, 6000, new(7, 20, 20, "", null), null, null, false);
+        Assert.That(CMUIncidentSceneSystem.BuildListening(frames, now, window, 0), Is.Null);
+        var heard = CMUIncidentSceneSystem.BuildListening(frames, now, window, 500)!;
+        Assert.That(heard.Lines.Single().Text, Is.EqualTo("h...p"));
+        Assert.That(heard.Radios.First().Radio!.Muted, Is.EqualTo("Command"));
+        Assert.That(heard.Radios.Last().Radio, Is.Null);
+        var history = new CMUReplayPanel.Transcript();
+        history.Merge(heard);
+        history.Merge(heard);
+        Assert.That(history.Lines, Has.Count.EqualTo(1));
         Assert.That(frames[0].People[0].Position, Is.EqualTo(new Vector2(20.25f, 20.5f)));
         var point = new CMULogPoint(7, 20, 20, "Sam", null);
         var log = new SharedAdminLog(5, LogType.Pickup, LogImpact.Low, now, "item", [], [point]);
@@ -338,10 +355,12 @@ public sealed class CMUIncidentLogTest : GameTest
             Assert.That(truckTrack.Vehicle, Is.True);
         });
         var combined = Content.Server.Administration.Logs.AdminLogsEui.ComposeScene(origin, [new(origin, scene, 0)]);
-        Assert.That(combined.Tiles.Length, Is.EqualTo(225));
+        const int width = CMUIncidentReplay.MapWidth;
+        const int adjacent = width * width / 2 + 1;
+        Assert.That(combined.Tiles.Length, Is.EqualTo(width * width));
         await Client.WaitAssertion(() =>
         {
-            using var view = new CMUIncidentMap(15);
+            using var view = new CMUIncidentMap(width);
             view.SetEvent(new SharedAdminLog(2, LogType.Chat, LogImpact.Low, DateTime.UtcNow, "road", [], [origin]));
             view.SetScene(combined);
             Assert.That(view.PlacedCount, Is.GreaterThanOrEqualTo(3));
@@ -353,13 +372,17 @@ public sealed class CMUIncidentLogTest : GameTest
             var sample = truckTrack.Samples[^1];
             var front = new Vector2(sample.X, sample.Y) / 32f + Vector2.UnitY * 1.1f;
             Assert.That(view.TrackAt(front), Is.EqualTo(truckTrack.Key), "Clicking the hull selects the moving vehicle.");
-            var moved = view.PreviewAt(7 * 15 + 8);
+            var moved = view.PreviewAt(adjacent);
             Assert.That(CEntMan.GetComponent<MetaDataComponent>(moved).EntityPrototype?.ID, Is.EqualTo("AU14VehicleCivTruck"));
             view.Seek(0, null, 0);
-            Assert.That(view.PreviewAt(7 * 15 + 8), Is.Not.EqualTo(moved));
+            Assert.That(view.PreviewAt(adjacent), Is.Not.EqualTo(moved));
             Assert.That(view.TrackAt(new Vector2(1, 1)), Is.Zero);
             view.Zoom(1);
             Assert.That(view.ViewSize, Is.EqualTo(13));
+            view.PanTo(new Vector2(100f, -100f));
+            Assert.That(view.Pan, Is.EqualTo(new Vector2(20.5f, 6.5f)));
+            view.SetZoom(CMUIncidentReplay.MapWidth);
+            Assert.That(view.ViewSize, Is.EqualTo(27));
             view.SetZoom(0);
             Assert.That(view.ViewSize, Is.EqualTo(15));
         });
@@ -456,6 +479,8 @@ public sealed class CMUIncidentLogTest : GameTest
             var recipient = "unrelated";
             FixedPoint2 amount = 7;
             _logs.Add(LogType.Chat, LogImpact.Low, $"Say from {person:user} as {marker}: {text:spoken}. | Heard by: {recipient:listeners}");
+            var radio = new CMULogSpeech("Incoming!", "Incoming!", Channel: "Medical", Accent: "#48FFF4");
+            _logs.Add(LogType.Chat, LogImpact.Low, $"Radio message from {person:user} as {marker} on Medical in Common: {radio:spoken}");
             var emote = new CMULogSpeech("screams!", "AAAA!!!", Content.Shared.CMU14.Chat.CMURunechatStyles.Scream);
             _logs.Add(LogType.Chat, LogImpact.Low, $"Emote from {person:user} as {marker}: {emote:spoken}");
             _logs.Add(LogType.Chat, LogImpact.Low, $"LOOC from {person:user} as {marker}: {text:spoken}");
@@ -464,6 +489,9 @@ public sealed class CMUIncidentLogTest : GameTest
         var logs = await _logs.CurrentRoundLogs(new LogFilter { Round = _ticker.RoundId, Search = marker.ToString() });
         var replay = Content.Server.Administration.Logs.AdminLogsEui.BuildReplay(logs[0], logs, [], false);
         Assert.That(replay.Cues.Single(c => c.Chat == CMUChatKind.Say).Speech?.Text, Is.EqualTo("Hold fire!"));
+        var call = replay.Cues.Single(c => c.Chat == CMUChatKind.Radio);
+        Assert.That(call.Speech?.Channel, Is.EqualTo("Medical"));
+        Assert.That(call.Speech?.Text, Is.EqualTo("Incoming!"));
         var cry = replay.Cues.Single(c => c.Chat == CMUChatKind.Emote);
         Assert.That(cry.Message, Does.EndWith("screams!"));
         Assert.That(cry.Speech?.Text, Is.EqualTo("AAAA!!!"));
@@ -506,4 +534,88 @@ public sealed class CMUIncidentLogTest : GameTest
             return false;
         });
     }
+
+    [Test]
+    public async Task GroundItemsAppearAndLeaveOnPickupEvenWithoutAnotherLog()
+    {
+        var map = await Pair.CreateTestMap();
+        CMUFloorItem[] items = [];
+        CMULogPoint origin = default;
+        await Server.WaitAssertion(() =>
+        {
+            var recorder = Server.System<CMUIncidentSceneSystem>();
+            var now = DateTime.UtcNow.AddSeconds(1);
+            var item = SSpawnAtPosition("CMWirecutter", map.GridCoords);
+            var position = Server.System<SharedTransformSystem>().GetMapCoordinates(item);
+            origin = new((int) position.MapId, (int) MathF.Floor(position.X), (int) MathF.Floor(position.Y), "", null);
+            recorder.FlushGround(now);
+            var bag = SSpawnAtPosition(null, map.GridCoords);
+            var containers = Server.System<SharedContainerSystem>();
+            Assert.That(containers.Insert(item, containers.EnsureContainer<Container>(bag, "bag")));
+            recorder.FlushGround(now.AddMilliseconds(500));
+            items = recorder.GroundAt(_ticker.RoundId, origin, now, out var limited)!;
+            Assert.That(limited, Is.False);
+            var gear = items.Single(entry => entry.Prototype == "CMWirecutter");
+            Assert.That(gear.Start, Is.Zero);
+            Assert.That(gear.End, Is.EqualTo(500));
+        });
+        await Client.WaitAssertion(() =>
+        {
+            using var view = new CMUIncidentMap(CMUIncidentReplay.MapWidth);
+            view.SetEvent(new SharedAdminLog(20, LogType.Drop, LogImpact.Low, DateTime.UtcNow, "dropped", [], [origin]));
+            view.StartMotion([]);
+            view.SetGround(items);
+            var item = items.Single(entry => entry.Prototype == "CMWirecutter");
+            var cell = item.X / 32 + item.Y / 32 * CMUIncidentReplay.MapWidth;
+            view.Seek(-1, null, 0);
+            Assert.That(view.DescribeCell(cell), Does.Not.Contain(item.Name));
+            view.Seek(0, null, 0);
+            Assert.That(view.DescribeCell(cell), Does.Contain(item.Name));
+            view.Seek(500, null, 0);
+            Assert.That(view.DescribeCell(cell), Does.Not.Contain(item.Name));
+            view.Seek(250, null, 0);
+            Assert.That(view.DescribeCell(cell), Does.Contain(item.Name));
+        });
+    }
+
+    [Test]
+    public void DenseScenePreservesEveryWallAndEveryLayerAcrossAllNineRooms()
+    {
+        var origin = new CMULogPoint(1, 0, 0, "", null);
+        var parts = new List<Content.Server.Administration.Logs.AdminLogsEui.Scenery>();
+        for (var x = -1; x <= 1; x++)
+        for (var y = -1; y <= 1; y++)
+        {
+            var symbols = Enumerable.Range(0, 200).Select(i =>
+                new CMUSceneSymbol($"part{x},{y},{i}", "wall", CMUSceneKind.Wall)).ToArray();
+            var objects = Enumerable.Range(0, symbols.Length).SelectMany(i => new byte[] { (byte) (i % 81), (byte) i }).ToArray();
+            parts.Add(new(origin with { X = x * 9, Y = y * 9 },
+                new("room", [], new byte[81], symbols, objects, false), null));
+        }
+        var scene = Content.Server.Administration.Logs.AdminLogsEui.ComposeScene(origin, parts);
+        Assert.That(scene.Truncated, Is.False);
+        Assert.That(scene.Coverage, Is.All.True);
+        Assert.That(scene.Objects.Length, Is.EqualTo(3600));
+        Assert.That(scene.Symbols[scene.SymbolAt(1799)].Prototype, Is.EqualTo("part1,1,199"));
+        Assert.That(Enumerable.Range(0, 1800).Select(scene.CellAt).Distinct().Count(), Is.EqualTo(729));
+    }
+
+    [Test]
+    public void DeliveredChatUsesTheListenersWordsAndExcludesPrivateChannels()
+    {
+        var message = new ChatMessage(ChatChannel.Radio, "original", "[bold]Jones[/bold] whispers h...p", default, null,
+            display: new ChatDisplayMetadata(ChatDisplayKind.Radio, channelLabel: "Medical"));
+        Assert.That(CMUIncidentSceneSystem.TryFormatDelivery(message, 42, out var line));
+        Assert.That(line.Channel, Is.EqualTo("Medical"));
+        Assert.That(line.Text, Is.EqualTo("Jones whispers h...p"));
+        message.Channel = ChatChannel.Whisper;
+        Assert.That(CMUIncidentSceneSystem.TryFormatDelivery(message, 43, out line));
+        Assert.That(line.Kind, Is.EqualTo(CMUChatKind.Whisper));
+        foreach (var channel in new[] { ChatChannel.Dead, ChatChannel.Admin, ChatChannel.OOC, ChatChannel.LOOC })
+        {
+            message.Channel = channel;
+            Assert.That(CMUIncidentSceneSystem.TryFormatDelivery(message, 44, out _), Is.False);
+        }
+    }
+
 }

@@ -299,7 +299,7 @@ public sealed partial class TunableFrequencySystem : EntitySystem
         _adminLogger.Add(
             LogType.Chat,
             LogImpact.Low,
-            $"Tunable frequency message from {ToPrettyString(sender):user} on {FormatFreq(frequency)} MHz: {message}");
+            $"Tunable frequency message from {ToPrettyString(sender):user} on {FormatFreq(frequency)} MHz: {new Content.Server.Administration.Logs.CMULogSpeech(message, message, Channel: $"FREQ {FormatFreq(frequency)}", Accent: "#5B9BD5"):spoken}");
 
         var chat = BuildChatMessage(sender, message, frequency, senderName, spokenLanguage);
         _replay.RecordServerMessage(chat);
@@ -448,6 +448,7 @@ public sealed partial class TunableFrequencySystem : EntitySystem
 
         var chat = BuildChatMessage(sender, message, frequency, senderName, spokenLanguage);
         _netManager.ServerSendMessage(new MsgChatMessage { Message = chat }, actor.PlayerSession.Channel);
+        EntityManager.System<Content.Server.Administration.Logs.CMUIncidentSceneSystem>().RecordHeard(receiver, chat);
     }
 
     /// <summary>Language pass that leaves a radio emote's action readable and only scrambles its quoted speech.</summary>
