@@ -23,6 +23,7 @@ namespace Content.Client._RuCM.Qualifications;
 public sealed partial class QualificationWindow : DefaultWindow
 {
     private readonly Action<QualificationAction, QualificationRequest> _send;
+    private const float NavigationWidth = 220; // CMU14: align the account actions with navigation
     private readonly BoxContainer _root = Column();
     private readonly BoxContainer _header = Column(); // CMU14: update the header without detaching the scrollbars.
     private readonly BoxContainer _content = Column();
@@ -52,7 +53,8 @@ public sealed partial class QualificationWindow : DefaultWindow
     private QualificationAction _submittedAction;
     private string _reason = "";
     private Guid _draftTarget;
-    private bool _deferredCenter;
+    // private bool _deferredCenter; // CMU14: track subsequent viewport changes too
+    private Vector2 _viewport;
     private int _centerFrames;
     private bool _receivedView;
     private Guid _pendingRequest;
@@ -63,13 +65,17 @@ public sealed partial class QualificationWindow : DefaultWindow
         _send = send;
         _preview = preview;
         Title = L("title");
-        MinSize = new(760, 520);
-        var viewport = IoCManager.Resolve<IUserInterfaceManager>().WindowRoot.Size;
-        SetSize = viewport.X > 0 && viewport.Y > 0
-            ? new(Math.Max(760, Math.Min(1080, viewport.X - 40)), Math.Max(520, Math.Min(740, viewport.Y - 40)))
-            : new(1080, 740);
-        _root.SeparationOverride = 10;
-        _root.Margin = new Thickness(12);
+        // CMU14 Begin: use the same constraints at startup and on resize
+        // MinSize = new(760, 520);
+        // var viewport = IoCManager.Resolve<IUserInterfaceManager>().WindowRoot.Size;
+        // SetSize = viewport.X > 0 && viewport.Y > 0
+        //     ? new(Math.Max(760, Math.Min(1080, viewport.X - 40)), Math.Max(520, Math.Min(740, viewport.Y - 40)))
+        //     : new(1080, 740);
+        // _root.SeparationOverride = 10;
+        // _root.Margin = new Thickness(12);
+        SetSize = new(1080, 740);
+        FitViewport(IoCManager.Resolve<IUserInterfaceManager>().WindowRoot.Size);
+        // CMU14 End
         _root.VerticalExpand = true;
         var screen = new PanelContainer { HorizontalExpand = true, VerticalExpand = true,
             StyleClasses = { StyleNano.StyleClassCrtScreenPanel } };
@@ -82,8 +88,11 @@ public sealed partial class QualificationWindow : DefaultWindow
         var body = Row();
         body.VerticalExpand = true;
         _root.AddChild(body);
-        var navPanel = new PanelContainer { MinWidth = 220, MaxWidth = 250, HorizontalExpand = false,
+        // CMU14 Begin: share the column width
+        // var navPanel = new PanelContainer { MinWidth = 220, MaxWidth = 250, HorizontalExpand = false,
+        var navPanel = new PanelContainer { MinWidth = NavigationWidth, MaxWidth = 250, HorizontalExpand = false,
             StyleClasses = { StyleNano.StyleClassCrtInsetPanel } };
+        // CMU14 End
         _navigation.Margin = new Thickness(8);
         _navigationScroll.AddChild(_navigation);
         navPanel.AddChild(_navigationScroll);
@@ -270,24 +279,53 @@ public sealed partial class QualificationWindow : DefaultWindow
     /// <summary>Local preview navigation uses the same permission-filtered pages as the real window.</summary>
     internal void ShowPreviewPage(string page) => Navigate(page);
 
+    // CMU14 method: Parent.Size is already in virtual UI units, including the current UI scale.
+    internal void FitViewport(Vector2 viewport)
+    {
+        if (viewport.X <= 0 || viewport.Y <= 0)
+            return;
+
+        _viewport = viewport;
+        var available = Vector2.Max(Vector2.One, viewport - new Vector2(16));
+        MinSize = Vector2.Min(new Vector2(760, 520), available);
+        MaxSize = available;
+        SetSize = Vector2.Clamp(viewport - new Vector2(60), MinSize, new Vector2(1080, 740));
+
+        var compact = viewport.Y < 540;
+        _root.Margin = new Thickness(compact ? 6 : 12);
+        _root.SeparationOverride = compact ? 4 : 10;
+        _header.SeparationOverride = compact ? 4 : 8;
+    }
+
     protected override void Opened()
     {
         base.Opened();
-        _deferredCenter = true;
+        // _deferredCenter = true; // CMU14: the remaining frame count tracks centering
         _centerFrames = 3;
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        // Console previews can open before the native viewport has its first layout.
-        if (!_deferredCenter || Parent == null || Parent.Width <= 0 || Parent.Height <= 0) return;
-        if (_centerFrames == 3)
-            SetSize = new(Math.Max(760, Math.Min(1080, Parent.Width - 60)), Math.Max(520, Math.Min(740, Parent.Height - 60)));
-        if (--_centerFrames > 0) return;
-        // Use arranged size after styles and DPI scaling settle, rather than an earlier desired size.
-        LayoutContainer.SetPosition(this, Vector2.Max(Vector2.Zero, (Parent.Size - Size) / 2));
-        _deferredCenter = false;
+        // CMU14 Begin: refit only when the viewport changes, including after a delayed first layout
+        // if (!_deferredCenter || Parent == null || Parent.Width <= 0 || Parent.Height <= 0) return;
+        // if (_centerFrames == 3)
+        //     SetSize = new(Math.Max(760, Math.Min(1080, Parent.Width - 60)), Math.Max(520, Math.Min(740, Parent.Height - 60)));
+        // if (--_centerFrames > 0) return;
+        // _deferredCenter = false;
+        if (Parent == null || Parent.Width <= 0 || Parent.Height <= 0)
+            return;
+
+        if (Parent.Size != _viewport)
+        {
+            FitViewport(Parent.Size);
+            _centerFrames = 3;
+        }
+
+        // Center once the arranged size has settled.
+        if (_centerFrames > 0 && --_centerFrames == 0)
+            LayoutContainer.SetPosition(this, Vector2.Max(Vector2.Zero, (Parent.Size - Size) / 2));
+        // CMU14 End
     }
 
     private void Render()
@@ -314,19 +352,27 @@ public sealed partial class QualificationWindow : DefaultWindow
         Text(status, _view.Available ? L("link-online") : L("link-offline"), _view.Available ? StyleNano.CrtGreen : StyleNano.CrtWarning);
         Button(status, L("refresh"), () => { if (_preview) Render(); else Send(QualificationAction.View, Request()); }, () => !_pending, name: "refresh");
 
-        var target = Row(); _header.AddChild(target); // CMU14
-        var targetInfo = Column(); target.AddChild(targetInfo);
-        Text(targetInfo, L("selected-person") + " · " + TargetName + " · " + L(_view.TargetOnline ? "person-online" : "person-offline"), StyleNano.CrtGreen);
-        Text(targetInfo, ViewerRank is { } rank ? InstructorRankName(rank) : // CMU14
-            L("access-scope-" + (CanSuspend ? "officer" : "player")));
+        var target = Row(); _header.AddChild(target); // CMU14 Begin: measure actions before the wrapping identity
         if (_view.Management || _view.Instructor || CanSuspend)
         {
-            var picker = Row(); target.AddChild(picker);
+            // var picker = Row(); target.AddChild(picker);
+            var picker = Column();
+            picker.HorizontalExpand = false;
+            picker.SetWidth = NavigationWidth;
+            picker.SeparationOverride = 4;
+            target.AddChild(picker);
             Button(picker, L("choose-player"), () => Navigate("players"), () => !_pending, name: "choose-player");
             Button(picker, L("open-self"), () => { var req = Request(); req.Target = _view.Viewer; Send(QualificationAction.View, req); },
                 () => !_pending && _view.Target != _view.Viewer, name: "open-self");
         }
 
+        var targetInfo = Column();
+        target.AddChild(targetInfo);
+        Text(targetInfo, L("selected-person") + " · " + TargetName + " · " + L(_view.TargetOnline ? "person-online" : "person-offline"), StyleNano.CrtGreen);
+        Text(targetInfo, ViewerRank is { } rank ? InstructorRankName(rank) : // CMU14
+            L("access-scope-" + (CanSuspend ? "officer" : "player")));
+
+        // CMU14 End
         foreach (var page in Pages())
         {
             var id = page.Id;
