@@ -175,6 +175,7 @@ jobs:
       - name: Upload all packages to Robust.Cdn
         run: python3 Tools/publish_multi_request.py --upload-workers 1 upload --package standard release/*.zip # CMU14: require both packages.
         env:
+          PUBLISH_DELTA: ${{ vars.PUBLISH_DELTA || '1' }} # CMU14: set to 0 to use full uploads.
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
           PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
 
