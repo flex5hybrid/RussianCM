@@ -61,7 +61,7 @@ public sealed partial class XenoChargerActionSystem : EntitySystem
         switch (moveState)
         {
             case XenoChargerMoveState.Idle:
-                _movement.StartCharge(xeno.Owner);
+                _movement.StartCharge(xeno.Owner, args.Aim); // CMU14
 
                 if (_net.IsServer)
                     _popup.PopupEntity(Loc.GetString("rmc-xeno-charge-start", ("xeno", xeno.Owner)),

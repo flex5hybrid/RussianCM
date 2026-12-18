@@ -1,6 +1,8 @@
 using System.IO;
 using System.Linq;
 using Content.Client._RMC14.Movement;
+using Content.Client._RMC14.Xenonids.Charge.CursorCharge; // CMU14
+using Content.Shared._RMC14.Xenonids.Charge.CursorCharge; // CMU14
 using Content.Shared._RMC14.Xenonids.Lunge; // CMU14
 using Content.Shared._RMC14.Actions;
 using Content.Shared.Actions;
@@ -35,6 +37,7 @@ namespace Content.Client.Actions
         [Dependency] private MetaDataSystem _metaData = default!;
         [Dependency] private ISerializationManager _serialization = default!;
         [Dependency] private SpriteSystem _sprite = default!;
+        [Dependency] private XenoCursorSteeringSystem _cursorSteering = default!; // CMU14
 
         public event Action<EntityUid>? OnActionAdded;
         public event Action<EntityUid>? OnActionRemoved;
@@ -225,7 +228,12 @@ namespace Content.Client.Actions
             }
             else
             {
-                var request = new RequestPerformActionEvent(GetNetEntity(action), _rmcLagCompensation.GetLastRealTick(null));
+                // CMU14: send the initial course with the action so the charge can start immediately.
+                var tick = _rmcLagCompensation.GetLastRealTick(null);
+                var netAction = GetNetEntity(action);
+                var request = GetEvent(action) is XenoCursorChargingActionEvent && _cursorSteering.GetCursorAim() is { } aim
+                    ? new RequestPerformActionEvent(netAction, aim, tick)
+                    : new RequestPerformActionEvent(netAction, tick);
                 RaisePredictiveEvent(request);
             }
         }

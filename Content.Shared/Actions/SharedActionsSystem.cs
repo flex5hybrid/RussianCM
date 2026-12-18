@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._RMC14.Xenonids.Charge.CursorCharge; // CMU14
 using Content.Shared._RMC14.Xenonids.Lunge; // CMU14
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Movement;
@@ -361,8 +362,18 @@ public abstract partial class SharedActionsSystem : EntitySystem
         if (!_rmcActions.CanUseActionPopup(user, actionEnt, GetEntity(ev.EntityTarget)))
             return false;
 
-        // All checks passed. Perform the action!
-        PerformAction((user, component), action);
+        // CMU14: the cursor position belongs to this invocation, not to the reusable action event.
+        var actionEvent = GetEvent(action);
+        if (actionEvent is XenoCursorChargingActionEvent charge && ev.EntityCoordinatesTarget is { } aim)
+        {
+            actionEvent = new XenoCursorChargingActionEvent
+            {
+                Aim = _transform.ToMapCoordinates(GetCoordinates(aim), logError: false),
+                Toggle = charge.Toggle,
+            };
+        }
+
+        PerformAction((user, component), action, actionEvent);
         return true;
     }
 
