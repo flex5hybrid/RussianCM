@@ -1,0 +1,199 @@
+# On-screen announcement overlay presets (CMUAnnouncementPreset).
+
+- type: entity
+  abstract: true
+  id: CMUAnnouncementBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CMUAnnouncementPreset
+
+- type: entity
+  abstract: true
+  parent: CMUAnnouncementBase
+  id: CMUAnnouncementMarineBase
+  components:
+  - type: CMUAnnouncementPreset
+    position: TopLeft
+    scale: 1.5
+    textColor: "#A8D6FF"
+    accentColor: "#4A9EFF"
+    portraitBackgroundColor: "#0A1A2D"
+    portraitShader: RMCMarineAnnouncementGrid
+    fontSize: 16
+    titleFontSize: 18
+    animation: !type:TypewriterAnimationConfig
+      printSpeed: 0.025
+
+- type: entity
+  parent: CMUAnnouncementMarineBase
+  id: CMUAnnouncementMarineCommand
+  name: Marine Command
+  components:
+  - type: CMUAnnouncementPreset
+    template: Portrait
+    showSpeakerName: true
+    priority: 9
+    interruptible: false
+    crt: CMUAnnouncementCRT
+    crtPortrait: CMUAnnouncementPortraitCRT
+    title: cmu-announcement-title-command
+    fadeOut: 1
+
+- type: entity
+  parent: CMUAnnouncementMarineCommand
+  id: CMUAnnouncementMarineCommandNoPortrait
+  name: Marine Command
+  components:
+  - type: CMUAnnouncementPreset
+    template: Banner
+    showSpeakerName: false
+    settingsGroup: CMUAnnouncementMarineCommand
+    showInLayoutEditor: false
+    fadeOut: 0.5
+
+- type: entity
+  parent: CMUAnnouncementBase
+  id: CMUAnnouncementOverwatch
+  name: Marine Overwatch
+  components:
+  - type: CMUAnnouncementPreset
+    position: TopLeft
+    scale: 1.5
+    accentColor: "#4A9EFF"
+    fontSize: 16
+    titleFontSize: 18
+    priority: 8
+    interruptible: false
+    title: cmu-announcement-title-overwatch
+    animation: !type:TypewriterAnimationConfig
+      printSpeed: 0.025
+
+- type: entity
+  abstract: true
+  parent: CMUAnnouncementBase
+  id: CMUAnnouncementAlertBase
+  components:
+  - type: CMUAnnouncementPreset
+    position: TopLeft
+    scale: 1.5
+    powerOn: 0.8
+    fontSize: 18
+    titleFontSize: 24
+    decalScale: 2
+    priority: 8
+    settingsGroup: CMUAnnouncementAlertLevel
+    animation: !type:TypewriterAnimationConfig
+      printSpeed: 0.025
+
+- type: entity
+  parent: CMUAnnouncementAlertBase
+  id: CMUAnnouncementAlertLevel
+  name: Alert Levels
+  components:
+  - type: CMUAnnouncementPreset
+    textColor: "#C43232"
+    accentColor: "#8B0000"
+    title: cmu-announcement-title-alert-level
+    decal:
+      sprite: _RMC14/Structures/Machines/status_display.rsi
+      state: evac
+
+- type: entity
+  parent: CMUAnnouncementAlertBase
+  id: CMUAnnouncementAlertGreen
+  name: Green Alert
+  components:
+  - type: CMUAnnouncementPreset
+    accentColor: "#7CFC00"
+    title: cmu-announcement-title-alert-level-green
+
+- type: entity
+  parent: CMUAnnouncementAlertBase
+  id: CMUAnnouncementAlertBlue
+  name: Blue Alert
+  components:
+  - type: CMUAnnouncementPreset
+    accentColor: "#1E90FF"
+    title: cmu-announcement-title-alert-level-blue
+    decal:
+      sprite: _RMC14/Structures/Machines/status_display.rsi
+      state: bluealert
+
+- type: entity
+  parent: CMUAnnouncementAlertBase
+  id: CMUAnnouncementAlertRed
+  name: Red Alert
+  components:
+  - type: CMUAnnouncementPreset
+    accentColor: "#FF0000"
+    title: cmu-announcement-title-alert-level-red
+    pulseDuration: 4
+    decal:
+      sprite: _RMC14/Structures/Machines/status_display.rsi
+      state: redalert
+
+- type: entity
+  parent: CMUAnnouncementAlertBase
+  id: CMUAnnouncementAlertDelta
+  name: Delta Alert
+  components:
+  - type: CMUAnnouncementPreset
+    textColor: "#C43232"
+    accentColor: "#8B0000"
+    title: cmu-announcement-title-alert-level-delta
+    pulseDuration: 4
+    decal:
+      sprite: _RMC14/Structures/Machines/status_display.rsi
+      state: evac
+
+- type: entity
+  parent: CMUAnnouncementBase
+  id: CMUAnnouncementXenoQueen
+  name: Queen
+  components:
+  - type: CMUAnnouncementPreset
+    position: TopCenter
+    centerText: true
+    cursor: false
+    titleDecrypt: 0
+    scale: 1.25
+    showSpeakerName: false
+    textColor: "#F1E6FF"
+    accentColor: "#9D67FF"
+    fontSize: 20
+    titleFontSize: 30
+    maxWidth: 640
+    priority: 8
+    interruptible: false
+    title: cmu-announcement-title-queen
+    shadowColor: "#5B2A9ACC"
+    pulseForever: true
+    pulseSpeed: 0.35
+    pulseStrength: 0.35
+    animation: !type:WaveAnimationConfig
+      printSpeed: 0.02
+      fadeChars: 6
+
+- type: entity
+  parent: CMUAnnouncementBase
+  id: CMUAnnouncementFirstDeployment
+  name: First Deployment
+  components:
+  - type: CMUAnnouncementPreset
+    template: TitleCard
+    position: BottomLeft
+    scale: 1.5
+    standalone: true
+    textColor: "#FFFFFF"
+    accentColor: "#FFFFFF"
+    fontSize: 20
+    titleFontSize: 20
+    maxWidth: 720
+    maxRevealTime: 12
+    totalTime: 20
+    typingSound:
+      collection: Keyboard
+      params:
+        volume: -12
+    animation: !type:TypewriterAnimationConfig
+      printSpeed: 0.1

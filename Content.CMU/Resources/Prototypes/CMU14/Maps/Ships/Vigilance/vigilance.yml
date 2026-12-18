@@ -1,0 +1,352 @@
+# LBV Vigilance: Lasalle Bionational's forward operating vessel and the nightmare HIG's ship for LV-376
+
+- type: gameMap
+  id: CMULBVVigilance
+  mapName: LBV Vigilance
+  mapPath: /Maps/CMU14/Ships/Vigilance/vigilance.yml # hangar deck
+  mapsBelow:
+  - /Maps/CMU14/Ships/Vigilance/vigilance_lower.yml # lower cargo hold
+  mapsAbove:
+  - /Maps/CMU14/Ships/Vigilance/vigilance_upper.yml # crew deck
+  zLevelsComponentOverrides:
+  - type: ZBuildableMap
+    enabled: false
+  - type: CMUOrbitParallax # the lava-world backdrop only while orbiting Charon's Crucible; standard space elsewhere
+    orbits:
+      CMUParallaxLavaland: CMUParallaxLavalandVigilance
+  minPlayers: 0
+  maxRandomOffset: 0
+  randomRotation: false
+  stations:
+    CMULBVVigilance:
+      stationProto: StandardUNMCWarship
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'LBV Vigilance'
+
+# Loads the Vigilance once the Lasalle survivor party spawns (mapped on the lasalle_merc landing insert).
+- type: entity
+  parent: MarkerBase
+  id: CMUSpawnerLasalleVigilanceLoader
+  name: LBV Vigilance Loader
+  suffix: HIG ship, survivor-scaled
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    state: surv_wy
+  - type: CMUScaledSpawnMapLoader
+    map: CMULBVVigilance
+    groups: # every bracket's HIG wake aboard the Vigilance
+    - HIGVigilance
+    - HIGOverwatch
+    clearBox: -7.5,-11.5,-0.5,1.5
+    clearTile: CMUFloorCharonsCrucible
+    # the Remedy starts docked in the Vigilance hangar whenever the HIG wake aboard
+    dockedGroups:
+    - HIGVigilance
+    dropshipFaction: lasallehig
+    clearPrototypes:
+    - CMUCharonsCrucibleShuttlePartDropshipLb
+    - CMUWallDropshipRemedy
+    - CMUMohawkMidwayBlue
+    - CMNormandyDoor
+    - CMApc
+    - CMSeatPilot
+    - RMCSeatWhite
+    - RMCBlackSensorComputer3
+    - RMCVendorLifeboatMedical
+    - RMCExtinguisherCabinetFilled
+    - RMCLightFixture
+    - CMUMagazine
+    - CMUPatch
+    - RMCSecureCaseAmmoMini
+    - CMUSpawnerLasalleHIG
+
+- type: entity
+  parent: RMCAreaGA
+  id: CMUAreaVigilance
+  name: LBV Vigilance
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/hybrisareas.rsi
+    state: wylab
+  - type: Area
+    minimapColor: '#43799ee7'
+    CAS: true
+    OB: true
+    fulton: false
+    lasing: false
+    mortarPlacement: false
+    mortarFire: false
+    medevac: false
+    paradropping: false
+    supplyDrop: false
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceHangar
+  name: Vigilance Hangar Bay
+  components:
+  - type: Sprite
+    state: wydropship
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceHangarStorage
+  name: Vigilance Hangar Storage
+  components:
+  - type: Sprite
+    state: wyspaceportbaggage
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceSynthetic
+  name: Vigilance Synthetic Bay
+  components:
+  - type: Sprite
+    state: synthetic
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceEngineering
+  name: Vigilance Engineering
+  components:
+  - type: Sprite
+    state: power0
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceSupply
+  name: Vigilance Supply
+  components:
+  - type: Sprite
+    state: wyspaceportcargo
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceCargoLift
+  name: Vigilance Cargo Lift
+  components:
+  - type: Sprite
+    state: mining_cargo
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceCorridor
+  name: Vigilance Corridor
+  components:
+  - type: Sprite
+    state: maints
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceOverwatch
+  name: Vigilance Overwatch
+  components:
+  - type: Sprite
+    state: wyspaceportadmin
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceCommand
+  name: Vigilance Commander's Quarters
+  components:
+  - type: Sprite
+    state: wyoffice
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceCrewDeck
+  name: Vigilance Crew Deck
+  components:
+  - type: Sprite
+    state: apartments
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceArmory
+  name: Vigilance Armory
+  components:
+  - type: Sprite
+    state: security_hub
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceMedical
+  name: Vigilance Medical
+  components:
+  - type: Sprite
+    state: medical
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceMess
+  name: Vigilance Mess Hall
+  components:
+  - type: Sprite
+    state: cuppajoes
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceBriefing
+  name: Vigilance Briefing Room
+  components:
+  - type: Sprite
+    state: wyspaceportblue
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceCryo
+  name: Vigilance Hypersleep Bay
+  components:
+  - type: Sprite
+    state: wylab
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceDorms
+  name: Vigilance Dormitories
+  components:
+  - type: Sprite
+    state: restroom
+
+- type: entity
+  parent: CMUAreaVigilance
+  id: CMUAreaVigilanceCargoHold
+  name: Vigilance Lower Cargo Hold
+  components:
+  - type: Sprite
+    state: mining_cargo
+
+- type: entity
+  parent: CMDropshipDestination
+  id: CMUDropshipDestinationVigilanceHangar
+  name: LBV Vigilance Hangar
+  suffix: Recall only, HIG
+  components:
+  - type: DropshipDestination
+    FactionControlling: lasallehig
+  - type: CMUDropshipRecallOnlyDestination
+
+- type: entity
+  parent: CMDropshipDestination
+  id: CMUDropshipDestinationSeegsonAerodrome
+  name: Seegson Aerodrome
+  suffix: HIG
+  components:
+  - type: DropshipDestination
+    FactionControlling: lasallehig
+
+- type: entity
+  parent: RMCSpawnerShuttle
+  id: CMUSpawnerLasalleRemedy
+  suffix: Lasalle Remedy
+  components:
+  - type: GridSpawner
+    spawn: "/Maps/CMU14/Dropships/lasalle_remedy.yml"
+
+- type: entity
+  parent: CMComputerDropshipNavigationThirdParty
+  id: CMUComputerDropshipNavigationLasalleRemedy
+  name: Dropship Navigation Computer
+  suffix: Lasalle Remedy
+  description: The UD2-LB's flight computer. Its flight plan is locked to the mission's landing site; only the LBV Vigilance can call it home.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/hybrisa_computer_props.rsi
+    layers:
+    - state: blacksensor_comp3_off
+    - state: blacksensor_comp3
+  - type: DropshipNavigationComputer
+    hijackable: false
+    flightTime: 60 
+  - type: WallMount
+    arc: 360
+  - type: WhitelistedShuttle
+    faction: lasallehig
+    ShuttleType: Dropship
+    autoReturn: false
+  - type: CMUDropshipOwnDestinationsOnly
+  - type: CMUUserWhitelistUI # only the HIG can fly it; the overwatch officer recalls it from the Vigilance
+    whitelist:
+      components:
+      - CMULasalleHIG
+    deniedPopup: cmu-remedy-console-denied
+  - type: CMUDropshipHomeLock # locked down away from the Vigilance hangar: only the overwatch console recalls it
+  - type: CMUDropshipLaunchDelay # can leave the Vigilance ten minutes into the round, whatever the server's delay
+    delay: 600
+
+# Consoles
+
+# The HIG's overwatch: Overwatch console on the HIG squad's group (CMUSquadLasalleHIG).
+# Lasalle tactical map, plus the remote authorization that recalls the Remedy.
+- type: entity
+  parent: RMCOverwatchConsoleRotating
+  id: CMUComputerVigilanceOverwatch
+  name: Vigilance Overwatch Console
+  description: Tracks the Hazard Intervention Group's vitals, positions and helmet cameras, and holds the remote authorization that recalls their dropship to the Vigilance.
+  components:
+  - type: OverwatchConsole
+    group: LasalleHIG
+    canOrbitalBombardment: false
+  - type: TacticalMapComputer
+    faction: LASALLE
+  - type: CMUVigilanceRecallConsole
+
+- type: entity
+  parent: RMCCommunicationsConsoleBase
+  id: CMUComputerVigilanceNavigation
+  name: Vigilance Navigation Console
+  description: The Vigilance's long-range navigation. Once the mission is over, it sets course back to company space.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/computer.rsi
+    state: atmos
+  - type: CMUVigilanceDepartureConsole
+    departureSound:
+      path: /Audio/_RMC14/Announcements/ARES/sound_misc_boatswain.ogg
+  - type: ActivatableUI
+    key: enum.CMUVigilanceNavigationUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.CMUVigilanceNavigationUiKey.Key:
+        type: CMUVigilanceNavigationBui
+
+- type: entity
+  parent: CMLockerBase
+  id: CMUClosetVigilancePersonal
+  name: Personal Locker
+  description: An immobile storage unit with a card lock.
+  suffix: LBV Vigilance
+  components:
+  - type: Lock
+    locked: false
+  - type: StorageFill
+    contents:
+    - id: CMUJumpsuitLasalleGrey
+    - id: CMBootsBlack
+    - id: CMUPatchLasalle
+    - id: CMUMREFSR
+
+# The overwatch officer's spawn point. Scaled with the HIG (Survivors/third_party.yml group HIGOverwatch).
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleVigilanceOverwatchOfficer
+  name: Vigilance Overwatch Officer Spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleVigilanceOverwatchOfficer
+    group: HIGOverwatch
+    priority: 0
+
+# The Vigilance's callsign terminal.
+- type: entity
+  parent: CMUCallsignConsoleGovfor
+  id: CMUCallsignConsoleLasalleHIG
+  name: HIG Callsign Terminal
+  description: A terminal listing every HIG callsign on the Lasalle Bionational net.
+  suffix: Lasalle, HIG
+  components:
+  - type: AU14CallsignConsole
+    faction: lasalle
+    npcFaction: CMULasalle

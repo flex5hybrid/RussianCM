@@ -1,14 +1,23 @@
+using Content.Client.CMU14.Particles; // CMU14
 using Content.Shared._RMC14.Mortar;
+using Content.Shared.CMU14.Particles; // CMU14
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
+using Robust.Shared.Prototypes; // CMU14
 
 namespace Content.Client._RMC14.Mortar;
 
 public sealed partial class MortarSystem : SharedMortarSystem
 {
     [Dependency] private AnimationPlayerSystem _animation = default!;
+    [Dependency] private ParticleSystem _particles = default!; // CMU14: particle explosions
 
     private const string AnimationKey = "rmc_mortar_fire";
+
+    // CMU14: launch particles
+    private static readonly ProtoId<ParticleEffectPrototype> LaunchSmoke = "CMUMortarLaunchSmoke";
+    private static readonly ProtoId<ParticleEffectPrototype> LaunchFlash = "CMUGauFlash";
+    // CMU14
 
     public override void Initialize()
     {
@@ -25,6 +34,11 @@ public sealed partial class MortarSystem : SharedMortarSystem
         {
             return;
         }
+
+        // CMU14: particle explosions
+        _particles.CreateParticle(LaunchSmoke, mortarId.Value, attach: false);
+        _particles.CreateParticle(LaunchFlash, mortarId.Value, attach: false);
+        // CMU14
 
         if (_animation.HasRunningAnimation(mortarId.Value, AnimationKey))
             return;

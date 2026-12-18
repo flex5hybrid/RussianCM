@@ -30,6 +30,7 @@ using Content.Shared._RMC14.OnCollide;
 using Content.Shared._RMC14.PowerLoader;
 using Content.Shared._RMC14.Rangefinder;
 using Content.Shared._RMC14.Rules;
+using Content.Shared.CMU14.Sprite; // CMU14
 using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CMU14.Round;
@@ -115,6 +116,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     [Dependency] private RMCImplosionSystem _rmcImplosion = default!;
     [Dependency] private SharedRMCOrbitalDeployerSystem _rmcOrbitalDeployable = default!;
     [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private CMUSpriteDescentSystem _spriteDescent = default!; // CMU14: particle explosions
     [Dependency] private SquadSystem _squad = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -871,6 +873,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             PenetratesRock = ammo.PenetratesRock,
         };
 
+        // CMU14: the ordnance sprite falls so it lands on the impact
+        inFlightComp.FallEffect = ammo.FallEffect;
+        inFlightComp.FallAt = inFlightComp.MarkerAt + inFlightComp.MarkerDuration - _spriteDescent.GetDuration(inFlightComp.FallEffect);
+        // CMU14
         AddComp(inFlight, inFlightComp, true);
         QueueDel(active);
     }
@@ -1994,6 +2000,14 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                     flight.WarningMarker = CMUSpawnColumnWarning(flight.Target.SnapToGrid(EntityManager), 0, lifetime);
                 }
             }
+
+            // CMU14: particle explosions
+            if (flight.FallEffect is { } fallEffect && time >= flight.FallAt)
+            {
+                flight.FallEffect = null;
+                SpawnAtPosition(fallEffect, flight.Target.SnapToGrid(EntityManager));
+            }
+            // CMU14
 
             if (flight.MarkerAt > time)
                 continue;
@@ -3383,7 +3397,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             GetAirburstExplosion(ammo.Comp, weaponComp.AirburstHeight),
             ammo.Comp.Implosion,
             ammo.Comp.Fire,
-            ammo.Comp.SoundEveryShots
+            ammo.Comp.SoundEveryShots,
+            ammo.Comp.FallEffect // CMU14: particle explosions
         );
         RaiseLocalEvent(dropship, ref ev);
 
@@ -3466,6 +3481,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             // cmu edit end
             MarkerDuration = markerDuration,
         };
+        // CMU14: the ordnance sprite falls so it lands on the impact
+        inFlightComp.FallEffect = ev.FallEffect;
+        inFlightComp.FallAt = inFlightComp.MarkerAt + inFlightComp.MarkerDuration - _spriteDescent.GetDuration(inFlightComp.FallEffect);
+        // CMU14
         AddComp(inFlight, inFlightComp, true);
 
         if (ammo.Comp.DeleteOnEmpty && ammo.Comp.Rounds <= 0)
@@ -3512,7 +3531,8 @@ public record struct DropshipWeaponShotEvent(
     RMCExplosion? Explosion,
     RMCImplosion? Implosion,
     RMCFire? Fire,
-    int SoundEveryShots
+    int SoundEveryShots,
+    EntProtoId? FallEffect = null // CMU14: particle explosions
 );
 
 // CMU14 event

@@ -10,6 +10,9 @@ using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
+using Content.Server.GameTicking;
+using Content.Server.GameTicking.Presets;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests._CMU14.Round.Antags;
 
@@ -40,6 +43,9 @@ public sealed class EWJoeMeldingDebtTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var map = await pair.CreateTestMap();
+        // Joes are protected outside Colony Fall (#2817); the integration ticker ignores SetGamePreset.
+        await server.WaitPost(() => typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+            .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall")));
         var entities = server.EntMan;
         var player = pair.Player!;
 
@@ -99,6 +105,9 @@ public sealed class EWJoeMeldingDebtTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var map = await pair.CreateTestMap();
+        // Joes are protected outside Colony Fall (#2817); the integration ticker ignores SetGamePreset.
+        await server.WaitPost(() => typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+            .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall")));
         var entities = server.EntMan;
         var timing = server.ResolveDependency<IGameTiming>();
         var player = pair.Player!;

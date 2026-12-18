@@ -8,6 +8,7 @@
   suffix: "Filled"
   components:
   - type: CMUAmmoCounter
+  - type: CMUChargeBar
   - type: Sprite
     sprite: CMU14/Weapons/Lasalle/a_m36.rsi
     layers:
@@ -27,6 +28,8 @@
       path: /Audio/CMU14/Weapons/Lasalle/a_m36.ogg
       params:
         variation: 0.05
+    soundEmpty:
+      path: /Audio/CMU14/Weapons/Lasalle/a_m36_empty.ogg
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
@@ -36,11 +39,11 @@
     recoilUnwielded: 5
     scatterWielded: 1.25 # 25% wider than CM13's 1 / 14
     scatterUnwielded: 17.5
-    baseFireRate: 4.94 # 5% under CM13's 5.2
+    baseFireRate: 4.693 # 5% under 4.94 (itself 5% under CM13's 5.2); burst shots fire at twice this
     burstScatterMult: 5
     modifiers:
       Burst:
-        fireDelay: 0.030
+        fireDelay: 0.0316 # 0.030 stretched 5%, so whole bursts also come 5% slower
         maxScatterModifier: 1.4
         useBurstScatterMult: true
         unwieldedScatterMultiplier: 2
@@ -58,11 +61,22 @@
   - type: RMCGunChamber
     enabled: false
   - type: MagazineAmmoProvider
-    autoEject: true
-    soundAutoEject:
+    autoEject: false # the pack stays in; CMUEmptyAlarm sounds the alarm instead
+  - type: CMUEmptyAlarm
+    sound:
       path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
       params:
         variation: 0.2
+  # Overheats after ~34 shots of continuous fire and locks while it vents (~5.6 s). Pressing the unique action while the
+  # vent bar's marker is inside the window cools it at once; miss it (a dry click) or leave it and it cools on its own.
+  - type: CMUGunHeat
+    heatPerShot: 0.024 # overheats on the 42nd shot of continuous fire
+    coolRate: 0.18 # 10% under the 0.2 default
+    overheatCoolRate: 0.18
+    ventMissSound:
+      path: /Audio/CMU14/Weapons/Lasalle/a_m36_empty.ogg
+      params:
+        volume: -3.74 # 35% quieter, like the other heat sounds
   - type: ItemSlots
     slots:
       gun_magazine:
@@ -109,6 +123,12 @@
     tags:
     - RMCWeaponSMG
     - CMUWeaponSMGAM36
+  - type: GunIDLock # locks to the first person to pick it up
+  # Rays leave from the barrel tip: the wielded sprite's muzzle is 13 px (0.41 tiles) ahead of the holder's centre.
+  - type: GunMuzzleOffset
+    muzzleOffset: 0, -0.41
+    useAimDirection: true
+    applyToMuzzleFlash: false
 
 # Lasalle HIG loadout: the A-M36 with the recycler barrel fitted.
 - type: entity
@@ -204,41 +224,49 @@
   - type: Sprite
     color: "#bfe3ff"
 
+# An instant laser ray, drawn as a growing beam (CMULaserBeam).
+# The beam loses 3.5 damage per tile past seven and stops at 24 tiles.
 - type: entity
-  parent: RMCBaseBullet
   id: CMUBulletLaserAM36
-  name: A-M36 Laser Bolt
+  name: A-M36 Laser Ray
   categories: [ HideSpawnMenu ]
   components:
-  - type: Ammo
-    muzzleFlash: CMUMuzzleFlashEffectLaserRed
-  - type: Projectile
+  - type: HitscanAmmo
+  - type: RMCBullet # Apply bullet resistance to the piercing portion.
+  - type: HitscanBasicRaycast
+    maxDistance: 24
+  - type: HitscanBasicVisuals
+    muzzleFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: muzzle_laser
+    travelFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: beam
+    impactFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: impact_laser
+  - type: HitscanReflect
+  - type: HitscanBasicEffects
+  - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 25
-  - type: RMCProjectileDamageFalloff
+        Heat: 15
+        Piercing: 10
+        Asphyxiation: 3
+  # Match the M41A Mk1's armor curve on T1/T2 carapaces. At 4.693 shots/s this
+  # targets roughly 20% less time to kill than the rifle at full damage.
+  - type: CMUHitscanXenoDamage
+    damage:
+      types:
+        Piercing: 46.5
+    armorPiercingAdjustment: -5
+  - type: CMUHitscanDamageFalloff
     thresholds:
-    - range: 24
-      falloff: 9999
-      ignoreModifiers: true
-    - range: 6
-      falloff: 6
+    - range: 7
+      falloff: 3.5 # damage lost per tile past 7 tiles (was 3)
   - type: CMArmorPiercing
     amount: 10
-  - type: RMCProjectileAccuracy
-    accuracy: 110
-    thresholds:
-    - range: 5
-      falloff: 10
-  - type: Sprite
-    sprite: CMU14/Weapons/Lasalle/a_m36_projectile.rsi
-    layers:
-    - state: redtrac
-      shader: unshaded
-  - type: PointLight
-    radius: 1
-    energy: 1
-    color: "#ff3b3b"
+  - type: CMULaserBeam
   # no heat build-up: 2% of hits set the target alight with a single fire stack, so one roll or pat puts it out
   - type: CMUBonusFireStackOnHit
     chance: 0.02
@@ -251,8 +279,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    drawdepth: BelowMobs
-    offset: 0.15, 0
+    drawdepth: BelowMobs # the burst's base is the sprite's centre, so it sits on the barrel tip with no offset
     layers:
     - shader: unshaded
       map: [ "enum.EffectLayers.Unshaded" ]
@@ -299,6 +326,18 @@
   id: CMUMagazinePistolM92X
   name: Beretta M92X Magazine (9mm)
   description: A 15-round 9mm magazine for the Beretta M92X, fitted with an electronic interface for ammunition tracking and automatic ejection.
+
+- type: entity
+  parent: CMUMagazinePistolM92X
+  id: CMUMagazinePistolM92XAP
+  name: Beretta M92X AP Magazine (9mm)
+  description: A 15-round 9mm magazine for the Beretta M92X, loaded with armor-piercing rounds.
+  components:
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - CMCartridgePistol9mmAP
+    proto: CMCartridgePistolM77AP
 
 - type: entity
   parent: RMCWeaponPistolB92FS

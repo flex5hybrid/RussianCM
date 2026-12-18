@@ -221,6 +221,8 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     [ViewVariables]
     public string? SelectedPlanetMapName => SelectedPlanetMap?.Proto.Name ?? _cmuPlanetMapName;
 
+    public RMCPlanetMapPrototypeComponent? SelectedPlanet => SelectedPlanetMap?.Comp;
+
     [ViewVariables]
     public string? OperationName { get; private set; }
 

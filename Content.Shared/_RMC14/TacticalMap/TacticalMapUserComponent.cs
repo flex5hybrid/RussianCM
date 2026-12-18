@@ -48,6 +48,9 @@ public sealed partial class TacticalMapUserComponent : Component
     [DataField, AutoNetworkedField] // CMU14
     public bool Yautja;
 
+    [DataField, AutoNetworkedField] // CMU14: the HIG and their handler see each other on a private layer
+    public bool Lasalle;
+
     [DataField, AutoNetworkedField]
     public Dictionary<int, TacticalMapBlip> MarineBlips = new();
 
@@ -74,6 +77,9 @@ public sealed partial class TacticalMapUserComponent : Component
 
     [DataField, AutoNetworkedField] // CMU14
     public Dictionary<int, TacticalMapBlip> YautjaBlips = new();
+
+    [DataField, AutoNetworkedField] // CMU14
+    public Dictionary<int, TacticalMapBlip> LasalleBlips = new();
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan LastAnnounceAt;

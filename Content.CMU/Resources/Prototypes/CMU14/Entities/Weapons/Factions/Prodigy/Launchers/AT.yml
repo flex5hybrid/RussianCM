@@ -33,8 +33,6 @@
     isCorrodible: false
   - type: RMCMagneticItem
   - type: CMUBackblast
-    nearEffect: CMUBackblastSmokeNear
-    farEffect: CMUBackblastSmokeFar
   - type: InteractedBlacklist
     blacklist:
       components:

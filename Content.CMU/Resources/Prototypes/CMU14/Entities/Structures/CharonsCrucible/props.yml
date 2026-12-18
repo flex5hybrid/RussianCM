@@ -764,8 +764,24 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 7_0
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PolygonShape
+          vertices:
+          - -0.5,-0.5
+          - 0.5,-0.5
+          - 0.5,0.156
+          - -0.5,0.375
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
 
 - type: entity
   parent: CMUPropDenseBase
@@ -773,6 +789,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 4_15
 
@@ -782,8 +799,20 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 8_0
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,-0.3125,0.156"
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
 
 - type: entity
   parent: CMUPropDenseBase
@@ -791,6 +820,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 5_15
 
@@ -800,6 +830,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false 
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 2_11
   - type: Occluder
@@ -810,6 +841,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 0_8
 
@@ -819,8 +851,10 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 1_12
+  - type: Occluder
 
 - type: entity
   parent: CMUPropDenseBase
@@ -828,6 +862,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false 
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 8_3
 
@@ -837,6 +872,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false 
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 3_15
 
@@ -846,6 +882,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false 
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 8_8
 
@@ -855,8 +892,20 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false 
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 0_0
+  - type: Fixtures 
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "0.3125,-0.5,0.5,0.156"
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
 
 - type: entity
   parent: CMUPropDenseBase
@@ -864,6 +913,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false 
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 2_1
 
@@ -873,8 +923,24 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false 
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 1_0
+  - type: Fixtures 
+    fixtures:
+      fix1:
+        shape:
+          !type:PolygonShape
+          vertices:
+          - -0.5,-0.5
+          - 0.5,-0.5
+          - 0.5,0.375
+          - -0.5,0.156
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
 
 - type: entity
   parent: CMUPropDenseBase
@@ -882,6 +948,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 6_0
 
@@ -891,8 +958,10 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false 
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 4_10
+  - type: Occluder 
 
 - type: entity
   parent: CMUPropDenseBase
@@ -900,8 +969,10 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false 
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 1_2
+  - type: Occluder 
 
 - type: entity
   parent: CMUPropDenseBase
@@ -909,8 +980,10 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false 
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 7_12
+  - type: Occluder
 
 - type: entity
   parent: CMUPropDenseBase
@@ -918,8 +991,10 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 7_2
+  - type: Occluder
 
 - type: entity
   parent: CMUPropDenseBase
@@ -927,9 +1002,21 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 4_1
-  - type: Occluder
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        hard: false
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
 
 - type: entity
   parent: CMUPropDenseBase
@@ -937,6 +1024,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 2_0
 
@@ -946,6 +1034,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 1_1
 
@@ -955,6 +1044,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 7_1
 
@@ -964,6 +1054,7 @@
   name: "UD2-LB 'Remedy'"
   components:
   - type: Sprite
+    noRot: false
     sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
     state: 6_1
 
@@ -1003,7 +1094,6 @@
     drawdepth: Overdoors
     offset: 2,1.25
 
-# CMU14: facing variants of the directional props (CM13 dir), one sprite direction each.
 - type: entity
   parent: CMUCharonsCruciblePropEngineerRuinsPillarsFallen
   id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenNorth

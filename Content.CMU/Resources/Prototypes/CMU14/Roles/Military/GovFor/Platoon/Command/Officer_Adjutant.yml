@@ -43,8 +43,6 @@
     preset: AU14SkillPresetOfficerAdjutant
   - type: JobPrefix
     prefix: au14-job-prefix-govforadjutant
-  - type: RMCSpeechBubbleSpecificStyle
-    speechStyleClass: commanderSpeech
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/au14govforjobicons.rsi

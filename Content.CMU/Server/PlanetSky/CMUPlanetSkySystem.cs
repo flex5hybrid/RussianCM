@@ -21,12 +21,14 @@ public sealed partial class CMUPlanetSkySystem : EntitySystem
 
     private readonly HashSet<EntityUid> _pendingShips = new();
     private readonly HashSet<EntityUid> _pendingPlanets = new();
+    private readonly HashSet<EntityUid> _pendingOrbitMaps = new();
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<ShipFactionComponent, ComponentStartup>(OnShipStartup);
         SubscribeLocalEvent<RMCPlanetComponent, ComponentStartup>(OnPlanetStartup);
+        SubscribeLocalEvent<CMUOrbitParallaxComponent, ComponentStartup>(OnOrbitParallaxStartup);
     }
 
     private bool TryGetSky(out CMUPlanetSkyComponent sky)
@@ -49,10 +51,16 @@ public sealed partial class CMUPlanetSkySystem : EntitySystem
         _pendingPlanets.Add(ent);
     }
 
+    private void OnOrbitParallaxStartup(Entity<CMUOrbitParallaxComponent> ent, ref ComponentStartup args)
+    {
+        _pendingOrbitMaps.Add(ent);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
         UpdatePlanets();
+        UpdateOrbitMaps();
         if (_pendingShips.Count == 0)
             return;
 
@@ -68,6 +76,10 @@ public sealed partial class CMUPlanetSkySystem : EntitySystem
 
             foreach (var level in _zLevels.GetAllNetworkMaps(map))
             {
+                // a ship with its own orbit backdrops picks one itself (UpdateOrbitMaps)
+                if (HasComp<CMUOrbitParallaxComponent>(level))
+                    continue;
+
                 var comp = EnsureComp<ParallaxComponent>(level);
                 if (comp.Parallax == parallax)
                     continue;
@@ -75,6 +87,38 @@ public sealed partial class CMUPlanetSkySystem : EntitySystem
                 comp.Parallax = parallax;
                 Dirty(level, comp);
             }
+        }
+    }
+
+    /// <summary>
+    ///     Maps with <see cref="CMUOrbitParallaxComponent"/> take the backdrop listed for the round planet's orbit, and
+    ///     keep their own map-file parallax around any other planet.
+    /// </summary>
+    private void UpdateOrbitMaps()
+    {
+        if (_pendingOrbitMaps.Count == 0)
+            return;
+
+        var maps = new List<EntityUid>(_pendingOrbitMaps);
+        _pendingOrbitMaps.Clear();
+        if (!TryGetSky(out var sky) || sky.OrbitParallax is not { } orbit)
+            return;
+
+        foreach (var map in maps)
+        {
+            if (TerminatingOrDeleted(map) ||
+                !TryComp(map, out CMUOrbitParallaxComponent? orbitParallax) ||
+                !orbitParallax.Orbits.TryGetValue(orbit, out var parallax))
+            {
+                continue;
+            }
+
+            var comp = EnsureComp<ParallaxComponent>(map);
+            if (comp.Parallax == parallax)
+                continue;
+
+            comp.Parallax = parallax;
+            Dirty(map, comp);
         }
     }
 

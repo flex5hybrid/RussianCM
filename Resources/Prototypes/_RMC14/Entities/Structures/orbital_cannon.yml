@@ -201,6 +201,7 @@
     mode: SnapgridCenter
   components:
   - type: OrbitalCannonExplosion
+    fallEffect: CMUOrbitalCannonWarheadFallingExplosive # CMU14: particle explosions
     multiZ: true
     steps:
     - type: RMCOBXenoTunnel
@@ -231,6 +232,7 @@
     mode: SnapgridCenter
   components:
   - type: OrbitalCannonExplosion
+    fallEffect: CMUOrbitalCannonWarheadFallingAegis # CMU14: particle explosions
     multiZ: true
     steps:
     - type: RMCOBXenoTunnel
@@ -262,6 +264,7 @@
     mode: SnapgridCenter
   components:
   - type: OrbitalCannonExplosion
+    fallEffect: CMUOrbitalCannonWarheadFallingIncendiary # CMU14: particle explosions
     multiZ: true
     steps:
     - type: RMCOB
@@ -296,6 +299,7 @@
       spread: 12
       checkProtectionPer: true
       explosionEffect: RMCExplosionEffectClusterOB
+      submunitionFallEffect: CMUOrbitalCannonClusterSubmunitionFalling # CMU14: particle explosions
   - type: WarpPoint
     location: cmu-warp-location-orbital-bombardment-one
 

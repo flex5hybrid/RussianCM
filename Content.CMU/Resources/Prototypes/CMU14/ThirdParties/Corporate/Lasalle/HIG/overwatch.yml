@@ -1,0 +1,274 @@
+# The HIG's off-world handler aboard the LBV Vigilance (Maps/Ships/Vigilance). One spawns with every nightmare HIG wave
+# (Survivors/third_party.yml group HIGOverwatch): briefs the team, recalls the Remedy from the overwatch console, and
+# when the mission ends reports to the company and takes the Vigilance home.
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleVigilanceOverwatchOfficer
+  roundRole: LasalleVigilanceOverwatchOfficer
+  description: cmu-lasalle-vigilance-overwatch-description
+  greeting: cmu-lasalle-vigilance-overwatch-greeting
+  supervisors: cmu-job-supervisors-lasalle-vigilance-overwatch
+  playTimeTracker: CMUJobLasalleVigilanceOverwatchOfficer
+  roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ OVERWATCH ]
+  - type: CMUCallsignEditor # can edit the HIG callsign terminal
+    factions: [ lasalle ]
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills # the staff officer's skillset (CMStaffOfficer), plus navigation for the Vigilance's helm
+    skills:
+      RMCSkillEndurance: 1
+      RMCSkillConstruction: 2
+      RMCSkillEngineer: 2
+      RMCSkillFirearms: 2
+      RMCSkillFireman: 1
+      RMCSkillIntel: 1
+      RMCSkillJtac: 3
+      RMCSkillLeadership: 2
+      RMCSkillMedical: 2
+      RMCSkillOverwatch: 1
+      RMCSkillPolice: 1
+      RMCSkillPowerLoader: 1
+      RMCSkillSurgery: 1
+      RMCSkillVehicles: 2
+      RMCSkillNavigations: 1
+  - type: ANPRCRadioUser # RTO trained: runs the AN/PRC-117G backpack
+  - type: CMUAnnouncementGroupMember
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_com_silver # silver centre: the field commander's is gold
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle_management
+  - type: MotionDetectorTracked
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  - type: MarineOrders # gives the team orders over the net, like a marine overwatch officer
+
+  name: cmu-job-name-lasalle-vigilance-overwatch-officer
+  ranks:
+    CMURankLasalleOperationsStaffOfficer: []
+  chevrons:
+    CMURankLasalleOperationsStaffOfficer:
+      entity: AU14ChevronLasalleOperationsStaffOfficer
+      requirements: []
+  spawnMenuRoleName: Vigilance Overwatch Officer (HIG)
+  startingGear: CMUGearLasalleVigilanceOverwatchOfficer
+  icon: "CMUJobIconLasalleComSilver" # silver centre: the field commander's is gold
+
+- type: playTimeTracker
+  id: CMUJobLasalleVigilanceOverwatchOfficer
+  isHumanoid: true
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleVigilanceOverwatchOfficer
+  name: Vigilance Overwatch Officer (HIG)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: CMUFixedCallsign # on the body too, so the net hears OBSIDIAN OVERWATCH however the role is filled
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ OVERWATCH ]
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-vigilance-overwatch-officer
+    description: cmu-lasalle-vigilance-overwatch-description
+    reregister: false
+    job: CMUJobLasalleVigilanceOverwatchOfficer
+    raffle:
+      settings: short
+    rules: cmu-lasalle-vigilance-overwatch-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG
+  - type: CMUGrantObjectives
+    objectives:
+    - CMULasalleVigilanceDirectiveBrief
+    - CMULasalleVigilanceDirectiveRecall
+    - CMULasalleVigilanceDirectiveReport
+
+- type: startingGear
+  id: CMUGearLasalleVigilanceOverwatchOfficer
+  equipment:
+    jumpsuit: CMUJumpsuitASOLasalle
+    outerClothing: RMCOuterClothingExternalWebbingBlack
+    shoes: CMUBootsHIG
+    head: CMUHeadCapASOLasalle
+    ears: CMUHeadsetDistressLasalleHIG
+    neck: RMCWhistle
+    back: ANPRC117GRadioLasalle
+    belt: CMUBeltHolsterSMGAM36Filled
+    pocket1: CMUPouchCommandLasalleFilled
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMUMREFSR
+    - CMUMREFSR
+    - RMCPowerCellSuper # spare for the AN/PRC-117G
+
+# The ASO operations uniform in Lasalle service, with the company patch and a shoulder holster: Beretta M92X with two
+# AP magazines.
+- type: entity
+  parent: RMCJumpsuitASOOperations
+  id: CMUJumpsuitASOLasalle
+  name: Lasalle Operations Uniform
+  description: An operations uniform in dark blue camo, issued by Lasalle Bionational to the officers who run its kill teams from orbit.
+  suffix: Patch, Holster M92X AP, Vigilance Overwatch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+  - type: WebbingClothing
+    startingWebbing: CMUWebbingHolsterBlackM92XAP
+
+- type: entity
+  parent: RMCWebbingHolsterBlack
+  id: CMUWebbingHolsterBlackM92XAP
+  suffix: Filled, M92X, AP
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUWeaponPistolM92X
+      amount: 1
+    - id: CMUMagazinePistolM92XAP
+      amount: 2
+
+- type: entity
+  parent: RMCPouchCommand
+  id: CMUPouchCommandLasalleFilled
+  suffix: Filled, Lasalle HIG tablet
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUTabletLasalleHIG
+
+# The overwatch officer's tablet: the same command tablet as AU14TabletGovfor (communications, tactical map, control;
+# no medals, evacuation or primary LZ), but its announcements and their on-screen overlay (CMULasalleHIG, in Lasalle blue) reach the Hazard
+# Intervention Group only.
+- type: entity
+  parent: RMCTabletCO
+  id: CMUTabletLasalleHIG
+  name: Lasalle HIG Command Tablet
+  description: A ruggedised Lasalle Bionational command interface slaved to the LBV Vigilance. Its broadcasts reach the Hazard Intervention Group and no one else.
+  components:
+  - type: AccessReader
+    access: []
+  - type: MarineCommunicationsComputer # no medals and no evacuation: the HIG has neither
+    faction: lasallehig
+    canGiveMedals: false
+    canInitiateEvac: false
+    canDesignateLandingZones: false # the Remedy only flies to its own pad
+  - type: CMUGroupAnnouncer
+    group: LasalleHIG
+    net: lasalle # heard through a headset on the Lasalle net
+    header: cmu-announcement-group-header-lasalle-hig
+    color: "#3FA9F5"
+    textColor: "#CDE8FA"
+    preset: CMUAnnouncementLasalleHIG
+    sound: /Audio/_RMC14/Announcements/Marine/notice2.ogg
+  - type: TacticalMapComputer
+    faction: LASALLE
+  - type: MarineControlComputer
+    faction: lasallehig
+  - type: Corrodible
+    isCorrodible: false
+
+# Standing orders, listed in the character menu, never tracked.
+
+- type: entity
+  parent: CMULasalleHIGDirectiveBase
+  id: CMULasalleHIGDirectiveMuster
+  name: Gear up and deploy in the Remedy.
+  description: Draw your kit from the Vigilance's loadout lockers, take your orders from the overwatch officer, and board the Remedy for the Seegson aerodrome. Only the Vigilance can recall the Remedy home.
+  components:
+  - type: Objective
+    icon:
+      sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/corp_wardrobe.rsi
+      state: base
+
+- type: entity
+  parent: CMULasalleHIGDirectiveBase
+  id: CMULasalleVigilanceDirectiveBrief
+  name: Brief the Hazard Intervention Group.
+  description: Make sure the team knows its orders before the Remedy launches. They have under ten minutes to gear up and go.
+  components:
+  - type: Objective
+    icon:
+      entity: CMUPaperLASELLE
+
+- type: entity
+  parent: CMULasalleHIGDirectiveBase
+  id: CMULasalleVigilanceDirectiveRecall
+  name: Recall the Remedy when the team is done.
+  description: The Remedy cannot fly itself home. Use the overwatch console to bring it back to the Vigilance's hangar once the objectives are complete.
+  components:
+  - type: Objective
+    icon:
+      sprite: _RMC14/Structures/Machines/computer.rsi
+      state: overwatch
+
+- type: entity
+  parent: CMULasalleHIGDirectiveBase
+  id: CMULasalleVigilanceDirectiveReport
+  name: Report to the company and take the Vigilance home.
+  description: When the mission succeeds, or the team's life signs go dark, report to Lasalle Bionational, set course for company space at the navigation console and head to cryosleep.
+  components:
+  - type: Objective
+    icon:
+      entity: CMUComputerVigilanceNavigation
+
+# The HIG as an overwatch squad: every HIG ghost role joins it (GhostRoleApplySpecial), so the Vigilance's overwatch
+# console (group LasalleHIG) lists them, their vitals and their LB-5 camera feeds.
+- type: entity
+  parent: SquadBase
+  id: CMUSquadLasalleHIG
+  name: HIG
+  components:
+  - type: SquadTeam
+    color: "#3FA9F5"
+    radio: CMULasalleHIG # the HIG net (.'), which every HIG headset carries
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    minimapBackground:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+    canSupplyDrop: false
+    group: LasalleHIG
+    # Promoted HIG lead with the Team Leader icon; the Operations Commander keeps their own, and their headset only
+    # gains the HIG net rather than the marine command and JTAC channels.
+    cmuLeaderIconOverride:
+      sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+      state: ls_leader
+    cmuLeaderKeepIconJobs:
+    - CMUJobLasalleHIGOperationsCommander
+    - CMUJobLasalleVigilanceHIGOperationsCommander
+    - CMUJobLasalleHIGGenericOperationsCommander
+    cmuLeaderChannels:
+    - CMULasalleHIG

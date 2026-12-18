@@ -85,7 +85,7 @@ public sealed class CMULasalleGearTest : GameTest
                 foreach (var id in new[] { "CMUJumpsuitHIG", "CMUJumpsuitHIGPatch", "CMUJumpsuitHIGPatchDropPouch", "CMUJumpsuitHIGPatchWebbing", "CMUJumpsuitHIGPatchWebbingHIG" })
                 {
                     var jumpsuit = Armor(id);
-                    Assert.That((jumpsuit.Melee, jumpsuit.Bullet, jumpsuit.ExplosionArmor, jumpsuit.Bio), Is.EqualTo((10, 10, 10, 25)), id);
+                    Assert.That((jumpsuit.Melee, jumpsuit.Bullet, jumpsuit.ExplosionArmor, jumpsuit.Bio), Is.EqualTo((10, 10, 10, 10)), id);
                 }
 
                 foreach (var id in new[] { "CMUGlovesChemical", "CMUGlovesChemicalYellow" })

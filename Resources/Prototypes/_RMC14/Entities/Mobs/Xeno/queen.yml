@@ -112,7 +112,7 @@
   - type: XenoPsychicCommunication
   - type: VehicleDamageMultiplier
     multiplier: 4
-  - type: InnateCommandSpeech
+  - type: StaticCommandSpeech # CMU14: RMC-14/RMC-14#10523, no toggle for xeno rulers
   - type: RMCInnateRadioTextIncrease
     radioTextIncrease: 3
     instrinsic: true

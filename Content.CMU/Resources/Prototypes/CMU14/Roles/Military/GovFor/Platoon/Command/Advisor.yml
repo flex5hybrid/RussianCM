@@ -35,8 +35,7 @@
   - type: ANPRCCryptoAuthority
   - type: Skills
     preset: AU14SkillPresetPlatoonAdvisor
-  - type: RMCSpeechBubbleSpecificStyle
-    speechStyleClass: commanderSpeech
+  - type: InnateCommandSpeech # RMC-14/RMC-14#10523: command speech is toggled with an action
   - type: JobPrefix
     prefix: au14-job-prefix-govforadvisor
   - type: TacticalMapIcon
@@ -115,9 +114,9 @@
   basePlaytimeTracker: true
   special:
   - !type:AddComponentSpecial
+    removeExisting: false
     components:
-    - type: RMCSpeechBubbleSpecificStyle
-      speechStyleClass: commanderSpeech
+    - type: InnateCommandSpeech # RMC-14/RMC-14#10523: toggled with an action
 
 - type: job
   parent: AU14JobadvisorBase

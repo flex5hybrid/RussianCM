@@ -2,6 +2,7 @@
 
 ## Radio
 chat-radio-lasalle = Lasalle
+chat-radio-lasalle-hig = HIG
 
 ## Jobs
 cmu-job-supervisors-lasalle = Lasalle Bionational

@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: CMSeniorEnlistedAdvisor
+  firstDeploymentAssignment: cmu-announcement-first-deployment-assignment-combat # RMC14
   name: cm-job-name-senior-enlisted-advisor
   description: cm-job-description-senior-enlisted-advisor
   setPreference: false
