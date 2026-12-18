@@ -68,10 +68,10 @@ public sealed partial class ThreatVoteSystem : EntitySystem
 
     internal bool CanVoteForThreat(ThreatPrototype threat)
     {
-        return threat.AllowConsecutiveVotes ||
+        return threat.VoteEnabled && (threat.AllowConsecutiveVotes ||
             !string.Equals(threat.VoteCooldownGroup ?? threat.ID,
                 _previousRoundVotedThreat,
-                StringComparison.OrdinalIgnoreCase);
+                StringComparison.OrdinalIgnoreCase));
     }
 
     internal void RecordVotedThreat(ThreatPrototype threat)
