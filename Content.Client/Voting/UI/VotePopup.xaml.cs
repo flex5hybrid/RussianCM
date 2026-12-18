@@ -116,7 +116,18 @@ namespace Content.Client.Voting.UI
                 _voteButtons[i] = button;
                 VoteOptionsContainer.AddChild(button);
                 var i1 = i;
-                button.OnPressed += _ => _voteManager.SendCastVote(vote.Id, i1);
+                // CMU14: reflect hover and the optimistic vote in the terminal immediately.
+                button.OnMouseEntered += _ => HoverChoice(button, true);
+                button.OnMouseExited += _ => HoverChoice(button, false);
+                // button.OnPressed += _ => _voteManager.SendCastVote(vote.Id, i1);
+                button.OnPressed += _ =>
+                {
+                    if (!button.VisibleInTree || button.Disabled)
+                        return;
+                    _voteManager.SendCastVote(vote.Id, i1);
+                    if (_ballot != null)
+                        UpdateData();
+                };
             }
 
             MinimizeButton.OnPressed += _ => SetMinimized(true);
@@ -250,7 +261,8 @@ namespace Content.Client.Voting.UI
                         // fill without competing; the edge stripe still carries the accent.
                         FillColor = isOurs ? CrtTerminalPalette.Surface4 : CrtTerminalPalette.Surface3,
                         AccentColor = CrtTerminalPalette.Accent,
-                        Fraction = totalVotes > 0 ? entry.Votes / (float) totalVotes : 0f,
+                        // CMU14: Fraction = totalVotes > 0 ? entry.Votes / (float) totalVotes : 0f,
+                        Fraction = _vote.DisplayVotes && totalVotes > 0 ? entry.Votes / (float) totalVotes : 0f,
                         IsOurVote = isOurs,
                         AccentWidth = isOurs ? 4f : 2f,
                     };
@@ -273,6 +285,7 @@ namespace Content.Client.Voting.UI
                     _voteButtons[i].Pressed = true;
             }
 
+            _ballot?.Update(totalVotes); // CMU14: only public counts enter the ballot.
             ReflowOptions(buttonTexts);
         }
 
@@ -293,6 +306,23 @@ namespace Content.Client.Voting.UI
                 return;
 
             var scale = OptionScale;
+            // CMU14: the docked ballot wraps each choice inside its actual column.
+            if (_ballot != null)
+            {
+                var height = (int) (32 * scale);
+                if (_optionColumns == 1 && _optionMinWidth == 0 && _optionMinHeight == height)
+                    return;
+                VoteOptionsContainer.Columns = _optionColumns = 1;
+                _optionMinWidth = 0;
+                _optionMinHeight = height;
+                foreach (var option in _voteButtons)
+                {
+                    option.MinWidth = 0;
+                    option.MinHeight = height;
+                }
+                return;
+            }
+            // CMU14 end
             var longest = GetLongestTextLine(texts);
             // One column under CRT. The options are bars now, and bars are only comparable when they
             // share a baseline and a width - side by side in three columns they are four unrelated
@@ -394,6 +424,7 @@ namespace Content.Client.Voting.UI
             // Logger.GetSawmill("content").Debug($"{_gameTiming.ServerTime}, {_vote.StartTime}, {_vote.EndTime}");
 
             var curTime = _gameTiming.RealTime;
+            _ballot?.Tick(curTime); // CMU14: follow the same server deadline as the counter.
             var timeLeft = _vote.EndTime - curTime;
             if (timeLeft < TimeSpan.Zero)
                 timeLeft = TimeSpan.Zero;
@@ -420,6 +451,12 @@ namespace Content.Client.Voting.UI
 
         private void SetMinimized(bool minimized)
         {
+            // CMU14: restore exactly the ballot requested by the journal or its own button.
+            if (_ballot != null)
+            {
+                _ballot.Fold(minimized);
+                return;
+            }
             MainContent.Visible = !minimized;
             MinimizedContent.Visible = minimized;
 

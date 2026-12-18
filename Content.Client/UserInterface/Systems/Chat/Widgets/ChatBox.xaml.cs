@@ -1755,10 +1755,15 @@ public partial class ChatBox : UIWidget
     }
     // RMC14
 
+    // CMU14: let the lobby reveal its collapsed panel before a chat keybind takes focus.
+    internal event Action? RevealRequested;
+
     public void Focus(ChatSelectChannel? channel = null)
     {
         var input = ChatInput.Input;
         var selectStart = Index.End;
+        if (!VisibleInTree)
+            RevealRequested?.Invoke(); // CMU14
 
         if (channel != null)
             ChatInput.ChannelSelector.Select(channel.Value);

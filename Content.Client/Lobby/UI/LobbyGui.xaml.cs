@@ -34,6 +34,9 @@ namespace Content.Client.Lobby.UI
             IoCManager.InjectDependencies(this);
             SetAnchorPreset(MainContainer, LayoutPreset.Wide);
             SetAnchorPreset(Background, LayoutPreset.Wide);
+            // CMU14
+            SetAnchorPreset(TerminalShade, LayoutPreset.Wide);
+            InitializeTerminal();
             PositionBalanceRatingContainer();
             CrtLobbyTheme.Apply(MainContainer);
 
@@ -67,6 +70,7 @@ namespace Content.Client.Lobby.UI
         protected override void EnteredTree()
         {
             base.EnteredTree();
+            BindTerminal(); // CMU14
             _stylesheetManager.CrtThemeChanged += SetUpLobbyCrt;
             _cfg.OnValueChanged(CCVars.CMUCrtMenuEffect, OnMenuEffectChanged);
             _cfg.OnValueChanged(CCVars.CMUChatCrtHaze, OnMenuEffectChanged);
@@ -78,6 +82,7 @@ namespace Content.Client.Lobby.UI
             _stylesheetManager.CrtThemeChanged -= SetUpLobbyCrt;
             _cfg.UnsubValueChanged(CCVars.CMUCrtMenuEffect, OnMenuEffectChanged);
             _cfg.UnsubValueChanged(CCVars.CMUChatCrtHaze, OnMenuEffectChanged);
+            UnbindTerminal(); // CMU14
             base.ExitedTree();
         }
 
@@ -103,15 +108,17 @@ namespace Content.Client.Lobby.UI
             LobbyCrt.Curvature = 0f;
             LobbyCrt.Visible = _cfg.GetCVar(CCVars.CMUCrtMenuEffect) && crt;
             ChatScanlines.Visible = _cfg.GetCVar(CCVars.CMUChatCrtHaze) && crt;
+            ApplyTerminal(); // CMU14
         }
 
         public void PositionBalanceRatingContainer()
         {
             SetAnchorAndMarginPreset(BalanceRatingContainer, LayoutPreset.BottomLeft, margin: 10);
+            var bottom = DesktopFrame.Visible ? (_wideDesk ? 222f : 188f) : BalanceRatingBottomMargin; // CMU14
             SetMarginTop(
                 BalanceRatingContainer,
-                -BalanceRatingContainer.DesiredSize.Y - BalanceRatingBottomMargin);
-            SetMarginBottom(BalanceRatingContainer, -BalanceRatingBottomMargin);
+                -BalanceRatingContainer.DesiredSize.Y - bottom); // CMU14
+            SetMarginBottom(BalanceRatingContainer, -bottom); // CMU14: dock height.
         }
 
         public void SwitchState(LobbyGuiState state)
@@ -123,7 +130,12 @@ namespace Content.Client.Lobby.UI
             {
                 case LobbyGuiState.Default:
                     DefaultState.Visible = true;
-                    RightSide.Visible = true;
+                    FitDesktop(); // CMU14
+                    // CMU14: restore the sidebar as it was before the full-width editor.
+                    if (EditorHeader.Visible)
+                        SetEditorLayout(false);
+                    else
+                        RightSide.Visible = true;
                     break;
                 case LobbyGuiState.CharacterSetup:
                     CharacterSetupState.Visible = true;
@@ -131,12 +143,16 @@ namespace Content.Client.Lobby.UI
                     var actualWidth = (float) UserInterfaceManager.RootControl.PixelWidth;
                     var setupWidth = (float) LeftSide.PixelWidth;
 
-                    if (1 - (setupWidth / actualWidth) > 0.30)
+                    // CMU14: the previous frame can still report the collapsed sidebar's width.
+                    if (_terminal)
+                        SetEditorLayout(true);
+                    else if (1 - (setupWidth / actualWidth) > 0.30)
                     {
                         RightSide.Visible = false;
                     }
 
                     UserInterfaceManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
+                    RevealFile(); // CMU14: opening the editor normally reuses the same slot.
 
                     break;
             }
@@ -144,6 +160,13 @@ namespace Content.Client.Lobby.UI
 
         private void TogglePanel(bool value)
         {
+            // CMU14: collapsing the chat in the editor returns to the same draft.
+            if (EditorHeader.Visible)
+            {
+                ShowEditorChat(value);
+                return;
+            }
+
             RightSide.Visible = value;
             ExpandPanel.Visible = !value;
         }

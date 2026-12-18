@@ -1,0 +1,11 @@
+cmu-plot-marker = NAV / 01
+cmu-plot-scan = SCANNING
+cmu-plot-scale = SCALE { $zoom }×
+cmu-plot-forest = FOREST
+cmu-plot-desert = DESERT
+cmu-plot-ice = ICE
+cmu-plot-coast = COASTLINE
+cmu-plot-lava = VOLCANIC ZONE
+cmu-plot-city = URBAN AREA
+cmu-plot-rock = ROCKY TERRAIN
+cmu-plot-complex = COMPLEX

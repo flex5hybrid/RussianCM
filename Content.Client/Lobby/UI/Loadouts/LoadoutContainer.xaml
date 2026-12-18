@@ -4,8 +4,13 @@
          HorizontalExpand="True"
          MouseFilter="Ignore"
          Margin="0 0 0 5">
+    <!-- CMU14 Begin: loadout commands use the personnel selection and removal states.
     <Button Name="RemoveButton" Text="−" Visible="False" Margin="0 0 5 0" MinWidth="36" />
     <Button Name="SelectButton" ToggleMode="True" Margin="0 0 5 0" HorizontalExpand="True"/>
+    -->
+    <Button Name="RemoveButton" StyleClasses="CmuFileCancel" Text="−" Visible="False" Margin="0 0 5 0" MinWidth="36" />
+    <Button Name="SelectButton" StyleClasses="CmuFileSelect" ToggleMode="True" Margin="0 0 5 0" HorizontalExpand="True"/>
+    <!-- CMU14 End -->
     <PanelContainer SetSize="64 64" HorizontalAlignment="Right" StyleClasses="PanelDeep">
         <SpriteView Name="Sprite" Scale="4 4" MouseFilter="Stop"/>
     </PanelContainer>

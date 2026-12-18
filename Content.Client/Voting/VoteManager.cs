@@ -97,7 +97,8 @@ namespace Content.Client.Voting
             {
                 foreach (var popup in _votePopups.Values)
                 {
-                    popup.Orphan();
+                    // popup.Orphan();
+                    popup.Release(); // CMU14: release theme and scale subscriptions as well.
                 }
             }
 
@@ -147,11 +148,12 @@ namespace Content.Client.Voting
                 @new = true;
 
                 // Refresh
-                var container = _popupContainer;
-                ClearPopupContainer();
-
-                if (container != null)
-                    SetPopupContainer(container);
+                // CMU14: append only the new vote below. Existing ballots retain focus and minimized state.
+                // var container = _popupContainer;
+                // ClearPopupContainer();
+                //
+                // if (container != null)
+                //     SetPopupContainer(container);
 
                 // New vote from the server.
                 var vote = new ActiveVote(voteId)
@@ -171,7 +173,8 @@ namespace Content.Client.Voting
                 if (_votePopups.TryGetValue(voteId, out var toRemove))
                 {
 
-                    toRemove.Orphan();
+                    // toRemove.Orphan();
+                    toRemove.Release(); // CMU14: end the popup subscriptions when voting finishes.
                     _votePopups.Remove(voteId);
                 }
 
@@ -232,7 +235,10 @@ namespace Content.Client.Voting
 
         public void SendCastVote(int voteId, int option)
         {
-            var data = _votes[voteId];
+            // CMU14: an expired or preview-only ballot cannot accept a click.
+            // var data = _votes[voteId];
+            if (!_votes.TryGetValue(voteId, out var data) || (uint) option >= (uint) data.Entries.Length)
+                return;
             // Update immediately to avoid any funny reconciliation bugs.
             // See also code in server side to avoid bulldozing this.
             data.OurVote = option;

@@ -1,0 +1,43 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              xmlns:rt="clr-namespace:Content.Client.CMU14.Lobby"
+              Orientation="Vertical" Margin="12" SeparationOverride="9" VerticalExpand="True">
+    <BoxContainer Orientation="Horizontal" SeparationOverride="10">
+        <Label Access="Internal" Name="Title" ClipText="True" StyleClasses="CrtHeading" HorizontalExpand="True" />
+        <Label Access="Internal" Name="Phase" StyleClasses="CrtHeadingSmall" />
+    </BoxContainer>
+    <PanelContainer StyleClasses="CrtDivider" />
+    <BoxContainer Access="Internal" Name="Columns" Orientation="Horizontal" VerticalExpand="True" SeparationOverride="16">
+        <BoxContainer Access="Internal" Name="Visual" Orientation="Vertical" SeparationOverride="6">
+            <rt:CmuOrbitPlot Access="Internal" Name="Scope" VerticalExpand="True" />
+            <Button Access="Internal" Name="Gov" StyleClasses="CrtCommandCell" ClipText="True" MinHeight="32" />
+            <Button Access="Internal" Name="Op" StyleClasses="CrtCommandCell" ClipText="True" MinHeight="32" />
+        </BoxContainer>
+        <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="8" Margin="0 0 8 0">
+                <Label Access="Internal" Name="Mode" StyleClasses="CrtHeadingSmall" ClipText="True" />
+                <RichTextLabel Access="Internal" Name="Description" />
+                <RichTextLabel Access="Internal" Name="Colony" />
+                <PanelContainer StyleClasses="CrtDivider" />
+                <Label Text="{Loc 'cmu-brief-tactics'}" StyleClasses="CrtHeadingSmall" ClipText="True" />
+                <RichTextLabel Access="Internal" Name="Details" />
+                <Button Access="Internal" Name="Path" MinHeight="32" ClipText="True" StyleClasses="CrtCommandCell" />
+                <PanelContainer StyleClasses="CrtDivider" />
+                <Label Access="Internal" Name="Character" StyleClasses="CrtHeadingSmall" ClipText="True" />
+                <RichTextLabel Access="Internal" Name="Preferences" />
+                <Button Access="Internal" Name="Dossier" MinHeight="32" ClipText="True" StyleClasses="CrtCommandCell" Text="{Loc 'cmu-desk-deployment'}" />
+                <PanelContainer StyleClasses="CrtDivider" />
+                <RichTextLabel Access="Internal" Name="Round" />
+                <RichTextLabel Access="Internal" Name="Bulletin" />
+                <Button Access="Internal" Name="Media" MinHeight="32" StyleClasses="CrtCommandCell" ClipText="True" />
+            </BoxContainer>
+        </ScrollContainer>
+    </BoxContainer>
+    <PanelContainer StyleClasses="CrtDivider" />
+    <BoxContainer Orientation="Horizontal" MinHeight="36" SeparationOverride="7">
+        <Button Access="Internal" Name="Orbit" Text="{Loc 'cmu-brief-orbit'}" StyleClasses="CrtCommandCell" HorizontalExpand="True" ClipText="True" />
+        <Button Access="Internal" Name="Map" Text="{Loc 'cmu-desk-surface'}" StyleClasses="CrtCommandCell" HorizontalExpand="True" ClipText="True" />
+        <Button Access="Internal" Name="Crew" Text="{Loc 'cmu-desk-manifest'}" StyleClasses="CrtCommandCell" HorizontalExpand="True" ClipText="True" />
+        <Button Access="Internal" Name="JournalButton" Text="{Loc 'cmu-desk-log'}" StyleClasses="CrtCommandCell" HorizontalExpand="True" ClipText="True" />
+        <Button Access="Internal" Name="Ready" StyleClasses="CrtCommandCell" HorizontalExpand="True" ClipText="True" />
+    </BoxContainer>
+</BoxContainer>

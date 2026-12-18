@@ -145,8 +145,9 @@ namespace Content.Client.Wires.UI
 
             LayoutContainer.SetAnchorPreset(topContainerWrap, LayoutContainer.LayoutPreset.Wide);
 
-            var font = _resourceCache.GetFont("/Fonts/Boxfont-round/Boxfont Round.ttf", 13);
-            var fontSmall = _resourceCache.GetFont("/Fonts/Boxfont-round/Boxfont Round.ttf", 10);
+            // CMU14: retain the original device dimensions, moving parts and wire colours.
+            var font = StyleNano.CrtUiEnabled ? CmuLobbyFonts.Strong(_resourceCache) : _resourceCache.GetFont("/Fonts/Boxfont-round/Boxfont Round.ttf", 13);
+            var fontSmall = StyleNano.CrtUiEnabled ? CmuLobbyFonts.Code(_resourceCache, 10) : _resourceCache.GetFont("/Fonts/Boxfont-round/Boxfont Round.ttf", 10);
 
             Button helpButton;
             var topRow = new BoxContainer
@@ -166,7 +167,7 @@ namespace Content.Client.Wires.UI
                     {
                         Text = Loc.GetString("wires-menu-dead-beef-text"),
                         FontOverride = fontSmall,
-                        FontColorOverride = Color.Gray,
+                        FontColorOverride = StyleNano.CrtUiEnabled ? Content.Client.CMU14.Interface.CrtTerminalPalette.Text : Color.Gray, // CMU14
                         VerticalAlignment = VAlignment.Center,
                         Margin = new Thickness(8, 0, 20, 0),
                         HorizontalAlignment = HAlignment.Left,
@@ -195,7 +196,7 @@ namespace Content.Client.Wires.UI
 
             var middle = new PanelContainer
             {
-                PanelOverride = new StyleBoxFlat {BackgroundColor = Color.FromHex("#202025")},
+                PanelOverride = new StyleBoxFlat {BackgroundColor = StyleNano.CrtUiEnabled ? Content.Client.CMU14.Interface.CrtTerminalPalette.Surface1 : Color.FromHex("#202025") /* CMU14 */},
                 Children =
                 {
                     new BoxContainer

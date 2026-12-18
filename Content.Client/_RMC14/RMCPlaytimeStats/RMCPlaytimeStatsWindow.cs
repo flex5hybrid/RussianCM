@@ -61,16 +61,32 @@ public sealed partial class RMCPlaytimeStatsWindow : FancyWindow
         LoadMedalTimes();
         PopulateDepartmentButtons();
         ShowGeneralTab();
+        // CMU14: subscribe when the window enters the tree.
+        // _config.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
+    }
+
+    // CMU14 Window lifecycle Begin: Close detaches the window without disposing it.
+    // [Obsolete("Controls should only be removed from UI tree instead of being disposed")]
+    // protected override void Dispose(bool disposing)
+    // {
+    //     base.Dispose(disposing);
+    //
+    //     _config.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
+    // }
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        ApplyCrtPalette();
         _config.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
     }
 
-    [Obsolete("Controls should only be removed from UI tree instead of being disposed")]
-    protected override void Dispose(bool disposing)
+    protected override void ExitedTree()
     {
-        base.Dispose(disposing);
-
         _config.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
+        base.ExitedTree();
     }
+    // CMU14 End
 
     private void OnCrtUiColorChanged(string _)
     {

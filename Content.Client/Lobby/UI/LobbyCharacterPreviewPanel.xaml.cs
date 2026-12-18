@@ -42,8 +42,12 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
         // is the reliable way to make just this one bigger - another style class would tie with
         // that rule on specificity.
         IgnoreAllegianceButton.Label.FontOverride = StyleNano.CrtUiEnabled
-            ? StyleNano.GetCrtFont(_resourceCache, 10)
+            // CMU14: ? StyleNano.GetCrtFont(_resourceCache, 10)
+            ? _compactDisplay ? CmuLobbyFonts.Strong(_resourceCache) : StyleNano.GetCrtFont(_resourceCache, 10)
             : null;
+        // CMU14: refresh both metrics when the same preview moves between desktop and classic views.
+        JobSummary.FontOverride = _compactDisplay && StyleNano.CrtUiEnabled ? CmuLobbyFonts.Strong(_resourceCache) : null;
+        ClampNameToOneLine();
 
         // Base menu only: toggled on turns the button solid red. The default Pressed state for a
         // plain Button is a thin highlighted border, easy to miss at a glance for something that
@@ -55,8 +59,30 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
             IgnoreAllegianceButton.RemoveStyleClass(StyleNano.StyleClassButtonToggleRed);
     }
 
+    // CMU14: keep the full description in the tooltip on the narrow desktop rail.
+    private bool _compactDisplay;
+
+    // CMU14 method
+    public void SetDesktop(bool active)
+    {
+        if (_compactDisplay == active)
+            return;
+        _compactDisplay = active;
+        Header.Text = Loc.GetString(active ? "cmu-os-personnel" : "lobby-character-preview-panel-header");
+        IgnoreAllegianceButton.ClipText = active;
+        UpdateIgnoreAllegianceText(IgnoreAllegianceButton.Pressed);
+        RefreshTheme();
+    }
+
     private void UpdateIgnoreAllegianceText(bool pressed)
     {
+        // CMU14: the desktop rail uses a shorter caption.
+        if (_compactDisplay)
+        {
+            IgnoreAllegianceButton.Text = Loc.GetString(pressed ? "cmu-desk-unbound-on" : "cmu-desk-unbound-off");
+            return;
+        }
+
         IgnoreAllegianceButton.Text = Loc.GetString(pressed
             ? "lobby-character-preview-ignore-allegiance-on"
             : "lobby-character-preview-ignore-allegiance-off");
@@ -93,14 +119,18 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
 
         // Read the scale off the control rather than repeating the stylesheet's value - this runs
         // when a profile loads, long after styles have resolved.
-        var lineHeight = StyleNano.GetCrtFont(_resourceCache, CharacterSummaryFontSize)
-            .GetLineHeight(1f);
+        // CMU14: var lineHeight = StyleNano.GetCrtFont(_resourceCache, CharacterSummaryFontSize).GetLineHeight(1f);
+        var summary = _compactDisplay ? CmuLobbyFonts.CharacterName(_resourceCache)
+            : StyleNano.GetCrtFont(_resourceCache, CharacterSummaryFontSize);
+        var lineHeight = summary.GetLineHeight(1f);
 
         // Height is capped to one line so a long name cannot push the rest of the block down. The
         // width cap that used to sit beside this is gone: it made the name *wrap*, and this cap then
         // hid the wrapped line - so "Zachary Thompson" rendered as "Zachary". The stats column that
         // cap was protecting no longer exists, so there is nothing left to protect.
-        SummaryName.MaxHeight = lineHeight * SummaryName.LineHeightScale;
+        // CMU14: a switch can precede the next stylesheet pass. The desktop label uses one line.
+        // SummaryName.MaxHeight = lineHeight * SummaryName.LineHeightScale;
+        SummaryName.MaxHeight = _compactDisplay ? lineHeight : lineHeight * SummaryName.LineHeightScale;
 
     }
 

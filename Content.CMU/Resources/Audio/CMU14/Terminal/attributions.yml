@@ -1,0 +1,18 @@
+- files:
+  - bios.ogg
+  - close.ogg
+  - confirm.ogg
+  - deny.ogg
+  - deploy.ogg
+  - hum.ogg
+  - key.ogg
+  - minimize.ogg
+  - notice.ogg
+  - open.ogg
+  - point.ogg
+  - power.ogg
+  - restore.ogg
+  - vote.ogg
+  license: "CC-BY-SA-3.0"
+  copyright: "Original synthesized electronic tones for the RuCM lobby. RussianCM contributors."
+  source: "https://github.com/flex5hybrid/RussianCM"

@@ -49,6 +49,11 @@ namespace Content.Client.MainMenu
             _mainMenuControl.AddressBox.OnTextEntered += AddressBoxEntered;
             _mainMenuControl.ChangelogButton.OnPressed += ChangelogButtonPressed;
 
+            // CMU14 Transit Begin: show the same network phases as a launcher connection.
+            _mainMenuControl.CancelConnect.OnPressed += _ => CancelConnection();
+            _netManager.ClientConnectStateChanged += _mainMenuControl.LinkChanged;
+            _netManager.ConnectFailed += _onConnectFailed;
+            // CMU14 End
             _client.RunLevelChanged += RunLevelChanged;
         }
 
@@ -56,6 +61,7 @@ namespace Content.Client.MainMenu
         protected override void Shutdown()
         {
             _client.RunLevelChanged -= RunLevelChanged;
+            _netManager.ClientConnectStateChanged -= _mainMenuControl.LinkChanged; // CMU14
             _netManager.ConnectFailed -= _onConnectFailed;
 
             _mainMenuControl.Orphan();
@@ -112,7 +118,7 @@ namespace Content.Client.MainMenu
             }
 
             _setConnectingState(true);
-            _netManager.ConnectFailed += _onConnectFailed;
+            // _netManager.ConnectFailed += _onConnectFailed; // CMU14: subscribe in Startup to cover --connect too.
             try
             {
                 ParseAddress(address, out var ip, out var port);
@@ -120,9 +126,9 @@ namespace Content.Client.MainMenu
             }
             catch (ArgumentException e)
             {
-                _userInterfaceManager.Popup($"Unable to connect: {e.Message}", "Connection error.");
+                _mainMenuControl.ShowFailure(e.Message); // CMU14: inline, copyable connection failures.
                 _sawmill.Warning(e.ToString());
-                _netManager.ConnectFailed -= _onConnectFailed;
+                // _netManager.ConnectFailed -= _onConnectFailed; // CMU14: owned by the screen.
                 _setConnectingState(false);
             }
         }
@@ -136,7 +142,7 @@ namespace Content.Client.MainMenu
                     break;
                 case ClientRunLevel.Initialize:
                     _setConnectingState(false);
-                    _netManager.ConnectFailed -= _onConnectFailed;
+                    // _netManager.ConnectFailed -= _onConnectFailed; // CMU14: owned by the screen.
                     break;
             }
         }
@@ -153,7 +159,7 @@ namespace Content.Client.MainMenu
                 }
                 else if (!ushort.TryParse(match6.Groups[2].Value, out port))
                 {
-                    throw new ArgumentException("Not a valid port.");
+                    throw new ArgumentException(Loc.GetString("cmu-transit-bad-port")); // CMU14
                 }
 
                 return;
@@ -165,7 +171,7 @@ namespace Content.Client.MainMenu
             port = _client.DefaultPort;
             if (split.Length > 2)
             {
-                throw new ArgumentException("Not a valid Address.");
+                throw new ArgumentException(Loc.GetString("cmu-transit-bad-host")); // CMU14
             }
 
             // IP:port format.
@@ -174,15 +180,15 @@ namespace Content.Client.MainMenu
                 ip = split[0];
                 if (!ushort.TryParse(split[1], out port))
                 {
-                    throw new ArgumentException("Not a valid port.");
+                    throw new ArgumentException(Loc.GetString("cmu-transit-bad-port")); // CMU14
                 }
             }
         }
 
         private void _onConnectFailed(object? _, NetConnectFailArgs args)
         {
-            _userInterfaceManager.Popup(Loc.GetString("main-menu-failed-to-connect",("reason", args.Reason)));
-            _netManager.ConnectFailed -= _onConnectFailed;
+            _mainMenuControl.ShowFailure(args.Reason); // CMU14: keep the address and retry action accessible.
+            // _netManager.ConnectFailed -= _onConnectFailed; // CMU14: owned by the screen.
             _setConnectingState(false);
         }
 
@@ -190,6 +196,7 @@ namespace Content.Client.MainMenu
         {
             _isConnecting = state;
             _mainMenuControl.DirectConnectButton.Disabled = state;
+            _mainMenuControl.ShowConnecting(state); // CMU14
         }
     }
 }

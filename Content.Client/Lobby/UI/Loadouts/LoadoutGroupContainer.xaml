@@ -1,6 +1,13 @@
 <BoxContainer xmlns="https://spacestation14.io"
          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
          Orientation="Vertical">
+    <!-- CMU14: count the actual loadout entries, including repeated selections. -->
+    <PanelContainer StyleClasses="CmuFileEntry" HorizontalExpand="True" Margin="5 5 5 0">
+        <BoxContainer SeparationOverride="10">
+            <Label Name="GroupName" StyleClasses="CmuLobbyStrong" HorizontalExpand="True" ClipText="True"/>
+            <Label Name="Issued" StyleClasses="CmuLobbyCode"/>
+        </BoxContainer>
+    </PanelContainer>
     <PanelContainer StyleClasses="BackgroundPanel" HorizontalExpand="True" Margin="5">
         <BoxContainer Name="LoadoutsContainer" Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True"/>
     </PanelContainer>

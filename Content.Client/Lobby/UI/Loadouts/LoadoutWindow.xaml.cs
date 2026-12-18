@@ -93,6 +93,7 @@ public sealed partial class LoadoutWindow : FancyWindow
 
     public void RefreshLoadouts(RoleLoadout loadout, ICommonSession session, IDependencyCollection collection)
     {
+        GroupCount.Text = Loc.GetString("cmu-detail-groups", ("count", _groups.Count)); // CMU14
         foreach (var group in _groups)
         {
             group.RefreshLoadouts(Profile, loadout, session, collection);

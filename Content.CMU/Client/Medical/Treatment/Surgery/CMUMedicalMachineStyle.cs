@@ -1,22 +1,24 @@
+using Content.Client.Stylesheets;
 using System.Numerics;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Ink = Content.Client.CMU14.Interface.CrtTerminalPalette;
 
 namespace Content.Client.CMU14.Medical.Treatment.Surgery;
 
 internal static class CMUMedicalMachineStyle
 {
-    public static readonly Color WindowBg = Color.FromHex("#0B1117");
-    public static readonly Color Surface = Color.FromHex("#121318");
-    public static readonly Color CardBg = Color.FromHex("#181A20");
-    public static readonly Color DeepCardBg = Color.FromHex("#10191E");
-    public static readonly Color RowBg = Color.FromHex("#121D23");
-    public static readonly Color Border = Color.FromHex("#333642");
-    public static readonly Color MutedBorder = Color.FromHex("#263A42");
-    public static readonly Color Text = Color.FromHex("#F2EEE7");
-    public static readonly Color Muted = Color.FromHex("#B7B0A5");
-    public static readonly Color Dim = Color.FromHex("#6F7D89");
+    public static Color WindowBg => StyleNano.CrtUiEnabled ? Ink.Void : Color.FromHex("#0B1117");
+    public static Color Surface => StyleNano.CrtUiEnabled ? Ink.Surface0 : Color.FromHex("#121318");
+    public static Color CardBg => StyleNano.CrtUiEnabled ? Ink.Surface1 : Color.FromHex("#181A20");
+    public static Color DeepCardBg => StyleNano.CrtUiEnabled ? Ink.Surface0 : Color.FromHex("#10191E");
+    public static Color RowBg => StyleNano.CrtUiEnabled ? Ink.Surface2 : Color.FromHex("#121D23");
+    public static Color Border => StyleNano.CrtUiEnabled ? Ink.Line : Color.FromHex("#333642");
+    public static Color MutedBorder => StyleNano.CrtUiEnabled ? Ink.Surface3 : Color.FromHex("#263A42");
+    public static Color Text => StyleNano.CrtUiEnabled ? Ink.TextBright : Color.FromHex("#F2EEE7");
+    public static Color Muted => StyleNano.CrtUiEnabled ? Ink.Text : Color.FromHex("#B7B0A5");
+    public static Color Dim => StyleNano.CrtUiEnabled ? Ink.TextDim : Color.FromHex("#6F7D89");
     public static readonly Color Warning = Color.FromHex("#D2A95D");
     public static readonly Color Blue = Color.FromHex("#5B88B0");
     public static readonly Color Cyan = Color.FromHex("#62B6A8");
