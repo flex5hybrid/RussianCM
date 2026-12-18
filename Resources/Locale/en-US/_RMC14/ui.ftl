@@ -86,6 +86,8 @@ rmc-ui-shoutout-marine = [bold]Operation funded by [color=green]{$name}[/color]!
 rmc-ui-shoutout-xeno = [bold]Hive established by [color=purple]{$name}[/color]![/bold]
 
 rmc-ui-discord = Discord
+# CMU14: lobby support link
+rmc-ui-boosty = Boosty
 rmc-ui-patreon = Patreon
 
 rmc-other-credits-tab = Other
