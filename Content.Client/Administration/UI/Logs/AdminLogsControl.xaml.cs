@@ -46,6 +46,7 @@ public sealed partial class AdminLogsControl : Control
 
         SetImpacts(Enum.GetValues<LogImpact>().OrderBy(impact => impact).ToArray());
         SetTypes(Enum.GetValues<LogType>());
+        CMUInitializeReview(); // CMU14
     }
 
     private int CurrentRound { get; set; }
@@ -68,6 +69,7 @@ public sealed partial class AdminLogsControl : Control
     public void SetCurrentRound(int round)
     {
         CurrentRound = round;
+        UpdateFollow(); // CMU14: live following is unavailable when viewing past rounds.
         ResetRoundButton.Text = Loc.GetString("admin-logs-reset-with-id", ("id", round));
         UpdateResetButton();
     }
@@ -105,6 +107,7 @@ public sealed partial class AdminLogsControl : Control
 
     private void LogSearchChanged(LineEditEventArgs args)
     {
+        CloseReview(); // CMU14
         UpdateLogs();
     }
 
@@ -123,7 +126,10 @@ public sealed partial class AdminLogsControl : Control
             SelectedTypes.Add(type.Type);
         }
 
+        CloseReview(); // CMU14
+        CMUCustomTypes();
         UpdateLogs();
+        CMURequest?.Invoke(); // CMU14
     }
 
     private void SelectNoTypes(ButtonEventArgs args)
@@ -141,6 +147,8 @@ public sealed partial class AdminLogsControl : Control
             type.Visible = ShouldShowType(type);
         }
 
+        CloseReview(); // CMU14
+        CMUCustomTypes();
         UpdateLogs();
     }
 
@@ -148,11 +156,14 @@ public sealed partial class AdminLogsControl : Control
     {
         IncludeNonPlayerLogs = args.Button.Pressed;
 
+        CloseReview(); // CMU14
         UpdateLogs();
+        CMURequest?.Invoke(); // CMU14
     }
 
     private void SelectAllPlayers(ButtonEventArgs args)
     {
+        CMUAllPlayers = true; // CMU14
         SelectedPlayers.Clear();
 
         foreach (var control in PlayersContainer.Children)
@@ -166,11 +177,16 @@ public sealed partial class AdminLogsControl : Control
             SelectedPlayers.Add(player.Id);
         }
 
+        CloseReview(); // CMU14
+        RefreshTabs();
+        CMUPlayerChanged?.Invoke(CMUAllPlayers ? [] : SelectedPlayers.ToList());
         UpdateLogs();
+        CMURequest?.Invoke(); // CMU14
     }
 
     private void SelectNoPlayers(ButtonEventArgs args)
     {
+        CMUAllPlayers = false; // CMU14
         SelectedPlayers.Clear();
 
         foreach (var control in PlayersContainer.Children)
@@ -183,11 +199,16 @@ public sealed partial class AdminLogsControl : Control
             player.Pressed = false;
         }
 
+        CloseReview(); // CMU14
+        RefreshTabs();
+        CMUPlayerChanged?.Invoke(CMUAllPlayers ? [] : SelectedPlayers.ToList());
         UpdateLogs();
+        CMURequest?.Invoke(); // CMU14
     }
 
     public void SelectPlayers(List<Guid> players)
     {
+        CMUAllPlayers = false; // CMU14
         SelectedPlayers.Clear();
         SelectedPlayers.UnionWith(players);
 
@@ -278,7 +299,9 @@ public sealed partial class AdminLogsControl : Control
     private bool ShouldShowType(AdminLogTypeButton button)
     {
         return button.Text != null &&
-               button.Text.Contains(TypeSearch.Text, StringComparison.OrdinalIgnoreCase);
+               // CMU14: button.Text.Contains(TypeSearch.Text, StringComparison.OrdinalIgnoreCase);
+               (button.Text.Contains(TypeSearch.Text, StringComparison.OrdinalIgnoreCase) ||
+                AdminLogLabel.DisplayType(button.Text).Contains(TypeSearch.Text, StringComparison.OrdinalIgnoreCase));
     }
 
     private bool ShouldShowPlayer(AdminLogPlayerButton button)
@@ -292,6 +315,8 @@ public sealed partial class AdminLogsControl : Control
         if (label.Log.Players.Length == 0)
             return SelectedPlayers.Count == 0 || IncludeNonPlayerLogs;
 
+        if (CMUAllPlayers) // CMU14: include players who joined since the names loaded.
+            return true;
         return SelectedPlayers.Overlaps(label.Log.Players);
     }
 
@@ -319,6 +344,7 @@ public sealed partial class AdminLogsControl : Control
     private void TypeButtonPressed(ButtonEventArgs args)
     {
         var button = (AdminLogTypeButton) args.Button;
+        CMUCustomTypes(); // CMU14
         if (button.Pressed)
         {
             SelectedTypes.Add(button.Type);
@@ -328,12 +354,15 @@ public sealed partial class AdminLogsControl : Control
             SelectedTypes.Remove(button.Type);
         }
 
+        CloseReview(); // CMU14
         UpdateLogs();
+        CMURequest?.Invoke(); // CMU14
     }
 
     private void PlayerButtonPressed(ButtonEventArgs args)
     {
         var button = (AdminLogPlayerButton) args.Button;
+        CMUAllPlayers = false; // CMU14
         if (button.Pressed)
         {
             SelectedPlayers.Add(button.Id);
@@ -343,7 +372,11 @@ public sealed partial class AdminLogsControl : Control
             SelectedPlayers.Remove(button.Id);
         }
 
+        CloseReview(); // CMU14
+        RefreshTabs();
+        CMUPlayerChanged?.Invoke(CMUAllPlayers ? [] : SelectedPlayers.ToList());
         UpdateLogs();
+        CMURequest?.Invoke(); // CMU14
     }
 
     private void ImpactButtonPressed(ButtonEventArgs args)
@@ -359,6 +392,8 @@ public sealed partial class AdminLogsControl : Control
         }
 
         UpdateLogs();
+        CMUCustomTypes(); // CMU14
+        CMURequest?.Invoke(); // CMU14: refill the server page with the selected levels.
     }
 
     private void SetImpacts(LogImpact[] impacts)
@@ -420,6 +455,7 @@ public sealed partial class AdminLogsControl : Control
             };
 
             SelectedTypes.Add(type);
+            CMUWrapButton(button, AdminLogLabel.DisplayType(type.ToString())); // CMU14
             button.OnPressed += TypeButtonPressed;
 
             buttons.Add(button);
@@ -437,9 +473,12 @@ public sealed partial class AdminLogsControl : Control
 
     public void SetPlayers(Dictionary<Guid, string> players)
     {
+        CMUUpdateNames(players); // CMU14
         var buttons = new SortedSet<AdminLogPlayerButton>(_adminLogPlayerButtonComparer);
         // we retrieve everything if we open this window for the first time and the selected player list is empty
-        var allSelected = firstTimeOpened && SelectedPlayers.Count == 0;
+        // CMU14: var allSelected = firstTimeOpened && SelectedPlayers.Count == 0;
+        var allSelected = firstTimeOpened && SelectedPlayers.Count == 0 || CMUAllPlayers;
+        firstTimeOpened = false;
 
         foreach (var control in PlayersContainer.Children.ToArray())
         {
@@ -463,6 +502,7 @@ public sealed partial class AdminLogsControl : Control
             if (allSelected)
                 SelectedPlayers.Add(id);
 
+            CMUWrapButton(button, name); // CMU14
             button.OnPressed += PlayerButtonPressed;
 
             buttons.Add(button);
@@ -487,7 +527,8 @@ public sealed partial class AdminLogsControl : Control
         {
             ref var log = ref span[i];
             var separator = new HSeparator();
-            var label = new AdminLogLabel(ref log, separator);
+            // CMU14: var label = new AdminLogLabel(ref log, separator);
+            var label = new AdminLogLabel(log, separator, this);
             label.Visible = ShouldShowLog(label);
 
             TotalLogs++;
@@ -500,11 +541,13 @@ public sealed partial class AdminLogsControl : Control
             LogsContainer.AddChild(separator);
         }
 
+        CMUReviewPage(logs); // CMU14: extend review when loading another page.
         UpdateCount();
     }
 
     public void SetLogs(List<SharedAdminLog> logs)
     {
+        CMUReplacingLogs(); // CMU14
         LogsContainer.RemoveAllChildren();
         UpdateCount(0, 0);
         AddLogs(logs);
@@ -527,6 +570,7 @@ public sealed partial class AdminLogsControl : Control
             RoundLogs = round.Value;
         }
 
+        CMUEmpty.Visible = ShownLogs == 0; // CMU14
         Count.Text = Loc.GetString(
             "admin-logs-count",
             ("showing", ShownLogs), ("total", TotalLogs), ("round", RoundLogs)

@@ -129,6 +129,10 @@
             amount: 2
             points: 1
             max: 2
+          - id: CM14IED155mm
+            amount: 2
+            points: 10
+            max: 2
           - id: AU14IEDVest
             amount: 1
             points: 5

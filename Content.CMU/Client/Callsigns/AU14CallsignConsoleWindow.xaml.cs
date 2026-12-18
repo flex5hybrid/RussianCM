@@ -290,7 +290,7 @@ public sealed partial class AU14CallsignConsoleWindow : DefaultWindow
         {
             Text = row.Callsign,
             FontColorOverride = Accent,
-            MinWidth = 140,
+            MinWidth = 180,
             ClipText = true,
         });
 

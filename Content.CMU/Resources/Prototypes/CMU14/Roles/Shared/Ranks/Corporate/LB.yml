@@ -33,3 +33,10 @@
   name: Junior Executive
   prefix: Jr. Exec.
   paygrade: LBC2
+
+# The LBV Vigilance's overwatch officer: Lasalle's take on a staff officer, running the HIG from orbit.
+- type: rank
+  id: CMURankLasalleOperationsStaffOfficer
+  name: Operations Staff Officer
+  prefix: OSO.
+  paygrade: HIG-OSO

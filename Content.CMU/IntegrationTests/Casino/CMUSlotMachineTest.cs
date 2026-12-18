@@ -34,7 +34,7 @@ public sealed class CMUSlotMachineTest : InteractionTest
         var claim = new CMUSlotMachineClaimMessage { Actor = SPlayer, UiKey = CMUSlotMachineUiKey.Key };
         await Spawn("CMSheetMetal", PlayerCoords);
         await Spawn("CMSheetGlass", PlayerCoords);
-        await Spawn("RMCCableCoil", PlayerCoords);
+        await Spawn("CMUCableThinLVStack", PlayerCoords);
         await CraftItem("CMUSlotMachineFlatpack", shouldSucceed: false);
         await Server.WaitAssertion(() =>
         {

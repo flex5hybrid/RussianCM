@@ -221,7 +221,10 @@ public sealed partial class ANPRCRadioSystem : EntitySystem
             // sidetone: the operator hears their own traffic back through the pack on
             // nets their headset can't receive, proof the message actually went out
             if (!covered && TryComp(wearer, out ActorComponent? selfActor))
+            { // CMU14
                 _netManager.ServerSendMessage(args.ChatMsg, selfActor.PlayerSession.Channel);
+                EntityManager.System<Content.Server.Administration.Logs.CMUIncidentSceneSystem>().RecordHeard(wearer, args.ChatMsg.Message);
+            }
         }
         else
         {

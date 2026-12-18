@@ -17,6 +17,21 @@ public sealed partial class CMUSurvivorScaledSpawnerComponent : Component
     [DataField]
     public int Priority;
 
+    /// <summary>The spawner is only used when its group gets at least this many bodies (the synthetic skips the small team).</summary>
+    [DataField]
+    public int MinimumCount;
+
+    /// <summary>The body starts inside the hypersleep chamber on its tile (or the nearest free one), waking on the first step.</summary>
+    [DataField]
+    public bool HyperSleep;
+
+    /// <summary>
+    /// With <see cref="HyperSleep"/>: a body nobody has taken is deleted while still in its pod once this long has
+    /// passed since it spawned, or as soon as a dropship that was docked on its ship at spawn takes off.
+    /// </summary>
+    [DataField]
+    public TimeSpan? UnclaimedDespawnDelay;
+
     /// <summary>
     /// Objectives given to the party's survivors when this spawner is used, so they learn who they share the planet
     /// with (the Lasalle survivors are told the HIG are there to purge them).

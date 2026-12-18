@@ -303,6 +303,10 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
 
         var mapRandom = new Random();
         var dropships = platoon.CompatibleDropships.ToList();
+        // Raijin's cave and facility roofs must be mapped before Lexington can operate here.
+        if (planetComp.MapId == "AUTrijentMap")
+            dropships.RemoveAll(path => path.Filename is "dynamic_gunship.yml" or "lexingtonsmall.yml");
+
         for (var i = 0; i < dropshipCount && dropships.Count > 0; i++)
         {
             var index = mapRandom.Next(dropships.Count);

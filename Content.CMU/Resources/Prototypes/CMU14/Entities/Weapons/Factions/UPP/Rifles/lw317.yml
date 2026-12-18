@@ -41,7 +41,7 @@
     - SemiAuto
     - Burst
     - FullAuto
-    baseFireRate: 4
+    baseFireRate: 5.5
     burstFireRateMultiplier: 15
     scatterWielded: 6
     burstScatterMult: 1
@@ -57,7 +57,7 @@
     scopePopup: null
     unScopePopup: null
     canUseInsideContainer: true
-    canUseNightVision: true
+    canUseNightVision: false
     zoomLevels:
     - name: 2x
       zoom: 1
@@ -98,22 +98,20 @@
   parent: CMUWeaponRifleLW317
   id: CMUWeaponRifleType317
   name: Type-317 assault carbine
-  description: The LW-317's latest iteration. Cheaper and simpler to produce, it is mass produced in workshops in small factories in UPP Colonies for defense against pirates.
+  description: The LW-317's latest iteration. Cheaper and simpler to produce, it is mass produced in workshops in small factories in UPP Colonies for defense against pirates and also sees limited use in the UPP Naval Infantry.
   components:
   - type: Gun
-    shotsPerBurst: 4
-    selectedMode: FullAuto
+    shotsPerBurst: 6
+    selectedMode: Burst
     availableModes:
     - SemiAuto
     - Burst
-    - FullAuto
     soundGunshot:
       path: /Audio/CMU14/Weapons/DogWar/gun_lw317.ogg
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
     - Burst
-    - FullAuto
     recoilUnwielded: 3
     scatterWielded: 10
     scatterUnwielded: 12

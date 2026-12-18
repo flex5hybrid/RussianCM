@@ -25,7 +25,7 @@
         doAfter: 2
       - material: CMGlass
         amount: 2
-      - material: RMCCable
+      - material: CMUThinCableLV
         amount: 2
   - node: flatpack
     entity: CMUSlotMachinePrivateFlatpack

@@ -208,6 +208,7 @@
   description: That looks like it doesn't open easily.
   suffix: Raised
   components:
+  - type: CMULightObstacle # CMU14
   - type: Transform
     anchored: false
     noRot: false

@@ -41,6 +41,14 @@ public sealed partial class ActiveMortarShellComponent : Component
     [DataField, AutoNetworkedField]
     public TimeSpan LandAt;
 
+    // CMU14: particle explosions
+    [DataField]
+    public EntProtoId? FallEffect;
+
+    [DataField]
+    public TimeSpan FallAt;
+    // CMU14
+
     [DataField, AutoNetworkedField]
     public bool CarvesZLevels;
 

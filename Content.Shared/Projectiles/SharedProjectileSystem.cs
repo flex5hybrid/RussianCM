@@ -48,28 +48,7 @@ namespace Content.Shared.Projectiles;
 public abstract partial class SharedProjectileSystem : EntitySystem
 {
     public const string ProjectileFixture = "projectile";
-    private static readonly FixedPoint2 BloodImpactPiercingThreshold = FixedPoint2.New(45);
     private static readonly ProtoId<ReagentPrototype> HumanBlood = "Blood";
-    private static readonly string[] BloodImpactEffects =
-    {
-        "CMUBloodImpactEffect",
-        "CMUBloodImpactEffect1",
-        "CMUBloodImpactEffect2",
-    };
-    private static readonly ProtoId<ReagentPrototype> YautjaBlood = "CMUYautjaBlood";
-    private static readonly string[] YautjaBloodImpactEffects =
-    {
-        "CMUYautjaBloodImpactEffect",
-        "CMUYautjaBloodImpactEffect1",
-        "CMUYautjaBloodImpactEffect2",
-    };
-    private static readonly ProtoId<ReagentPrototype> SynthBlood = "RMCSynthBlood";
-    private static readonly string[] SynthBloodImpactEffects =
-    {
-        "CMUSynthBloodImpactEffect",
-        "CMUSynthBloodImpactEffect1",
-        "CMUSynthBloodImpactEffect2",
-    };
 
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -246,15 +225,20 @@ public abstract partial class SharedProjectileSystem : EntitySystem
                 _color.RaiseEffect(GetDamageEffectColor(target), new List<EntityUid> { target }, damageEffectFilter);
             }
 
-            var shotByString = Exists(component.Shooter)
-                ? $"{ToPrettyString(component.Shooter!.Value):source}"
-                : Exists(component.Weapon)
-                    ? $"{ToPrettyString(component.Weapon!.Value):source}"
-                    : "a now deleted entity (grenade?)";
+            // CMU14: retain the shooter as a structured player for filters and event positions.
+            // var shotByString = Exists(component.Shooter)
+            //     ? $"{ToPrettyString(component.Shooter!.Value):source}"
+            //     : Exists(component.Weapon)
+            //         ? $"{ToPrettyString(component.Weapon!.Value):source}"
+            //         : "a now deleted entity (grenade?)";
 
+            // _adminLogger.Add(LogType.BulletHit,
+            //     HasComp<ActorComponent>(target) ? LogImpact.Medium : LogImpact.Low,
+            //     $"Projectile {ToPrettyString(uid):projectile} shot by {shotByString} hit {otherName:target} and dealt {modifiedDamage.GetTotal():damage} damage");
+            var shotBy = Exists(component.Shooter) ? component.Shooter : component.Weapon;
             _adminLogger.Add(LogType.BulletHit,
                 HasComp<ActorComponent>(target) ? LogImpact.Medium : LogImpact.Low,
-                $"Projectile {ToPrettyString(uid):projectile} shot by {shotByString} hit {otherName:target} and dealt {modifiedDamage.GetTotal():damage} damage");
+                $"Projectile {ToPrettyString(uid):projectile} shot by {ToPrettyString(shotBy):source} hit {otherName:target} and dealt {modifiedDamage.GetTotal():damage} damage");
         }
 
         component.ProjectileSpent = !TryPenetrate((uid, component), modifiedDamage, damageRequired);
@@ -296,7 +280,7 @@ public abstract partial class SharedProjectileSystem : EntitySystem
             }
         }
 
-        var impactEffect = GetImpactEffect(component.ImpactEffect, target, modifiedDamage);
+        var impactEffect = component.ImpactEffect; // CMU14: no blood splatter sprite on hard-piercing hits, the particles cover it
         if ((_net.IsServer || IsClientSide(uid)) && impactEffect != null)
         {
             var impactEffectEv = new ImpactEffectEvent(impactEffect, GetNetCoordinates(coordinates));
@@ -341,28 +325,6 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
         projectile.Comp.PenetrationAmount += damageRequired;
         return projectile.Comp.PenetrationAmount < projectile.Comp.PenetrationThreshold;
-    }
-
-    private string? GetImpactEffect(string? fallback, EntityUid target, DamageSpecifier? damage)
-    {
-        if (damage == null ||
-            !damage.DamageDict.TryGetValue("Piercing", out var piercing) ||
-            piercing < BloodImpactPiercingThreshold ||
-            !TryComp(target, out BloodstreamComponent? bloodstream))
-        {
-            return fallback;
-        }
-
-        if (_bloodstream.HasReferenceReagent((target, bloodstream), HumanBlood))
-            return _random.Pick(BloodImpactEffects);
-
-        if (_bloodstream.HasReferenceReagent((target, bloodstream), YautjaBlood))
-            return _random.Pick(YautjaBloodImpactEffects);
-
-        if (_bloodstream.HasReferenceReagent((target, bloodstream), SynthBlood))
-            return _random.Pick(SynthBloodImpactEffects);
-
-        return fallback;
     }
 
     private Color GetDamageEffectColor(EntityUid target)

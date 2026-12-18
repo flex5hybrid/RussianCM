@@ -26,6 +26,7 @@
     fireCost: 200
   - type: BatterySelfRecharger
     autoRechargeRate: 65
+  - type: CMUChargeBar # a charge bar instead of a box per shot
   - type: Appearance
   - type: Item
     size: Normal
@@ -34,7 +35,7 @@
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
-    recoilWielded: 2
+    recoilWielded: 0 # no recoil when wielded
     recoilUnwielded: 4
     scatterWielded: 1
     scatterUnwielded: 5
@@ -58,6 +59,11 @@
   id: AU14RXFM5LaserShot
   categories: [ HideSpawnMenu ]
   components:
+  - type: RMCBullet
+  - type: CMUHitscanDamageFalloff
+    thresholds:
+    - range: 7
+      falloff: 6.625 # Same fraction of base damage per tile as the A-M36.
   - type: HitscanBasicDamage
     damage:
       types:
@@ -74,6 +80,7 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_laser
+  - type: CMULaserBeam # the beam grows from the muzzle to the target (Starlight's antique laser)
     
 - type: Tag
   id: AU14WeaponPistolRXFM5

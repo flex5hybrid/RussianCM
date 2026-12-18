@@ -88,7 +88,7 @@ public abstract partial class SharedToolSystem
             return false;
 
         var args = new TileToolDoAfterEvent(GetNetEntity(gridUid), tileRef.GridIndices);
-        UseTool(ent, user, ent, comp.Delay, tool.Qualities, args, out _, toolComponent: tool);
+        UseTool(ent, user, ent, tileDef.CMUDeconstructDelay ?? comp.Delay, tool.Qualities, args, out _, toolComponent: tool); // CMU14: per-tile time, e.g. roofs
         return true;
     }
 

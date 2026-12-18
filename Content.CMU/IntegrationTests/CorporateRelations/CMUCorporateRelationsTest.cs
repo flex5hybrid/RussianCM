@@ -19,6 +19,42 @@ public sealed class CMUCorporateRelationsTest
     private const string Faction = "UPP";
 
     [Test]
+    public async Task RepeatedCallInsOnlyChargeOneFee()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var relations = server.System<CMUCorporateRelationsSystem>();
+        EntityUid admin = default, console = default, user = default;
+        await server.WaitPost(() =>
+        {
+            entities.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+            admin = entities.SpawnEntity("AU14AdminConsole", map.GridCoords);
+            console = entities.SpawnEntity("AU14CorporateConsole", map.GridCoords);
+            user = entities.SpawnEntity("CMMobHuman", map.GridCoords);
+            server.System<ColonyBudgetSystem>().SetBudget(0);
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() =>
+        {
+            const string colony = CMUCorporateRelationsSystem.ColonyBorrower;
+            Assert.That(relations.GetOwed(colony), Is.EqualTo(1725));
+            for (var attempt = 0; attempt < 20; attempt++)
+            {
+                entities.EventBus.RaiseLocalEvent(console, (object) new CMUContractsCallInLoanBuiMsg(colony) { Actor = user });
+                Assert.That(relations.GetOwed(colony), Is.EqualTo(1984));
+            }
+
+            entities.DeleteEntity(console);
+            entities.DeleteEntity(admin);
+            entities.DeleteEntity(user);
+            entities.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task LoansRentWorkOrdersAndWithdrawalMoveTheRightMoney()
     {
         await using var pair = await PoolManager.GetServerClient();

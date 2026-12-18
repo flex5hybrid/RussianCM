@@ -6,7 +6,7 @@ cmu-job-title-nspa-tactical-officer = Tactical Officer
 cmu-ghost-name-nspa-tactical-leader = NSPA Tactical Team Leader
 cmu-ghost-name-nspa-tactical-officer = NSPA Tactical Officer
 cmu-job-description-nspa-tactical = You are part of a Neroid Sector Policing Authority tactical team, sent in to breach, arrest and restore order where ordinary constables can't.
-cmu-job-rules-nspa-tactical = You are a member of the NSPA, the Neroid Sector Policing Authority of the TWE. You are ALLIED to the TWE and its allies, NEUTRAL to civilians and HOSTILE to criminals and the TWE's enemies. Arrest where you can; use force where you must.
+cmu-job-rules-nspa-tactical = You are a member of the NSPA, the Neroid Sector Policing Authority of the TWE. You are friendly to the TWE and its allies, neutral to civilians. You have poor or tense relations with criminals and the TWE's enemies. Arrest where you can; use force where you must.
 
 ## Royal Marines combat engineers
 cmu-job-title-rmc-engineer-lead = Engineer Corporal

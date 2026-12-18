@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Rules;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.CMU14.Cmtv;
+using Content.Shared.CMU14.Mobs;
 using Content.Shared.Damage.Systems;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
@@ -58,7 +59,7 @@ public sealed partial class CmtvSystem : EntitySystem
     {
         SubscribeLocalEvent<InputMoverComponent, MoveEvent>(OnMove);
         SubscribeLocalEvent<EntitySpokeEvent>(ev => MarkActive(ev.Source));
-        SubscribeLocalEvent<MobStateComponent, DamageChangedEvent>(OnDamage);
+        SubscribeLocalEvent<CMUMobDamageChangedEvent>(OnDamage);
         SubscribeLocalEvent<GetVerbsEvent<AlternativeVerb>>(OnVerbs);
         SubscribeNetworkEvent<CmtvHandoffEvent>((_, args) => Handoff(args.SenderSession));
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => ResetRound());
@@ -85,8 +86,10 @@ public sealed partial class CmtvSystem : EntitySystem
             MarkActive(ent.Owner);
     }
 
-    private void OnDamage(EntityUid victim, MobStateComponent comp, DamageChangedEvent args)
+    private void OnDamage(ref CMUMobDamageChangedEvent ev)
     {
+        var victim = ev.Mob.Owner;
+        var args = ev.Args;
         if (_camera != null && args.DamageIncreased && args.Origin is { } attacker && victim != attacker)
             MarkActive(attacker, true);
     }

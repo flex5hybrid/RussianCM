@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using System.Text;
+using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Explosion;
@@ -34,8 +35,10 @@ using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Shared._RMC14.Evacuation;
 
@@ -63,6 +66,8 @@ public abstract partial class SharedEvacuationSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
     [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
+
+    private static readonly EntProtoId<CMUAnnouncementPresetComponent> EvacuationOverlay = "CMUAnnouncementAlertLevel";
 
     private EntityQuery<AreaComponent> _areaQuery;
     private EntityQuery<DoorComponent> _doorQuery;
@@ -582,9 +587,12 @@ public abstract partial class SharedEvacuationSystem : EntitySystem
 
         if (progress.Enabled)
         {
+            // CMU14: faction-scoped evacuation notice with the SFX fallback timer.
+            const string evacStartText = "ALL STATIONS. Emergency. Lifeboat fuel lines pressurized. Pumps at full capacity. Muster stations. Evacuation protocol engaged.";
             _marineAnnounce.AnnounceARESStaging(null,
-                "ALL STATIONS. Emergency. Lifeboat fuel lines pressurized. Pumps at full capacity. Muster stations. Evacuation protocol engaged.",
-                startSound, faction: progress.VictimFaction);
+                evacStartText,
+                startSound, faction: progress.VictimFaction,
+                overlay: new CMUAnnouncementOverlay(EvacuationOverlay, evacStartText)); // RMC14
 
             if (!_config.GetCVar(CCVars.EnableEvacSfx))
             {
@@ -593,9 +601,11 @@ public abstract partial class SharedEvacuationSystem : EntitySystem
                     if (map == null || !Exists(map.Value)) return;
                     if (!TryComp<EvacuationProgressComponent>(map.Value, out var curProgress) || !curProgress.Enabled) return;
 
+                    const string scuttleText = "ALL STATIONS. Scuttling malfunction. Self-destruct sequence failure. All personnel abandon ship immediately.";
                     _marineAnnounce.AnnounceARESStaging(null,
-                        "ALL STATIONS. Scuttling malfunction. Self-destruct sequence failure. All personnel abandon ship immediately.",
-                        startSound, faction: curProgress.VictimFaction);
+                        scuttleText,
+                        startSound, faction: curProgress.VictimFaction,
+                        overlay: new CMUAnnouncementOverlay(EvacuationOverlay, scuttleText)); // RMC14
                 });
             }
 

@@ -1,3 +1,4 @@
+<!-- CMU14: use the in-game xenomorph and facehugger names. -->
 <Document>
 
   Guide by frog6645 on Discord
@@ -10,13 +11,13 @@
 
   ##Important Notes
 
-  Survivors are colonists who are trapped on the colony with xenonids. All survivors have a role. Be sure to know what you are doing before you pick a role. If you are new to survivor, pick security survivor!
+  Survivors are colonists who are trapped on the colony with xenomorphs. All survivors have a role. Be sure to know what you are doing before you pick a role. If you are new to survivor, pick security survivor!
 
-  As a survivor, time is working against you. Every second you spend looting is a second that the xenonids can organize an attack on you. By 50 seconds into the game, it is likely that you are already about to be rushed by dozens of drones.
+  As a survivor, time is working against you. Every second you spend looting is a second that the xenomorphs can organize an attack on you. By 50 seconds into the game, it is likely that you are already about to be rushed by dozens of drones.
 
-  Your first priority should be to check in over the radio. Say hi, say your job, let people know where you are. Ideally, you will try to approach another survivor so that you are not alone. The only thing you have on any xenonid is teamwork, be sure to use it.
+  Your first priority should be to check in over the radio. Say hi, say your job, let people know where you are. Ideally, you will try to approach another survivor so that you are not alone. The only thing you have on any xenomorph is teamwork, be sure to use it.
 
-  Another highly important thing is to get a shotgun. Shotguns allow you to kill xenonids through stuns. Almost any xenonid that you stand a chance of fighting will be stunnable with a shotgun. For fighting on the go, shotguns will be extremely useful.
+  Another highly important thing is to get a shotgun. Shotguns allow you to kill xenomorphs through stuns. Almost any xenomorph that you stand a chance of fighting will be stunnable with a shotgun. For fighting on the go, shotguns will be extremely useful.
 
   [bold]Act Fast[/bold]. You will not be able to reach certain places as easily as you can early in the round as the round progresses. Trijent Medical, for example, is very close to the hive. Loot close to the hive first, then close in on where your hold will be.
 
@@ -52,7 +53,7 @@
 
   As a survivor, the colony will likely be unpowered unless you take actions to power it. This means that you will need to use your [bold]crowbar[/bold] to navigate the map! A shotgun with buckshot can blast down a door with two shots in a pinch. Powered doors cannot be forced open with a crowbar, so be sure to know an alternate route. Sometimes you can break a window and deconstruct the frame.
 
-  A useful tip is to note that [bold]Landing Zones[/bold] have a trend to hug a certain side of the map. The opposite side of the map is almost always the location of the [bold]Hive[/bold]. The hive is somewhere that you should avoid unless you are itching for a fight or loot located within it. Judgement on interacting with locations under xenonid control cannot be explained, only learned. Choose your path wisely.
+  A useful tip is to note that [bold]Landing Zones[/bold] have a trend to hug a certain side of the map. The opposite side of the map is almost always the location of the [bold]Hive[/bold]. The hive is somewhere that you should avoid unless you are itching for a fight or loot located within it. Judgement on interacting with locations under xenomorph control cannot be explained, only learned. Choose your path wisely.
 
   When navigating through weeded areas, tread very carefully. As a survivor, you are banking on acting quickly and you do not have the time to wait for weeds to dissipate after breaking the nodes. If you are going to travel, do it as quickly as possible and do not bother attempting to secure your flank. You are not able to.
 
@@ -112,11 +113,11 @@
 
   Survivors have access to weapons that marines do not. You likely will not be familiar with many of them. These weapons often have a certain gimmick or trait to make them stand out from the marine variants. Some weapons on the colony are the same as marine weapons, but will still be mentioned due to their application being different in the hands of a survivor.
 
-  [bold]Shotguns will likely be your main weapon as you are traversing the map due to their ability to stun and destroy out of place xenonids.[/bold]
+  [bold]Shotguns will likely be your main weapon as you are traversing the map due to their ability to stun and destroy out of place xenomorphs.[/bold]
 
   <GuideEntityEmbed Entity="WeaponShotgunM42A2"/>
 
-  The M42A2 pump shotgun is the most reliable weapon for a survivor. With a mounted bayonet, the pump shotgun is capable of brawling, breaking weeds, and beating back most foes. This weapon should be used one handed and loaded with buckshot. When using the pump shotgun, be extremely careful to not shoot your allies. A poorly placed buckshot can instantly kill anybody not wearing armor and deliver a lengthy stun to anybody who survives the hit. Fortunately, buckshot can also briefingly stun xenonids and slow them for an extended time after you land a stike. Weave around enemies and pick off weaker targets and provide openings for your allies.
+  The M42A2 pump shotgun is the most reliable weapon for a survivor. With a mounted bayonet, the pump shotgun is capable of brawling, breaking weeds, and beating back most foes. This weapon should be used one handed and loaded with buckshot. When using the pump shotgun, be extremely careful to not shoot your allies. A poorly placed buckshot can instantly kill anybody not wearing armor and deliver a lengthy stun to anybody who survives the hit. Fortunately, buckshot can also briefingly stun xenomorphs and slow them for an extended time after you land a stike. Weave around enemies and pick off weaker targets and provide openings for your allies.
 
   <GuideEntityEmbed Entity="RMCWeaponShotgunHG3712"/>
 
@@ -135,11 +136,11 @@
 
   <GuideEntityEmbed Entity="WeaponRifleAR10"/>
 
-  The AR10 Assault Rifle is a weapon known for being laughably terrible by the survivor community, however it does have a few merits. In spite of it's low DPS, each bullet does a large amount of damage, making it very ammo efficient and good at keeping xenonids off of your barricades for an extended period. In addition, any AR10 on the map is [bold]guranteed[/bold] to start with attachments to strip and put onto a less terrible gun. Make use of what you have, even if it is an AR10.
+  The AR10 Assault Rifle is a weapon known for being laughably terrible by the survivor community, however it does have a few merits. In spite of it's low DPS, each bullet does a large amount of damage, making it very ammo efficient and good at keeping xenomorphs off of your barricades for an extended period. In addition, any AR10 on the map is [bold]guranteed[/bold] to start with attachments to strip and put onto a less terrible gun. Make use of what you have, even if it is an AR10.
 
   <GuideEntityEmbed Entity="WeaponRifleM16"/>
 
-  The M16 is a direct upgrade to the AR10. It sports a higher fire rate, accuracy, and a similar damage per bullet to the AR10, making it a reliable weapon. The M16 has very far falloff as well and responds well to attachments. This is one of the most reliable guns that you can come across as a survivor and typically when it is present, ammo for it is plentiful. Use the M16 as a brawling gun in the backline of your group or to shoot xenonids attacking your cades with the intention to put serious hurt out.
+  The M16 is a direct upgrade to the AR10. It sports a higher fire rate, accuracy, and a similar damage per bullet to the AR10, making it a reliable weapon. The M16 has very far falloff as well and responds well to attachments. This is one of the most reliable guns that you can come across as a survivor and typically when it is present, ammo for it is plentiful. Use the M16 as a brawling gun in the backline of your group or to shoot xenomorphs attacking your cades with the intention to put serious hurt out.
 
   <GuideEntityEmbed Entity="RMCWeaponRifleM54C"/> <GuideEntityEmbed Entity="RMCWeaponRifleM54CMK1"/> <GuideEntityEmbed Entity="WeaponRifleM4SPRCustom"/>
 
@@ -180,17 +181,17 @@
 
   ##Cell Combat
 
-  The idea when fighting as a survivor is that you aren't fighting to wipe the xenonids out, you are fighting to break their morale and make sure less can come back to kill you later. In a normal round, you won't beat the xenonids. They are too plentiful, too strong, and you don't have any way to fight the most powerful enemies when it comes down to it. That being said, you aren't helpless.
+  The idea when fighting as a survivor is that you aren't fighting to wipe the xenomorphs out, you are fighting to break their morale and make sure less can come back to kill you later. In a normal round, you won't beat the xenomorphs. They are too plentiful, too strong, and you don't have any way to fight the most powerful enemies when it comes down to it. That being said, you aren't helpless.
 
-  During the first 15 minutes of the round, you can fight the xenonids with proper [bold]Cell Combat.[/bold] As a marine, one typically moves with a large collective of marines and rushes xenonids down with superior firepower. Since you don't have that, you need to use superior tactics. Have everybody equip a weapon that fits their role best. Outfit security survivors with your best shotguns and most protective armor and have your medics in the back with rifles so that they stay out of harms way. Have everybody else be flexible and assist in combat where needed.
+  During the first 15 minutes of the round, you can fight the xenomorphs with proper [bold]Cell Combat.[/bold] As a marine, one typically moves with a large collective of marines and rushes xenomorphs down with superior firepower. Since you don't have that, you need to use superior tactics. Have everybody equip a weapon that fits their role best. Outfit security survivors with your best shotguns and most protective armor and have your medics in the back with rifles so that they stay out of harms way. Have everybody else be flexible and assist in combat where needed.
 
-  You are not fighting a battle of attrition with xenonids, you are working to score quick victories that crush their morale or numbers. This means that if a fight is going on for any extended duration at all, you should disengage before the xenonids return with backup.
+  You are not fighting a battle of attrition with xenomorphs, you are working to score quick victories that crush their morale or numbers. This means that if a fight is going on for any extended duration at all, you should disengage before the xenomorphs return with backup.
 
-  Fire is an incredibly important tool in Cell Combat because it is battlefield control, something that you otherwise lack. Fire does damage over time and stops xenonids from healing by any means. This means that if a xenonid chooses to engage through fire, it is stating to you that it is confident that it can get in, attack you, then back up without the ability to heal while taking constant damage over time. Prove to it otherwise.
+  Fire is an incredibly important tool in Cell Combat because it is battlefield control, something that you otherwise lack. Fire does damage over time and stops xenomorphs from healing by any means. This means that if a xenomorph chooses to engage through fire, it is stating to you that it is confident that it can get in, attack you, then back up without the ability to heal while taking constant damage over time. Prove to it otherwise.
 
-  Fire is a tool used to stop xenonids from engaging, usually not to be used on retreating xenonids. If you ignite a xenonid and it is alone, it is effectively marked for death because it has to roll or it will burn. Multiple xenonids can flee and pat fire out on eachother. This means that unless you are threatening damage over time during an active fight, fire does very little. In addition, igniting a xenonid during combat gives it the same ultimatum of "flee or face me with a debuff". At the very least, it will force their allies to spend time that could have been spent attacking you on patting them out.
+  Fire is a tool used to stop xenomorphs from engaging, usually not to be used on retreating xenomorphs. If you ignite a xenomorph and it is alone, it is effectively marked for death because it has to roll or it will burn. Multiple xenomorphs can flee and pat fire out on eachother. This means that unless you are threatening damage over time during an active fight, fire does very little. In addition, igniting a xenomorph during combat gives it the same ultimatum of "flee or face me with a debuff". At the very least, it will force their allies to spend time that could have been spent attacking you on patting them out.
 
-  Target prioritization is heavily important due to your lower damage. [bold]When somebody is attacking a certain xenonid, you should try to attack it too![/bold] Take care to deal as little friendly fire as possible in doing so. You should try to get as many kills as possible to tip numbers in your favor during a fight.
+  Target prioritization is heavily important due to your lower damage. [bold]When somebody is attacking a certain xenomorph, you should try to attack it too![/bold] Take care to deal as little friendly fire as possible in doing so. You should try to get as many kills as possible to tip numbers in your favor during a fight.
 
   Finally, this may be the most important saying for a survivor! [bold]SHAKE OVER SHOOT!!![/bold] Shaking your allies brings them back to their feet. This allows them to shake you and shoot their gun, bringing the numbers back in your favor. A stunned ally is as good as a dead one, so shake them so you can both support eachother! Cell Combat is all about cohesion and teamwork. You need to look out for your allies so that they can look out for you.
 
@@ -205,7 +206,7 @@
 
   Molotovs are incredibly important to hold. On maps with more molotovs, you can afford to hold more open spaces because they require more molotovs. On maps with very few molotovs, it is worth being more vulnerable to area of effect attacks so that you can conserve molotovs.
 
-  The final main consideration is resources. Do you have enough metal and plasteel to properly foritfy this location? If you cannot, you should not attempt to hold it. Xenonids are very good at finding your weakest link. Do not forget that they can melt walls. They will always find a way in.
+  The final main consideration is resources. Do you have enough metal and plasteel to properly foritfy this location? If you cannot, you should not attempt to hold it. Xenomorphs are very good at finding your weakest link. Do not forget that they can melt walls. They will always find a way in.
 
   ##Holding
 
@@ -213,11 +214,11 @@
 
   [bold]Before anything else, molotov handling conduct is the most important part of holding. Molotovs have a randomized 1-4 second fuse. This means that a molotov can go off in your hand within the second you light it. Before lighting a molotov, know exactly where you are going to throw it and do so without any other thought. No matter what happens, you need to throw it there or else you may freeze up and carry the molotov. It is literally a ticking time bomb.[/bold]
 
-  One of the most important parts of the hold is the usage of molotovs. Molotovs are firebombs that can be created by holding a piece of paper and clicking an applicable bottle of alcohol. If you inspect a bottle, it will say that it can be turned into a molotov if it is able to. Molotovs create a zone of fire that does somewhat weak fire damage to any xenonid that touches it. All fire, including fire from molotovs, can be patted out, but will otherwise last for quite some time.
+  One of the most important parts of the hold is the usage of molotovs. Molotovs are firebombs that can be created by holding a piece of paper and clicking an applicable bottle of alcohol. If you inspect a bottle, it will say that it can be turned into a molotov if it is able to. Molotovs create a zone of fire that does somewhat weak fire damage to any xenomorph that touches it. All fire, including fire from molotovs, can be patted out, but will otherwise last for quite some time.
 
   Molotovs are incredibly useful at buying time. Do note that molotovs do not function very intuitively. Molotovs have an initial explosion before they create fire. This fire damages barricades and deals outright burn damage in addition to any damage sustained by the fire. Avoid throwing molotovs directly on your barricades unless you are desperate.
   A way to control fire is also highly important as survivor. Be sure to use fire extinguishers and to stockpile them properly to remedy any mistakes caused by molotovs.
 
-  Otherwise, barricade construction is incredibly simple. Build your barricades to stall, not to last. Make every barricade a biohazard barricade if possible. Throw molotovs, shoot xenonids, and heal when you can. In addition, do mind rationing your resources. Once you are holding, you likely will not get any kills unless you choose to counterattack, which is sometimes a correct choice. Do everything with the idea of doing a little with a lot.
+  Otherwise, barricade construction is incredibly simple. Build your barricades to stall, not to last. Make every barricade a biohazard barricade if possible. Throw molotovs, shoot xenomorphs, and heal when you can. In addition, do mind rationing your resources. Once you are holding, you likely will not get any kills unless you choose to counterattack, which is sometimes a correct choice. Do everything with the idea of doing a little with a lot.
 
 </Document>

@@ -257,6 +257,31 @@
 
 - type: entity
   parent: SquadBase
+  id: CMUSquadLasalleStrikeTeam
+  name: Lasalle Strike Team
+  components:
+  - type: SquadTeam
+    color: "#47a0bc"
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: CMULasalle
+    minimapBackground:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+    canSupplyDrop: false
+    group: Lasalle Strike Team
+    leaderIcon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_leader
+  - type: Tag
+    tags:
+    - CMUSquadLasalleStrikeTeam
+
+- type: entity
+  parent: SquadBase
   id: AU14SquadVAISP
   name: VAISP
   components:
@@ -633,6 +658,9 @@
 
 - type: Tag
   id: AU14SquadVAISO
+
+- type: Tag
+  id: CMUSquadLasalleStrikeTeam
 
 - type: Tag
   id: AU14SquadVAISP

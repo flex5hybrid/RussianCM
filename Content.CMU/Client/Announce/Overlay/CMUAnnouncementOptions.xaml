@@ -1,0 +1,11 @@
+<BoxContainer xmlns="https://spacestation14.io" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Content.Client.CMU14.Announce.Overlay.CMUAnnouncementOptions"
+              xmlns:ui="clr-namespace:Content.Client.Options.UI"
+              Orientation="Vertical">
+    <ui:OptionSlider Name="MaxVisibleSlider" Title="{Loc 'cmu-ui-options-announcements-max-visible'}"/>
+    <Label Text="{Loc 'cmu-ui-options-announcements-layout'}" StyleClasses="LabelKeyText"/>
+    <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+        <Button Name="EditLayoutButton" Text="{Loc 'cmu-ui-options-announcements-layout-open-editor'}"/>
+        <Button Name="ResetLayoutButton" Text="{Loc 'cmu-ui-options-announcements-layout-reset-all'}"/>
+    </BoxContainer>
+    <RichTextLabel Name="LayoutSummaryLabel"/>
+</BoxContainer>

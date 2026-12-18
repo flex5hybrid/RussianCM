@@ -1,0 +1,208 @@
+# Particle components for upstream entities, attached here so the upstream yml stays untouched.
+# Ported from RMC-14 (https://github.com/RMC-14/RMC-14/pull/11402), itself a port of funky-station/forky-station#67. MIT.
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesXenoBlood
+  entities:
+  - CMXenoBase
+  components:
+  - type: ParticleBloodColor
+    color: "#DFFC00" # CMU: bleeds on every hit like other mobs (RMC only sprayed when the acid splash rolled)
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesRocketBackblast
+  entities:
+  - RMCWeaponLauncherHJRA12
+  - RMCBaseWeaponLauncher
+  - RMCWeaponLauncherM6HBrute
+  components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - CMURocketBackblast
+    - CMURocketBackblastFlash
+    reverse: true
+    particlesOffFallback: [ CMUBackblastSmokeNear, CMUBackblastSmokeFar ] # the old sprite smoke, for players with particles off
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesRocketTrail
+  entities:
+  - RMCProjectileRocketHJRA12Incen
+  - RMCBaseProjectileRocket84mm
+  components:
+  - type: ParticleEmitter
+    effects:
+    - CMURocketExhaust
+    - CMURocketSmokeTrail
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesSentrySmoke
+  entities:
+  - RMCBaseSentry
+  components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - CMUGunFiringSmoke
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesMolotovTrail
+  entities:
+  - RMCGrenadeMolotov
+  components:
+  - type: ParticleOnThrown
+    effects:
+    - CMUMolotovFlame
+    - CMUMolotovSmoke
+    requirePrimed: true
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesSpitAcid
+  entities:
+  - XenoSpitProjectile
+  components:
+  - type: ParticleProjectileImpact
+    color: "#3CC864"
+    effects:
+    - CMUSpitSplash
+    - CMUSpitSplashBlobs
+    surfaceEffects:
+    - CMUAcidSizzle
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesSpitAcidCharged
+  entities:
+  - XenoChargedSpitProjectile
+  - XenoAcidShotgunProjectile
+  - XenoSpitProjectilePraetorian
+  - XenoSpitProjectilePraetorianWarden
+  components:
+  - type: ParticleProjectileImpact
+    color: "#B8C85A"
+    effects:
+    - CMUSpitSplash
+    - CMUSpitSplashBlobs
+    surfaceEffects:
+    - CMUAcidSizzle
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesSpitNeuro
+  entities:
+  - XenoSlowingSpitProjectile
+  - XenoQueenNeuroSpitProjectile
+  - XenoScatteredSpitProjectile
+  components:
+  - type: ParticleProjectileImpact
+    color: "#F4B733"
+    effects:
+    - CMUSpitSplash
+    - CMUSpitSplashBlobs
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisSparks
+  entities:
+  - RMCBaseWallInvincibleNoIcon
+  - RMCBarrelBase
+  - CMBarricadeBase
+  - CMDeployableBarrier
+  - CMGirder
+  - RMCWallRiverBase
+  components:
+  - type: ParticleDebris
+    effect: CMUImpactDebrisSparks
+
+# Trees: a few wood chips, no smoke.
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisTree
+  entities:
+  - RMCBaseTree
+  components:
+  - type: ParticleDebris
+    effect: CMUImpactDebrisWoodChips
+    hitSmoke: false
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisWood
+  entities:
+  - CMTableWooden
+  - RMCCabinet
+  - RMCCrateLarge
+  - RMCBarricadeWood
+  - CMWallWood
+  components:
+  - type: ParticleDebris
+    effect: CMUImpactDebrisWood
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisPaper
+  entities:
+  - RMCBookcase
+  components:
+  - type: ParticleDebris
+    effect: CMUImpactDebrisPaper
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisSnow
+  entities:
+  - RMCBarricadeSnow
+  components:
+  - type: ParticleDebris
+    effect: CMUImpactDebrisSnow
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisRock
+  entities:
+  - RMCWallHybrisaRock
+  - RMCWallKutjevoRock
+  - RMCWallSandstone
+  - CMBarricadeSandbag
+  - CMBarricadeHesco
+  - CMWallSolarisRock
+  - CMWallRock
+  - RMCWallRockForest
+  - RMCBaseRockIndistructable
+  components:
+  - type: ParticleDebris
+    effect: CMUImpactDebrisRock
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisNone
+  entities:
+  - RMCWallBoneResin
+  components:
+  - type: ParticleDebris
+    effect: null
+
+# Xeno resin walls, membranes and doors: no hit particles at all (no debris, smoke or flash).
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisResin
+  entities:
+  - CMBaseWallXeno
+  - DoorXenoResin
+  components:
+  - type: ParticleDebris
+    effect: null
+    hitSmoke: false
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisIce
+  entities:
+  - RCMWallShivaIce
+  - RMCWallStrataIce
+  components:
+  - type: ParticleDebris
+    effect: CMUImpactDebrisIce
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisLeaf
+  entities:
+  - CMWallJungle
+  components:
+  - type: ParticleDebris
+    effect: CMUImpactDebrisLeaf
+
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisGlass
+  entities:
+  - CMBaseWindowIndestructible
+  components:
+  - type: ParticleDebris
+    effect: CMUImpactDebrisGlass

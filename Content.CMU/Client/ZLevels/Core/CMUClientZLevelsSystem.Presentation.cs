@@ -89,16 +89,19 @@ public sealed partial class CMUClientZLevelsSystem
             if (hidePlacement)
                 _placement.CurrentMode = null;
 
-            if (_config.GetCVar(CMUZLevelsCVars.Enabled) && viewport.Eye is { } eye)
+            if (_presentationCandidates.Count != 0 && _config.GetCVar(CMUZLevelsCVars.Enabled) &&
+                viewport.Eye is { } eye)
             {
-                foreach (var (uid, _) in _presentationCandidates)
+                var map = eye.Position.MapId;
+                var transforms = GetEntityQuery<TransformComponent>();
+                var sprites = GetEntityQuery<SpriteComponent>();
+                foreach (var (uid, reasons) in _presentationCandidates)
                 {
-                    if (!TerminatingOrDeleted(uid) &&
-                        TryComp(uid, out SpriteComponent? sprite) &&
-                        TryComp(uid, out TransformComponent? xform) &&
-                        xform.MapID == eye.Position.MapId)
+                    // Most projectiles belong to another floor on all but one pass.
+                    if (transforms.TryComp(uid, out var xform) && xform.MapID == map &&
+                        sprites.TryComp(uid, out var sprite) && !TerminatingOrDeleted(uid))
                     {
-                        ApplySpritePresentation(uid, sprite, xform, eye);
+                        ApplySpritePresentation(uid, sprite, xform, eye, reasons);
                     }
                 }
             }
@@ -129,21 +132,26 @@ public sealed partial class CMUClientZLevelsSystem
             if (_spritePresentation.Count != 0)
                 _spriteTree.UpdateTreePositions();
             _spritePresentation.Clear();
+            _hudPass = null;
+            _hudTargets.Clear();
             _renderingPresentation = false;
         }
     }
 
-    private void ApplySpritePresentation(EntityUid uid, SpriteComponent sprite, TransformComponent xform, IEye eye)
+    private void ApplySpritePresentation(EntityUid uid, SpriteComponent sprite, TransformComponent xform,
+        IEye eye, PresentationReason reasons)
     {
         var height = TryComp(uid, out CMUZPhysicsComponent? zPhysics) && zPhysics.ApplySpriteElevation
             ? zPhysics.LocalPosition : 0f;
         var worldOffset = Vector2.Zero;
-        if (TryComp(uid, out CMUZLevelPredictedProjectileVisualOffsetComponent? predicted))
+        if ((reasons & PresentationReason.PredictedProjectile) != 0 &&
+            TryComp(uid, out CMUZLevelPredictedProjectileVisualOffsetComponent? predicted))
             worldOffset += predicted.Offset;
-        else if (TryComp(uid, out CMUZLevelProjectileVisualOffsetComponent? projectile))
+        else if ((reasons & PresentationReason.Projectile) != 0 &&
+            TryComp(uid, out CMUZLevelProjectileVisualOffsetComponent? projectile))
             worldOffset += projectile.Offset;
 
-        if (TryComp(uid, out CMUZVisualFollowerComponent? follower) &&
+        if ((reasons & PresentationReason.Follower) != 0 && TryComp(uid, out CMUZVisualFollowerComponent? follower) &&
             TryGetVisualFollowerTarget(follower, xform, out var target) &&
             TryComp(target, out CMUZPhysicsComponent? targetPhysics))
         {

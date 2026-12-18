@@ -1,6 +1,9 @@
-﻿using Content.Shared.FixedPoint;
+﻿using Content.Shared._RMC14.Announce;
+using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Shared._RMC14.Xenonids.Word;
 
@@ -25,4 +28,7 @@ public sealed partial class XenoWordQueenComponent : Component
     [DataField, AutoNetworkedField]
     // CMU14
     public Color MessageColor = Color.FromHex("#D6DCE0");
+
+    [DataField] // RMC14
+    public EntProtoId<CMUAnnouncementPresetComponent>? AnnouncementOverlay = "CMUAnnouncementXenoQueen";
 }

@@ -21,10 +21,10 @@ namespace Content.Client.CMU14.Spawning;
 /// Runs <see cref="CMUEntitySpawnWindow"/>: the engine's entity spawn menu plus category and origin filters,
 /// favourites (right-click an entry), recently used entities, sorting and ID display.
 /// </summary>
-public sealed partial class CMUEntitySpawningUIController : UIController
+public sealed partial class CMUEntitySpawningUIController : UIController, IOnSystemChanged<PlacementSystem>
 {
     [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private IPlacementManager _placement = default!;
+    [UISystemDependency] private readonly PlacementSystem _placement = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     private const string CategoryAll = "\u0001all";
@@ -56,12 +56,22 @@ public sealed partial class CMUEntitySpawningUIController : UIController
     // Inclusive, so end is the index of the last prototype, not the one after it.
     private (int start, int end) _lastEntityIndices;
 
+    public void OnSystemLoaded(PlacementSystem system)
+    {
+        system.DirectionChanged += OnDirectionChanged;
+        system.PlacementChanged += ClearSelection;
+    }
+
+    public void OnSystemUnloaded(PlacementSystem system)
+    {
+        system.DirectionChanged -= OnDirectionChanged;
+        system.PlacementChanged -= ClearSelection;
+    }
+
     public override void Initialize()
     {
         base.Initialize();
 
-        _placement.DirectionChanged += OnDirectionChanged;
-        _placement.PlacementChanged += ClearSelection;
         _prototypes.PrototypesReloaded += OnPrototypesReloaded;
     }
 
@@ -426,7 +436,7 @@ public sealed partial class CMUEntitySpawningUIController : UIController
         var overrideMode = _placement.AllModeNames[_window.OverrideMenu.SelectedId];
         var newObjInfo = new PlacementInformation
         {
-            PlacementOption = overrideMode != IPlacementManager.DefaultModeName ? overrideMode : item.Prototype.PlacementMode,
+            PlacementOption = overrideMode != PlacementSystem.DefaultModeName ? overrideMode : item.Prototype.PlacementMode,
             EntityType = item.PrototypeID,
             Range = 2,
             IsTile = false,

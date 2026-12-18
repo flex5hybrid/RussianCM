@@ -664,7 +664,8 @@ public sealed partial class RMCBruteLauncherSystem : EntitySystem
 
         var back = fromMap.Offset(shotDirection.GetDir().GetOpposite().ToVec());
         var backCoordinates = _transform.ToCoordinates(back);
-        SpawnAtPosition(launcher.Comp.SmokePrototype, backCoordinates);
+        // CMU14: the backblast particles on the launcher draw the blast instead of a smoke sprite
+        // SpawnAtPosition(launcher.Comp.SmokePrototype, backCoordinates);
         _audio.PlayPvs(launcher.Comp.Sound, backCoordinates);
 
         ApplyShooterBackblast(args.User, launcher.Comp);

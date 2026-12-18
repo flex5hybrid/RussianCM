@@ -1,0 +1,15 @@
+# The on-screen overlay for the Lasalle HIG command tablet (CMUTabletLasalleHIG): the marine command tablet's overlay
+# Only the HIG (and ghosts) receive it: CMUGroupAnnouncer group LasalleHIG.
+- type: entity
+  parent: CMUAnnouncementMarineCommand
+  id: CMUAnnouncementLasalleHIG
+  name: H.I.G Overwatch
+  components:
+  - type: CMUAnnouncementPreset
+    textColor: "#CDE8FA"
+    accentColor: "#43799E"
+    title: cmu-announcement-title-hig-overwatch
+    portraitBackgroundColor: "#0D1B26"
+    crt: CMUAnnouncementCRTLasalle
+    crtPortrait: CMUAnnouncementPortraitVHSLasalle
+    observerAfterClassic: true

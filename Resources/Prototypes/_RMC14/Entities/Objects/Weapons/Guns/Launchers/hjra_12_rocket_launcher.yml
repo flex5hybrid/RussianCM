@@ -70,8 +70,6 @@
   - type: AssistedReloadWeapon
   # cmu edit start
   - type: CMUBackblast
-    nearEffect: CMUBackblastSmokeNear
-    farEffect: CMUBackblastSmokeFar
   # cmu edit end
   - type: WieldedCrosshair
     rsi:

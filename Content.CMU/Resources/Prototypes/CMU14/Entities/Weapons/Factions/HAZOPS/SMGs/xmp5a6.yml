@@ -52,8 +52,21 @@
           - RMCMagazineRifleM54CIncendiary
           - RMCMagazineRifleM54CHEAP
           - RMCMagazineRifleM54CWP
+  # Keep rifle magazine compatibility, but use M39 falloff and special-round penetration.
+  # HEAP sets the damage ceiling at 7.5 * 55 * 0.96 = 396 DPS, 10% over the M39.
   - type: GunDamageModifier
-    multiplier: 1.35
+    multiplier: 0.96
+  - type: RMCWeaponDamageFalloff
+    rangeFlat: -3
+    falloffMultiplier: 1.5
+  - type: CMUAmmoProjectileComponents
+    projectiles:
+    - BulletRifle10x24mmAP
+    - RMCBulletRifle10x24mmWP
+    - RMCBulletRifle10x24mmHEAP
+    components:
+    - type: CMArmorPiercing
+      amount: 30
   - type: AttachableHolder
     slots:
       rmc-aslot-barrel:

@@ -99,6 +99,17 @@
       - VehicleHumveeOverlight
       - VehicleHumveeWheel
 
+    # CMU14: MP variant, same depot issue as the other Humvees.
+    - name: M2427 Military Police JTMV
+      vehicle: CM14VehicleHumveeMP
+      factoryModules:
+      - VehicleHumveeOverlight
+      group: vehicle-support
+      hardpoints:
+      - VehicleHumveeOverlight
+      - VehicleHumveeWheel
+    # CMU14 End
+
     - name: Kheshig-1 Transport (UPP)
       vehicle: VehicleSPPVan
       group: vehicle-support

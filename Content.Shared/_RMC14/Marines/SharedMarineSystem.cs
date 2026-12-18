@@ -59,7 +59,7 @@ public abstract partial class SharedMarineSystem : EntitySystem
             return;
 
         if (!_inventory.TryGetInventoryEntity<GrantMarineIconsComponent>(args.EquipTarget, out _))
-            RemCompDeferred<ShowMarineIconsComponent>(args.EquipTarget);
+            RemoveMarineHud(args.EquipTarget); // CMU14: back to the mob's own icons, if any
     }
 
     private void OnMarineGetIcon(Entity<MarineComponent> marine, ref GetMarineIconEvent args)

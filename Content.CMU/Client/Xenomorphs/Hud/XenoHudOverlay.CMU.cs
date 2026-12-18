@@ -1,5 +1,6 @@
 using System.Numerics;
 using Robust.Client.GameObjects;
+using HudTexture = Robust.Client.Graphics.Texture;
 using Robust.Shared.Map;
 using Robust.Shared.Utility;
 using static Robust.Shared.Utility.SpriteSpecifier;
@@ -9,6 +10,15 @@ namespace Content.Client._RMC14.Xenonids.Hud;
 public sealed partial class XenoHudOverlay
 {
     private readonly Dictionary<int, Rsi> _hypertensionIcons = new();
+    private readonly Dictionary<SpriteSpecifier, HudTexture> _cmuHudFrames = new();
+
+    // Bar icons animate at one shared time. Keep per-entity animations on their own clocks.
+    private HudTexture GetHudFrame(SpriteSpecifier icon)
+    {
+        if (!_cmuHudFrames.TryGetValue(icon, out var frame))
+            _cmuHudFrames[icon] = frame = _sprite.GetFrame(icon, _timing.CurTime);
+        return frame;
+    }
 
     // A viewport gets its own snapshot. Never retain geometry across draws: targets can move,
     // enter containers, change maps or change sprite bounds without a HUD state update.

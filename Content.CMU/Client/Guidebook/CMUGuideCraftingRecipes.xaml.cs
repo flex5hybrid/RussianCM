@@ -170,10 +170,16 @@ public sealed partial class CMUGuideCraftingRecipes : BoxContainer, IDocumentTag
         var query = Search.Text.Trim();
         Recipes.Clear();
         _matches.Clear();
+        // Include construction instructions beside the products for the selected machine.
+        var machines = _machinesOnly && _scope == null
+            ? _entries.Where(e => e.StationGroup != null && (_stationFilter == null || e.StationGroup == _stationFilter))
+                .SelectMany(e => e.Equipment).ToHashSet()
+            : null;
         foreach (var entry in _entries)
         {
+            var buildsStation = entry.HandRecipe is { } hand && machines?.Contains(hand.Output) == true;
             if ((_scope != null && !_scope.Contains(entry.Id)) ||
-                (_scope == null && _machinesOnly && (entry.StationGroup == null ||
+                (_scope == null && _machinesOnly && !buildsStation && (entry.StationGroup == null ||
                     (_stationFilter != null && entry.StationGroup != _stationFilter))) ||
                 !entry.Search.Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 continue;

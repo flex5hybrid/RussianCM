@@ -547,6 +547,8 @@ public sealed partial class ZCaveInSystem : EntitySystem
         for (var i = 0; i < count; i++)
         {
             var tile = region[_random.Next(region.Count)];
+            if (!CanDropRoof(stoneMap.Owner, grid, tile))
+                continue;
             var coords = _map.GridTileToLocal(grid.Owner, grid.Comp, tile);
             // RUMC: the debris is the resource of the layer; the line that was here: var rock = Spawn(settings.RockDebris, coords);
             var rock = Spawn(CollapseResourceAt(stoneMap, grid, tile, settings), coords);
@@ -662,7 +664,7 @@ public sealed partial class ZCaveInSystem : EntitySystem
         // Keep a stable platform around any staircase: if a walk-through stair is on this tile or an adjacent
         // one, do not bury it and do not pull the floor out above it. Otherwise the tile a stair drops you onto
         // would vanish and you would instantly fall (and risk clipping through to the level below).
-        if (stoneMap.Comp.NaturalCaves.Contains(tile) || HasStairWithin(grid, tile, 1) ||
+        if (stoneMap.Comp.NaturalCaves.Contains(tile) ||!CanDropRoof(stoneMap.Owner, grid, tile) ||
             IsSolid(grid, tile, stoneMap.Comp, Math.Max(2, settings.ChunkSize)) ||
             HasBuiltSupportWithin(grid, tile, Math.Max(1, settings.MaxRoofSpan)))
             return;
@@ -788,7 +790,37 @@ public sealed partial class ZCaveInSystem : EntitySystem
         return null;
     }
 
-    /// <summary>True if a walk-through staircase (CMUZLevelHighGround) sits on this tile or within <paramref name="range"/> tiles.</summary>
+    // A passage can be anchored on either grid. Open shafts and river water
+    // have no solid ceiling to drop, even if the water sits on a mapped tile.
+    private bool CanDropRoof(EntityUid map, Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        if (HasStairWithin(grid, tile, 1) || !TryComp<CMUZLevelMapComponent>(map, out var zMap) ||
+            zMap.MapAbove is not { } above || !TryComp<MapComponent>(above, out var upperMap))
+            return false;
+
+        var position = _transform.ToMapCoordinates(_map.GridTileToLocal(grid.Owner, grid.Comp, tile)).Position;
+        var coords = new MapCoordinates(position, upperMap.MapId);
+        if (!_map.TryFindGridAt(coords, out var uid, out var upper))
+            return false;
+        // Preserve the existing flight lockout for parked dropships.
+        if (HasComp<DropshipComponent>(uid))
+            return true;
+
+        var index = _map.TileIndicesFor(uid, upper, coords);
+        if (HasStairWithin((uid, upper), index, 1))
+            return false;
+
+        var solid = _map.TryGetTileRef(uid, upper, index, out var floor) && !floor.Tile.IsEmpty;
+        foreach (var anchored in _map.GetAnchoredEntities(uid, upper, index))
+        {
+            if (IsLoadBearing(anchored))
+                return true;
+            if (HasComp<Content.Shared._RMC14.Water.RMCWaterComponent>(anchored))
+                solid = false;
+        }
+        return solid;
+    }
+
     private bool HasStairWithin(Entity<MapGridComponent> grid, Vector2i tile, int range)
     {
         for (var dx = -range; dx <= range; dx++)
@@ -797,7 +829,9 @@ public sealed partial class ZCaveInSystem : EntitySystem
             {
                 foreach (var anchored in _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile + new Vector2i(dx, dy)))
                 {
-                    if (HasComp<CMUZLevelHighGroundComponent>(anchored))
+                    if (HasComp<CMUZLevelHighGroundComponent>(anchored) ||
+                        HasComp<CMUZLevelLadderComponent>(anchored) ||
+                        HasComp<CMUZLevelStairsComponent>(anchored))
                         return true;
                 }
             }

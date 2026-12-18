@@ -246,7 +246,7 @@ public sealed partial class AccessoryHeadsetSystem : EntitySystem
         if (HasComp<GrantMarineIconsComponent>(ent) &&
             !_inventory.TryGetInventoryEntity<GrantMarineIconsComponent>(target.Value, out _))
         {
-            RemCompDeferred<ShowMarineIconsComponent>(target.Value);
+            _marine.RemoveMarineHud(target.Value);
         }
 
         ClearTracking(ent);

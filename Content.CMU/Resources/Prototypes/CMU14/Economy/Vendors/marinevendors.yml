@@ -1633,6 +1633,8 @@
         amount: 10
     - name: special issue firearms
       entries:
+      - id: AU14KitWeaponM41AE2Gunner
+        amount: 2
       - id: RMCWeaponRifleM54C
         amount: 8
       - id: WeaponRifleM4SPR
@@ -1988,6 +1990,10 @@
       - id: AU14TentBigFoldedSurgical
         amount: 1
       - id: RMCTentUNMCExtendedMessFolded
+        amount: 1
+      - id: CMUTentExtraLargeBase
+        amount: 1
+      - id: CMUTentExtraLargeMP
         amount: 1
     - name: Flag
       entries:

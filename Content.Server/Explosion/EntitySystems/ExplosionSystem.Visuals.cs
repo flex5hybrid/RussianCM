@@ -56,6 +56,7 @@ public sealed partial class ExplosionSystem
                 tileLists.Add(net.Value, data);
         }
 
+        // CMU14: particle explosions
         return new ExplosionVisualsState(
             component.Epicenter,
             component.ExplosionType,
@@ -63,7 +64,13 @@ public sealed partial class ExplosionSystem
             component.SpaceTiles,
             tileLists,
             component.SpaceMatrix,
-            component.SpaceTileSize);
+            component.SpaceTileSize)
+        {
+            CMUStartTime = component.CMUStartTime,
+            CMUParticlesOverride = component.CMUParticlesOverride?.Id,
+            CMUDirection = component.CMUDirection,
+        };
+        // CMU14
     }
 
     /// <summary>

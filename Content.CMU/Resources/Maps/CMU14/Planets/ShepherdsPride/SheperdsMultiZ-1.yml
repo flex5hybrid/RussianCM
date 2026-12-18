@@ -4,8 +4,8 @@ meta:
   engineVersion: v290.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/08/2026 20:05:08
-  entityCount: 12822
+  time: 12/11/2026 21:46:30
+  entityCount: 12832
 maps:
 - 1
 grids:
@@ -13180,6 +13180,11 @@ entities:
       pos: 3.5,-42.5
 - proto: AU14SpawnPointCivilianJournalist
   entities:
+  - uid: 2767
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,-22.5
   - uid: 12145
     components:
     - type: Transform
@@ -13224,6 +13229,11 @@ entities:
       pos: -8.5,77
 - proto: BoxMousetrap
   entities:
+  - uid: 2769
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,72.5
   - uid: 320184
     components:
     - type: Transform
@@ -13243,6 +13253,11 @@ entities:
       pos: 27.5,-17.5
 - proto: BoxTrashbag
   entities:
+  - uid: 2770
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,72.75
   - uid: 320185
     components:
     - type: Transform
@@ -13599,6 +13614,11 @@ entities:
       pos: -5.5,77.5
 - proto: CMBucketMop
   entities:
+  - uid: 2772
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.625,72.375
   - uid: 320183
     components:
     - type: Transform
@@ -13754,6 +13774,11 @@ entities:
       pos: 27.5,-24.5
 - proto: CMMop
   entities:
+  - uid: 2771
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.25,72.5
   - uid: 320181
     components:
     - type: Transform
@@ -13962,6 +13987,11 @@ entities:
       pos: -6.5,76.5
 - proto: CMRack
   entities:
+  - uid: 2768
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,72.5
   - uid: 12266
     components:
     - type: Transform
@@ -14160,7 +14190,7 @@ entities:
       pos: 27.5,-15.5
 - proto: CMUAirtightSeal
   entities:
-  - uid: 2756
+  - uid: 2765
     components:
     - type: Transform
       parent: 1
@@ -68432,6 +68462,16 @@ entities:
       pos: -0.5,-46.5
 - proto: CMWetSign
   entities:
+  - uid: 2773
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,72.5
+  - uid: 2774
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.375,72.75
   - uid: 320180
     components:
     - type: Transform
@@ -69673,6 +69713,18 @@ entities:
     - type: Transform
       parent: 1
       pos: 4.5,-21.5
+- proto: RMCTankReagentEmpty
+  entities:
+  - uid: 2756
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,72.5
+  - uid: 2766
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,72.5
 - proto: RMCTankReagentWater
   entities:
   - uid: 1170

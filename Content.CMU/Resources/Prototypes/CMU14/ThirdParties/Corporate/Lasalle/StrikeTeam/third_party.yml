@@ -1,0 +1,27 @@
+# CLF-contracted Lasalle Bionational Strike Team.
+- type: partySpawn
+  id: CMULasalleStrikeTeamSpawn
+  leadersToSpawn:
+    CMUJobLasalleStrikeTeamLeader: 1
+  gruntsToSpawn:
+    CMUJobLasalleStrikeTeamMedic: 1
+    CMUJobLasalleStrikeTeamEngineer: 1
+    CMUJobLasalleStrikeTeamOperator: 4
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMULasalleStrikeTeam
+  displayName: Lasalle Bionational Strike Team
+  announceAsSurvivors: true
+  partyspawn: CMULasalleStrikeTeamSpawn
+  blacklistedGamemodes:
+  - insurgency
+  - forceonforce
+  - colonyfall
+  entrymethod: shuttle
+  weight: 20
+  minplayers: 100
+  maxplayers: 400
+  ghostsNeeded: 0
+  roundstart: false

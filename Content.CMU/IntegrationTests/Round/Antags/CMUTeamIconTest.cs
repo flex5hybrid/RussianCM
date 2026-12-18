@@ -3,6 +3,8 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server.Antag;
 using Content.Server.Station.Systems;
 using Content.Shared.Antag;
+using Content.Shared._RMC14.Intel;
+using Content.Shared._RMC14.Intel.Tech;
 using Content.Shared.CMU14.Insurgency;
 using Content.Shared.CMU14.Threats.Mobs.CLF;
 using Content.Shared.Preferences;
@@ -40,10 +42,43 @@ public sealed class CMUTeamIconTest : GameTest
     }
 
     [Test]
+    public async Task RecruitCannotSpendIntelOnReinforcements()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var console = SEntMan.SpawnEntity("RMCTechTreeConsoleCLF", map.GridCoords);
+            Assert.That(SEntMan.GetComponent<TransformComponent>(console).Anchored, Is.True);
+            var user = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            SEntMan.EnsureComponent<CLFMemberComponent>(user);
+            var minds = Server.System<SharedMindSystem>();
+            var mind = minds.GetOrCreateMind(ServerSession!.UserId);
+            minds.TransferTo(mind, user);
+            var roles = Server.System<SharedRoleSystem>();
+            roles.MindAddJobRole(mind, jobPrototype: "AU14JobCLFGuerilla");
+            var tree = Server.System<IntelSystem>().EnsureTechTree("clf").Comp.Tree;
+            tree.Tier = 1;
+            tree.Points = 100;
+            var index = tree.Options[1].FindIndex(option => option.Name == "cmu-tech-clf-reinforcements");
+            Assert.That(index, Is.GreaterThanOrEqualTo(0));
+            var initialPoints = tree.Points;
+            var original = tree.Options[1][index];
+            SEntMan.EventBus.RaiseLocalEvent(console, new TechPurchaseOptionBuiMsg(1, index)
+            {
+                Team = "clf",
+                Actor = user,
+                UiKey = TechControlConsoleUI.Key,
+            });
+            Assert.That(tree.Points, Is.EqualTo(initialPoints));
+            Assert.That(tree.Options[1][index], Is.EqualTo(original));
+        });
+    }
+
+    [Test]
     public async Task OverheadIconsFollowMembership()
     {
         var map = await Pair.CreateTestMap();
-        EntityUid boss = default, goon = default, cultist = default, cellmate = default, synth = default;
+        EntityUid boss = default, goon = default, cultist = default, cellmate = default, synth = default, sleeper = default;
         await Server.WaitPost(() =>
         {
             var spawning = Server.System<StationSpawningSystem>();
@@ -59,6 +94,8 @@ public sealed class CMUTeamIconTest : GameTest
             member.StatusIcon = cult.Definition.Metadata.StatusIcon!.Value;
             SEntMan.Dirty(cultist, member);
 
+            sleeper = SpawnJob("AU14JobCivilianColonist");
+            SEntMan.AddComponents(sleeper, SProtoMan.Index<AntagSpecifierPrototype>("CLFSleeperAgent").Components);
             synth = SpawnJob("AU14JobCivilianColonist");
             SEntMan.AddComponents(synth, SProtoMan.Index<AntagSpecifierPrototype>("RunawaySynth").Components);
         });
@@ -81,6 +118,7 @@ public sealed class CMUTeamIconTest : GameTest
 
                 Check(boss, "CMUMobBossIcon", viewer == goon || viewer == boss);
                 Check(goon, "CMUMobGoonIcon", viewer == goon || viewer == boss);
+                Check(sleeper, "CMUCLFSleeperIcon", viewer == cellmate);
                 Check(cultist, "CultistFaction", viewer == cellmate);
             });
         }
