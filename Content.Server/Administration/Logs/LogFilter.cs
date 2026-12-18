@@ -28,7 +28,10 @@ public sealed class LogFilter
 
     public bool IncludeNonPlayers { get; set; }
 
+    public bool CMURequirePlayer { get; set; } // CMU14: do not fill a page with hidden events.
+
     public int? LastLogId { get; set; }
+    public int? CMUExactId { get; set; } // CMU14: retrieve one stored scene.
 
     public int LogsSent { get; set; }
 

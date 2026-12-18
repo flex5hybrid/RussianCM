@@ -380,6 +380,8 @@ public sealed partial class AntagSelectionSystem
         _audio.PlayGlobal(briefingSound, session);
         if (!string.IsNullOrEmpty(briefing))
         {
+            // CMU14: keep the exact briefing on the recipient's mind.
+            CMURememberBriefing(session, briefing);
             var wrappedMessage = Loc.GetString("chat-manager-server-wrap-message", ("message", briefing));
             _chat.ChatMessageToOne(ChatChannel.Server, briefing, wrappedMessage, default, false, session.Channel, briefingColor);
         }

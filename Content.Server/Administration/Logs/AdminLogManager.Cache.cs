@@ -48,10 +48,12 @@ public sealed partial class AdminLogManager
         CacheRoundCount.Set(_roundsLogCache.Count);
     }
 
-    private void CacheLog(AdminLog log)
+    // CMU14: private void CacheLog(AdminLog log)
+    private void CacheLog(AdminLog log, CMULogPoint[]? points = null)
     {
         var players = log.Players.Select(player => player.PlayerUserId).ToArray();
         var record = new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, players);
+        record = record with { Points = points ?? CMUReadPoints(log.Json) }; // CMU14
 
         CacheLog(record);
     }
@@ -126,6 +128,9 @@ public sealed partial class AdminLogManager
             query = query.Where(log => log.Date > filter.After);
         }
 
+        if (filter.CMURequirePlayer) // CMU14
+            query = query.Where(log => log.Players.Length != 0);
+
         if (filter.IncludePlayers)
         {
             if (filter.AnyPlayers != null)
@@ -147,10 +152,17 @@ public sealed partial class AdminLogManager
             query = query.Where(log => log.Players.Length == 0);
         }
 
-        if (filter.LogsSent != 0)
-        {
+        // CMU14: use a stable cursor while new events are arriving.
+        // if (filter.LogsSent != 0)
+        // {
+        //     query = query.Skip(filter.LogsSent);
+        // }
+        if (filter.LastLogId is { } cursor)
+            query = filter.DateOrder == DateOrder.Descending
+                ? query.Where(log => log.Id < cursor)
+                : query.Where(log => log.Id > cursor);
+        else if (filter.LogsSent != 0)
             query = query.Skip(filter.LogsSent);
-        }
 
         if (filter.Limit != null)
         {

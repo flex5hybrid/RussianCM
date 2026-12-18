@@ -1,135 +1,153 @@
 <Control xmlns="https://spacestation14.io"
          xmlns:aui="clr-namespace:Content.Client.Administration.UI.CustomControls"
          xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client">
-    <PanelContainer StyleClasses="BackgroundDark">
-        <BoxContainer Orientation="Horizontal" Margin="6" SeparationOverride="8">
-            <BoxContainer Orientation="Vertical" SetWidth="340" SeparationOverride="8">
-                <PanelContainer>
-                    <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#1B1B1E" BorderColor="#3D4059" BorderThickness="1" />
-                    </PanelContainer.PanelOverride>
-                    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
-                        <Label Text="{Loc admin-logs-filters}" FontColorOverride="#A9C3E8" />
-                        <BoxContainer Orientation="Horizontal" SeparationOverride="6">
-                            <Label Text="{Loc admin-logs-round}" VerticalAlignment="Center" />
-                            <SpinBox Name="RoundSpinBox" Value="0" MinWidth="120" HorizontalExpand="True" />
-                            <Button Name="ResetRoundButton"
-                                    Text="{Loc admin-logs-reset}"
-                                    HorizontalAlignment="Right"
-                                    StyleClasses="OpenBoth" />
-                        </BoxContainer>
+    <!-- CMU14: <PanelContainer StyleClasses="BackgroundDark"> -->
+    <PanelContainer Name="CMUBrowser" StyleClasses="BackgroundDark">
+        <!-- CMU14: <BoxContainer Orientation="Horizontal" Margin="6" SeparationOverride="8"> -->
+        <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+            <PanelContainer>
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#171D26" BorderColor="#37465A" BorderThickness="1" />
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+                    <!-- CMU14: <BoxContainer Name="TopRightContainer" Orientation="Horizontal" SeparationOverride="6"> -->
+                    <BoxContainer Name="TopRightContainer" Orientation="Horizontal" SeparationOverride="6">
+                        <Button Name="CMUFilterToggle" Text="{Loc admin-logs-filters}" ToggleMode="True" />
+                        <LineEdit Name="LogSearch" Access="Public" StyleClasses="actionSearchBox"
+                                  HorizontalExpand="True" PlaceHolder="{Loc admin-logs-search-logs-placeholder}" />
+                        <Button Name="RefreshButton" Access="Public" Text="{Loc admin-logs-refresh}" StyleClasses="ButtonSquare" />
+                        <Button Name="CMUFollowButton" Text="{Loc cmu-logs-follow}" />
                     </BoxContainer>
-                </PanelContainer>
-
-                <PanelContainer VerticalExpand="True" SizeFlagsStretchRatio="3">
-                    <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#1B1B1E" BorderColor="#3D4059" BorderThickness="1" />
-                    </PanelContainer.PanelOverride>
-                    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
-                        <BoxContainer Orientation="Horizontal" SeparationOverride="6">
-                            <Label Text="{Loc admin-logs-players}" FontColorOverride="#A9C3E8" VerticalAlignment="Center" />
-                            <Control HorizontalExpand="True" />
-                            <Button Name="SelectAllPlayersButton"
-                                    Text="{Loc admin-logs-select-all}"
-                                    MinWidth="64"
-                                    StyleClasses="OpenRight" />
-                            <Button Name="SelectNoPlayersButton"
-                                    Text="{Loc admin-logs-select-none}"
-                                    MinWidth="64"
-                                    StyleClasses="OpenLeft" />
+                    <WrapContainer Name="CMUGroupBar" SeparationOverride="4" CrossSeparationOverride="4" />
+                    <WrapContainer Name="CMUTimeBar" SeparationOverride="4" CrossSeparationOverride="4" />
+                    <ScrollContainer Name="CMUTabScroll" SetHeight="40" VScrollEnabled="False" HScrollEnabled="True" Visible="False">
+                        <BoxContainer Name="CMUTabs" Orientation="Horizontal" SeparationOverride="3" />
+                    </ScrollContainer>
+                </BoxContainer>
+            </PanelContainer>
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="8">
+                <!-- CMU14: <BoxContainer Orientation="Vertical" SetWidth="340" SeparationOverride="8"> -->
+                <BoxContainer Name="CMUSidebar" Orientation="Vertical" SetWidth="306" SeparationOverride="6" Visible="False">
+                    <PanelContainer>
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#1B1B1E" BorderColor="#3D4059" BorderThickness="1" />
+                        </PanelContainer.PanelOverride>
+                        <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+                            <!-- CMU14: <Label Text="{Loc admin-logs-filters}" FontColorOverride="#A9C3E8" /> -->
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                                <Label Text="{Loc admin-logs-round}" VerticalAlignment="Center" />
+                                <!-- CMU14: <SpinBox Name="RoundSpinBox" Value="0" MinWidth="120" HorizontalExpand="True" /> -->
+                                <SpinBox Name="RoundSpinBox" Value="0" MinWidth="84" HorizontalExpand="True" />
+                                <Button Name="ResetRoundButton"
+                                        Text="{Loc admin-logs-reset}"
+                                        HorizontalAlignment="Right"
+                                        StyleClasses="OpenBoth" />
+                            </BoxContainer>
                         </BoxContainer>
-                        <LineEdit Name="PlayerSearch"
-                                  Access="Public"
-                                  StyleClasses="actionSearchBox"
-                                  HorizontalExpand="True"
-                                  PlaceHolder="{Loc admin-logs-search-players-placeholder}" />
-                        <Button Name="IncludeNonPlayersButton"
-                                Text="{Loc admin-logs-include-non-player}"
-                                HorizontalExpand="True"
-                                StyleClasses="ButtonSquare"
-                                ToggleMode="True" />
-                        <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
-                            <BoxContainer Name="PlayersContainer"
-                                          Access="Public"
-                                          Orientation="Vertical"
-                                          SeparationOverride="2" />
-                        </ScrollContainer>
-                    </BoxContainer>
-                </PanelContainer>
+                    </PanelContainer>
 
-                <PanelContainer VerticalExpand="True" SizeFlagsStretchRatio="4">
-                    <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#1B1B1E" BorderColor="#3D4059" BorderThickness="1" />
-                    </PanelContainer.PanelOverride>
-                    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
-                        <BoxContainer Orientation="Horizontal" SeparationOverride="6">
-                            <Label Text="{Loc admin-logs-types}" FontColorOverride="#A9C3E8" VerticalAlignment="Center" />
-                            <Control HorizontalExpand="True" />
-                            <Button Name="SelectAllTypesButton"
-                                    Text="{Loc admin-logs-select-all}"
-                                    MinWidth="64"
-                                    StyleClasses="OpenRight" />
-                            <Button Name="SelectNoTypesButton"
-                                    Text="{Loc admin-logs-select-none}"
-                                    MinWidth="64"
-                                    StyleClasses="OpenLeft" />
-                        </BoxContainer>
-                        <LineEdit Name="TypeSearch"
-                                  Access="Public"
-                                  StyleClasses="actionSearchBox"
-                                  HorizontalExpand="True"
-                                  PlaceHolder="{Loc admin-logs-search-types-placeholder}" />
-                        <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
-                            <BoxContainer Name="TypesContainer"
-                                          Access="Public"
-                                          Orientation="Vertical"
-                                          SeparationOverride="2" />
-                        </ScrollContainer>
-                    </BoxContainer>
-                </PanelContainer>
-            </BoxContainer>
-
-            <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="8">
-                <PanelContainer>
-                    <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#1B1B1E" BorderColor="#3D4059" BorderThickness="1" />
-                    </PanelContainer.PanelOverride>
-                    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
-                        <BoxContainer Name="TopRightContainer" Orientation="Horizontal" SeparationOverride="6">
-                            <Label Text="{Loc admin-logs-impact}" FontColorOverride="#A9C3E8" VerticalAlignment="Center" />
-                            <BoxContainer Name="LogImpactContainer" Orientation="Horizontal" />
-                            <Control HorizontalExpand="True" />
-                            <Label Name="Count" Access="Public" VerticalAlignment="Center" />
-                            <Button Name="ExportLogs" Access="Public" Text="{Loc admin-logs-export}" />
-                            <Button Name="PopOutButton" Access="Public" Text="{Loc admin-logs-pop-out}" />
-                        </BoxContainer>
-                        <BoxContainer Orientation="Horizontal" SeparationOverride="6">
-                            <LineEdit Name="LogSearch"
+                    <!-- CMU14: the advanced severity selector stays with the other filters. -->
+                    <Label Text="{Loc admin-logs-impact}" FontColorOverride="#A9C3E8" VerticalAlignment="Center" />
+                    <!-- CMU14: <BoxContainer Name="LogImpactContainer" Orientation="Horizontal" /> -->
+                    <WrapContainer Name="LogImpactContainer" SeparationOverride="2" CrossSeparationOverride="3" />
+                    <!-- CMU14: <PanelContainer VerticalExpand="True" SizeFlagsStretchRatio="3"> -->
+                    <PanelContainer Name="CMUPlayerPanel" VerticalExpand="True" SizeFlagsStretchRatio="3">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#1B1B1E" BorderColor="#3D4059" BorderThickness="1" />
+                        </PanelContainer.PanelOverride>
+                        <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                                <Label Text="{Loc admin-logs-players}" FontColorOverride="#A9C3E8" VerticalAlignment="Center" />
+                                <Control HorizontalExpand="True" />
+                                <Button Name="SelectAllPlayersButton"
+                                        Text="{Loc admin-logs-select-all}"
+                                        MinWidth="64"
+                                        StyleClasses="OpenRight" />
+                                <Button Name="SelectNoPlayersButton"
+                                        Text="{Loc admin-logs-select-none}"
+                                        MinWidth="64"
+                                        StyleClasses="OpenLeft" />
+                            </BoxContainer>
+                            <LineEdit Name="PlayerSearch"
                                       Access="Public"
                                       StyleClasses="actionSearchBox"
                                       HorizontalExpand="True"
-                                      PlaceHolder="{Loc admin-logs-search-logs-placeholder}" />
-                            <Button Name="RefreshButton"
-                                    Access="Public"
-                                    Text="{Loc admin-logs-refresh}"
-                                    StyleClasses="ButtonSquare" />
-                            <Button Name="NextButton"
-                                    Access="Public"
-                                    Text="{Loc admin-logs-next}"
-                                    StyleClasses="OpenLeft" />
+                                      PlaceHolder="{Loc admin-logs-search-players-placeholder}" />
+                            <Button Name="IncludeNonPlayersButton"
+                                    Text="{Loc admin-logs-include-non-player}"
+                                    HorizontalExpand="True"
+                                    StyleClasses="ButtonSquare"
+                                    ToggleMode="True" />
+                            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                                <BoxContainer Name="PlayersContainer"
+                                              Access="Public"
+                                              Orientation="Vertical"
+                                              SeparationOverride="2" />
+                            </ScrollContainer>
                         </BoxContainer>
-                    </BoxContainer>
-                </PanelContainer>
+                    </PanelContainer>
 
-                <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
-                    <BoxContainer Name="LogsContainer"
-                                  Access="Public"
-                                  Orientation="Vertical"
-                                  VerticalExpand="True"
-                                  HorizontalExpand="True"
-                                  SeparationOverride="4" />
-                </ScrollContainer>
+                    <!-- CMU14: <PanelContainer VerticalExpand="True" SizeFlagsStretchRatio="4"> -->
+                    <Button Name="CMUAdvanced" Text="{Loc cmu-logs-advanced}" ToggleMode="True" />
+                    <PanelContainer Name="CMUTypePanel" Visible="False" VerticalExpand="True" SizeFlagsStretchRatio="4">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#1B1B1E" BorderColor="#3D4059" BorderThickness="1" />
+                        </PanelContainer.PanelOverride>
+                        <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                                <Label Text="{Loc admin-logs-types}" FontColorOverride="#A9C3E8" VerticalAlignment="Center" />
+                                <Control HorizontalExpand="True" />
+                                <Button Name="SelectAllTypesButton"
+                                        Text="{Loc admin-logs-select-all}"
+                                        MinWidth="64"
+                                        StyleClasses="OpenRight" />
+                                <Button Name="SelectNoTypesButton"
+                                        Text="{Loc admin-logs-select-none}"
+                                        MinWidth="64"
+                                        StyleClasses="OpenLeft" />
+                            </BoxContainer>
+                            <LineEdit Name="TypeSearch"
+                                      Access="Public"
+                                      StyleClasses="actionSearchBox"
+                                      HorizontalExpand="True"
+                                      PlaceHolder="{Loc admin-logs-search-types-placeholder}" />
+                            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                                <BoxContainer Name="TypesContainer"
+                                              Access="Public"
+                                              Orientation="Vertical"
+                                              SeparationOverride="2" />
+                            </ScrollContainer>
+                        </BoxContainer>
+                    </PanelContainer>
+                </BoxContainer>
+
+                <!-- CMU14: <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="8"> -->
+                <BoxContainer Name="CMUFeed" Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True"
+                              SizeFlagsStretchRatio="3" SeparationOverride="4">
+                    <Label Name="CMUEmpty" Text="{Loc cmu-logs-empty}" HorizontalAlignment="Center" Visible="False" />
+                    <!-- CMU14: <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False"> -->
+                    <ScrollContainer Name="CMUListScroll" VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
+                        <BoxContainer Name="LogsContainer" Access="Public" Orientation="Vertical"
+                                      VerticalExpand="True" HorizontalExpand="True" SeparationOverride="4" />
+                    </ScrollContainer>
+                </BoxContainer>
+                <PanelContainer Name="CMUInspector" Visible="False" VerticalExpand="True" HorizontalExpand="True" SizeFlagsStretchRatio="2">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#161E28" BorderColor="#42647A" BorderThickness="1" />
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Name="CMUReview" Orientation="Vertical" Margin="8" SeparationOverride="6" />
+                </PanelContainer>
             </BoxContainer>
+            <!-- CMU14: reflow on small displays instead of squeezing the count between buttons. -->
+            <WrapContainer SeparationOverride="6" CrossSeparationOverride="3">
+                <Button Name="NextButton" Access="Public" Text="{Loc cmu-logs-more}" StyleClasses="OpenLeft" />
+                <!-- CMU14: Text="{Loc admin-logs-next}" -->
+                <Button Name="ExportLogs" Access="Public" Text="{Loc admin-logs-export}" />
+                <Button Name="PopOutButton" Access="Public" Text="{Loc admin-logs-pop-out}" />
+                <Label Name="Count" Access="Public" VerticalAlignment="Center" />
+            </WrapContainer>
         </BoxContainer>
     </PanelContainer>
+    <!-- CMU14: keep the original search mounted while the clip uses the whole window. -->
+    <PanelContainer Name="CMUReplayHost" StyleClasses="BackgroundDark" Visible="False" />
 </Control>

@@ -1,7 +1,5 @@
 using System.Numerics;
 using Robust.Client.Graphics;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Generic;
 
 namespace Content.Client.TextScreen;
 
@@ -86,7 +84,7 @@ public sealed partial class TextScreenVisualsComponent : Component
     /// <summary>
     /// The next time that the text on each row should be scrolled.
     /// </summary>
-    [DataField(customTypeSerializer: typeof(CustomArraySerializer<TimeSpan, TimeOffsetSerializer>))]
+    // Runtime deadlines use MaxValue for inactive rows and are never prototype offsets.
     public TimeSpan[] NextScrollTime = [TimeSpan.MaxValue, TimeSpan.MaxValue];
 
     /// <summary>
