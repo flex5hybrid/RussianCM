@@ -10,8 +10,10 @@ public sealed partial class ActiveFlareSignalComponent : Component
     [DataField, AutoNetworkedField]
     public string? Abbreviation;
 
+    // CMU14: List, not Queue. Generated component state copies only List/Dictionary/HashSet; a Queue
+    // was shared with the client's stored server state, so predicted changes survived rollback.
     [DataField, AutoNetworkedField]
-    public Queue<NetCoordinates> LastCoordinates = new();
+    public List<NetCoordinates> LastCoordinates = new();
 
     [DataField, AutoNetworkedField]
     public string? CreatorFaction;
