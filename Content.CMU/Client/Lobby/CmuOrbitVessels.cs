@@ -284,10 +284,10 @@ public sealed partial class CmuOrbitPlot
             var name = ship.Name.ToUpperInvariant();
             var divider = name.IndexOf("  /  ", StringComparison.Ordinal);
             var call = divider < 0 ? name : name[(divider + 5)..];
-            ship.Caption = LobbyCaption.Fit(call, _font, Math.Min(width - 18, 178), scale);
-            ship.CaptionWidth = handle.GetDimensions(_font, ship.Caption, scale).X;
+            ship.Caption = LobbyCaption.Fit(call, _label, Math.Min(width - 18, 178), scale);
+            ship.CaptionWidth = handle.GetDimensions(_label, ship.Caption, scale).X;
             ship.CardWidth = width * scale;
-            ship.Contact = LobbyCaption.Fit(name, _font, width - 18, scale);
+            ship.Contact = LobbyCaption.Fit(name, _label, width - 18, scale);
             // Number of authored map levels including the base map. No invented crew counts.
             var decks = ship.Id switch
             {
@@ -297,16 +297,16 @@ public sealed partial class CmuOrbitPlot
                 _ => 0
             };
             var deckInfo = decks > 0 ? Loc.GetString("cmu-vessel-decks", ("count", decks)) : string.Empty;
-            ship.Near = LobbyCaption.Fit(Loc.GetString("cmu-vessel-near") + deckInfo, _font, width - 18, scale);
-            ship.Far = LobbyCaption.Fit(Loc.GetString("cmu-vessel-far") + deckInfo, _font, width - 18, scale);
-            ship.Action = LobbyCaption.Fit(Loc.GetString("cmu-vessel-chart"), _font, width - 18, scale);
+            ship.Near = LobbyCaption.Fit(Loc.GetString("cmu-vessel-near") + deckInfo, _label, width - 18, scale);
+            ship.Far = LobbyCaption.Fit(Loc.GetString("cmu-vessel-far") + deckInfo, _label, width - 18, scale);
+            ship.Action = LobbyCaption.Fit(Loc.GetString("cmu-vessel-chart"), _label, width - 18, scale);
         }
         if (ship.Behind && delta.Length() < radius + 0.4f * half.X)
             return;
         if (origin.X < 0 || origin.X > size.X || origin.Y < 0 || origin.Y > size.Y)
             return;
 
-        var line = _font.GetLineHeight(scale);
+        var line = _label.GetLineHeight(scale);
         var x = Math.Clamp(origin.X - ship.CaptionWidth / 2, 5 * scale, size.X - ship.CaptionWidth - 5 * scale);
         var yText = bounds.Bottom + 3 * scale;
         if (yText + line > size.Y - 38 * scale || ship.Behind && delta.Y < 0)
@@ -316,8 +316,8 @@ public sealed partial class CmuOrbitPlot
         var at = new Vector2(x, yText);
         var rect = new UIBox2(at - new Vector2(3 * scale, 2 * scale),
             at + new Vector2(ship.CaptionWidth + 3 * scale, line + 2 * scale));
-        handle.DrawRect(rect, Ink.Void.WithAlpha(0.9f * brightness));
-        handle.DrawString(_font, at, ship.Caption, scale, (hovered || ship == _secondary ? Ink.Caution : Ink.TextBright).WithAlpha(brightness));
+        handle.DrawRect(rect, Ink.Void.WithAlpha(0.98f * brightness));
+        handle.DrawString(_label, at, ship.Caption, scale, (hovered || ship == _secondary ? Ink.Caution : Ink.TextBright).WithAlpha(brightness));
         if (reveal > 0.5f)
             ship.Label = new UIBox2(rect.TopLeft / scale, rect.BottomRight / scale);
     }
@@ -328,7 +328,7 @@ public sealed partial class CmuOrbitPlot
             return;
 
         var scale = UIScale;
-        var line = _font.GetLineHeight(scale) + 3 * scale;
+        var line = _label.GetLineHeight(scale) + 3 * scale;
         var height = line * 3 + 12 * scale;
         var x = Math.Clamp((hull.Left + hull.Right) * scale / 2 - ship.CardWidth / 2,
             4 * scale, size.X - ship.CardWidth - 4 * scale);
@@ -341,10 +341,10 @@ public sealed partial class CmuOrbitPlot
         handle.DrawRect(panel, Ink.Caution, false);
         handle.DrawRect(new UIBox2(x, y, x + ship.CardWidth, y + line + 5 * scale), Ink.Caution);
         var at = new Vector2(x + 9 * scale, y + 4 * scale);
-        handle.DrawString(_font, at, ship.Contact, scale, Ink.Void);
+        handle.DrawString(_label, at, ship.Contact, scale, Ink.Void);
         at.Y += line + 4 * scale;
-        handle.DrawString(_font, at, ship.Behind ? ship.Far : ship.Near, scale, Ink.TextBright);
+        handle.DrawString(_label, at, ship.Behind ? ship.Far : ship.Near, scale, Ink.TextBright);
         at.Y += line;
-        handle.DrawString(_font, at, ship.Action, scale, Ink.Accent);
+        handle.DrawString(_label, at, ship.Action, scale, Ink.Accent);
     }
 }

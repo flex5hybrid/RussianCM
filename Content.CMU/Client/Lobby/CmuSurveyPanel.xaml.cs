@@ -38,7 +38,10 @@ public sealed partial class CmuSurveyPanel : BoxContainer
         Navigator.Pressed = Surface.Navigator;
         Ruler.Pressed = model.Measure;
         RouteMode.Pressed = model.Routing;
-        SiteInfo.FontOverride = Status.FontOverride = StyleNano.GetCrtChatFont(_cache, 10);
+        SiteInfo.FontOverride = CmuLobbyFonts.Body(_cache, 12);
+        var code = CmuLobbyFonts.Code(_cache, 10);
+        Status.FontOverride = Sector.FontOverride = Distance.FontOverride = code;
+        FitMap.Label.FontOverride = Deck.Label.FontOverride = Up.Label.FontOverride = Down.Label.FontOverride = code;
         SiteInfo.FontColorOverride = Ink.Text;
         Distance.FontColorOverride = Ink.Caution;
         if (!Surface.Load(model))
@@ -229,7 +232,7 @@ public sealed partial class CmuSurveyPanel : BoxContainer
                 return;
             var prefix = gov ? "GOVFOR" : "OPFOR";
             var label = prefix + "  /  " + CmuSurveyModel.Unit(side);
-            var font = StyleNano.GetCrtFont(_cache, 8);
+            var font = CmuLobbyFonts.Code(_cache);
             button.Label.FontOverride = font;
             button.Label.FontColorOverride = gov ? Ink.Text : Ink.Caution;
             button.Text = LobbyCaption.Fit(label, font, Rail.SetWidth - 24, UIScale);

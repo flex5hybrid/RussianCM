@@ -17,5 +17,17 @@ public sealed partial class CharacterSetupGuiSavePanel : DefaultWindow
         };
 
         CloseButton.Visible = false;
+        // CMU14 Personnel Begin: outside clicks and Escape cancel without touching the draft.
+        CrtLobbyTheme.ApplyWindow(this, useCrtTypography: true);
+        MouseFilter = MouseFilterMode.Stop;
+        OnOpen += () => UserInterfaceManager.PushModal(this);
+    }
+
+    protected override void ModalRemoved()
+    {
+        base.ModalRemoved();
+        if (VisibleInTree && IsInsideTree)
+            Close();
+        // CMU14 End
     }
 }

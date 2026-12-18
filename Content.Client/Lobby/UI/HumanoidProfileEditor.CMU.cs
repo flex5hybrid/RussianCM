@@ -118,7 +118,8 @@ public sealed partial class HumanoidProfileEditor
         // CMU14: Force on Force roles, hijacking, announcements and identification.
         InitializeForceOnForcePreferences();
         TabContainer.OnTabChanged += RefreshJobSelectorsIfNeeded; // CMU14: populate pending role lists before displaying them.
-        TabContainer.OnTabChanged += _ => ReloadPreview(false);
+        // CMU14: TabContainer.OnTabChanged += _ => ReloadPreview(false);
+        TabContainer.OnTabChanged += RefreshPagePreview;
 
         ApplyDividerColors();
         _cfgManager.OnValueChanged(CCVars.CrtUiColor, OnCrtDividerColorChanged);
@@ -387,6 +388,7 @@ public sealed partial class HumanoidProfileEditor
     public void RefreshRMC(SharedRMCPatronTier? tier)
     {
         TabContainer.SetTabVisible(NamedItemsTabIndex, tier is { NamedItems: true });
+        RefreshPersonnelPages(); // CMU14: refresh account-specific entries immediately.
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -554,8 +556,11 @@ public sealed partial class HumanoidProfileEditor
 
     private void UpdatePreviewJobLabel(LobbyHighJobPreviewEntry? entry)
     {
-        if (!ShowClothes.Pressed)
+        // CMU14: the loadout editor temporarily shows the selected job's uniform.
+        // if (!ShowClothes.Pressed)
+        if (!ShowClothes.Pressed && JobOverride == null)
         {
+            PreviewJobLabel.ToolTip = null; // CMU14
             PreviewJobLabel.Visible = false;
             PreviewJobLabel.Text = string.Empty;
             return;
@@ -564,11 +569,15 @@ public sealed partial class HumanoidProfileEditor
         if (JobOverride != null)
         {
             PreviewJobLabel.Text = JobOverride.LocalizedName;
+            PreviewJobLabel.MouseFilter = MouseFilterMode.Stop; // CMU14
+            PreviewJobLabel.ToolTip = PreviewJobLabel.Text;
             PreviewJobLabel.Visible = true;
             return;
         }
 
         PreviewJobLabel.Text = entry?.DisplayName ?? string.Empty;
+        PreviewJobLabel.MouseFilter = MouseFilterMode.Stop; // CMU14
+        PreviewJobLabel.ToolTip = PreviewJobLabel.Text;
         PreviewJobLabel.Visible = entry != null;
     }
 

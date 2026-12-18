@@ -1,3 +1,4 @@
+using System.Linq; // CMU14: stable numeric slot order.
 using Content.Client._RMC14.Commendations;
 using Content.Client._RMC14.RMCPlaytimeStats;
 using Content.Client.Info;
@@ -12,7 +13,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Configuration;
 using Robust.Shared.Maths;
-using Robust.Shared.Player;
+// using Robust.Shared.Player; // CMU14: picker previews only need the saved profile.
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.Lobby.UI
@@ -27,9 +28,10 @@ namespace Content.Client.Lobby.UI
         [Dependency] private IPrototypeManager _protomanager = default!;
         [Dependency] private IConfigurationManager _cfg = default!;
         [Dependency] private IStylesheetManager _stylesheetManager = default!;
-        [Dependency] private ISharedPlayerManager _playerManager = default!;
-
-        private readonly Button _createNewCharacterButton;
+        // CMU14 Personnel Begin: the create action is fixed below the scrollable list in XAML.
+        // [Dependency] private ISharedPlayerManager _playerManager = default!;
+        // private readonly Button _createNewCharacterButton;
+        // CMU14 End
         private bool _cvarSubscriptionsActive;
 
         internal HumanoidProfileEditor ProfileEditor { get; } // CMU14: desktop shortcuts reuse this editor.
@@ -42,22 +44,11 @@ namespace Content.Client.Lobby.UI
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
 
+            // CMU14 Personnel Begin: one draft owner handles create, selection and close.
+            ProfileEditor = profileEditor;
             ApplyCrtPalette();
-
-            _createNewCharacterButton = new Button
-            {
-                Text = Loc.GetString("character-setup-gui-create-new-character-button"),
-                StyleClasses = { StyleNano.StyleClassCrtButton }
-            };
-
-            _createNewCharacterButton.OnPressed += args =>
-            {
-                _preferencesManager.CreateCharacter(HumanoidCharacterProfile.Random().WithJobFromCvar(_cfg));
-                ReloadCharacterPickers();
-                args.Event.Handle();
-            };
-
-            ProfileEditor = profileEditor; // CMU14
+            InitializeFiles();
+            // CMU14 End
             CharEditor.AddChild(profileEditor);
             InitializeRuCMAccountEntries(); // CMU14: personal record and Kaban store live in personalization.
             CrtLobbyTheme.Apply(this);
@@ -95,6 +86,10 @@ namespace Content.Client.Lobby.UI
             if (!_cvarSubscriptionsActive)
                 return;
 
+            // CMU14 Personnel Begin: detach the header and close any job-specific dialogs.
+            ProfileEditor.DraftChanged -= SyncDraft;
+            ProfileEditor.CloseJobWindows();
+            // CMU14 End
             _cfg.UnsubValueChanged(CCVars.SeeOwnNotes, OnSeeOwnNotesChanged);
             _cfg.UnsubValueChanged(CCVars.CrtUiEnabled, OnCrtUiEnabledChanged);
             _cfg.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
@@ -123,28 +118,11 @@ namespace Content.Client.Lobby.UI
             ApplyCrtPalette();
         }
 
-        // CMU14 method
-        private void FitEditorHeader()
-        {
-            CharacterSidebar.MinWidth = CharacterSidebar.MaxWidth = Width < 1550 ? 244 : 325;
-            _createNewCharacterButton.Text = Loc.GetString(Width < 1550
-                ? "cmu-os-create-character"
-                : "character-setup-gui-create-new-character-button");
-            var received = Loc.GetString("character-setup-gui-character-setup-commendations-received-button");
-            var given = Loc.GetString("character-setup-gui-character-setup-commendations-given-button");
-            CommendationsReceivedButton.ToolTip = received;
-            CommendationsGivenButton.ToolTip = given;
-            CommendationsReceivedButton.Text = Width < 1750 ? Loc.GetString("cmu-os-awards-received") : received;
-            CommendationsGivenButton.Text = Width < 1750 ? Loc.GetString("cmu-os-awards-given") : given;
-            EditorTitle.Text = Loc.GetString(Width < 1450
-                ? "cmu-os-editor-heading"
-                : "character-setup-gui-character-setup-label");
-            EditorTitle.Visible = Width >= 1200;
-        }
-
+        // CMU14: FitEditorHeader is part of the collapsible file rail in CharacterSetupGui.Files.
         private void ApplyCrtPalette()
         {
             Stylesheet = _stylesheetManager.SheetNano;
+            SyncDraft(); // CMU14: refresh the status ink on palette changes.
             BackgroundPanel.PanelOverride = CreateBackgroundStyleBox();
             HeaderDividerPanel.PanelOverride = CreateDividerStyleBox();
             BodyDividerPanel.PanelOverride = CreateDividerStyleBox();
@@ -174,59 +152,39 @@ namespace Content.Client.Lobby.UI
         /// <summary>
         /// Disposes and reloads all character picker buttons from the preferences data.
         /// </summary>
+        // CMU14 Personnel Begin: preserve slot identities, including holes and locked slots.
         public void ReloadCharacterPickers()
         {
-            _createNewCharacterButton.Orphan();
             Characters.RemoveAllChildren();
+            CreateCharacterButton.Disabled = true;
+            FileEmpty.Visible = false;
+            FileCount.Text = string.Empty;
+            SyncDraft();
 
-            var numberOfFullSlots = 0;
-            var characterButtonsGroup = new ButtonGroup();
-
-            if (!_preferencesManager.ServerDataLoaded)
-            {
+            if (_preferencesManager.Settings is not { } settings || _preferencesManager.Preferences is not { } prefs)
                 return;
-            }
 
-            var maxCharactersSlots = _cfg.GetCVar(CCVars.GameMaxCharacterSlots);
-
-            _createNewCharacterButton.ToolTip =
-                Loc.GetString("character-setup-gui-create-new-character-button-tooltip",
-                    ("maxCharacters", maxCharactersSlots));
-
-            var selectedSlot = _preferencesManager.Preferences?.SelectedCharacterIndex;
-
-            foreach (var (slot, character) in _preferencesManager.Preferences!.Characters)
+            var limit = _cfg.GetCVar(CCVars.GameMaxCharacterSlots);
+            var used = 0;
+            foreach (var (slot, character) in prefs.Characters.OrderBy(pair => pair.Key))
             {
-                numberOfFullSlots++;
-                var characterPickerButton = new CharacterPickerButton(_protomanager,
-                    _playerManager,
-                    characterButtonsGroup,
-                    character,
-                    slot == selectedSlot);
+                if (CmuPersonnelFiles.InRange(slot, limit))
+                    used++;
 
-                if (slot >= maxCharactersSlots)
-                {
-                    characterPickerButton.SetOnlyStyleClass(ContainerButton.StylePseudoClassDisabled);
-                    characterPickerButton.ToolTip =
-                        Loc.GetString("character-setup-gui-create-new-character-button-tooltip",
-                                      ("maxCharacters", maxCharactersSlots));
-                }
-
-                Characters.AddChild(characterPickerButton);
-
-                characterPickerButton.OnPressed += args =>
-                {
-                    SelectCharacter?.Invoke(slot);
-                };
-
-                characterPickerButton.OnDeletePressed += () =>
-                {
-                    DeleteCharacter?.Invoke(slot);
-                };
+                var card = new CharacterPickerButton(_protomanager, character, slot, slot == prefs.SelectedCharacterIndex, limit);
+                card.OnPressed += _ => SelectCharacter?.Invoke(slot);
+                card.OnDeletePressed += () => DeleteCharacter?.Invoke(slot);
+                Characters.AddChild(card);
             }
 
-            _createNewCharacterButton.Disabled = numberOfFullSlots >= maxCharactersSlots;
-            Characters.AddChild(_createNewCharacterButton);
+            FilterFiles();
+            FileCount.Text = Loc.GetString("cmu-files-count", ("used", used), ("limit", limit));
+            CreateCharacterButton.Disabled = CmuPersonnelFiles.FreeSlot(prefs.Characters, limit, settings.MaxCharacterSlots) == null;
+            CreateCharacterButton.Text = Loc.GetString(CreateCharacterButton.Disabled ? "cmu-files-limit" : "cmu-files-new");
+            CreateCharacterButton.ToolTip = CreateCharacterButton.Disabled && used < limit
+                ? Loc.GetString("cmu-files-resync")
+                : Loc.GetString("character-setup-gui-create-new-character-button-tooltip", ("maxCharacters", limit));
         }
+        // CMU14 End
     }
 }

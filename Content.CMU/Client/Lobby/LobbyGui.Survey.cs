@@ -78,7 +78,7 @@ public sealed partial class LobbyGui
             return;
 
         var width = Staging.Width / (GovPosition.Visible && OpPosition.Visible ? 2 : 1) - 18;
-        var font = StyleNano.GetCrtFont(IoCManager.Resolve<IResourceCache>(), 8);
+        var font = CmuLobbyFonts.Code(IoCManager.Resolve<IResourceCache>());
         void Badge(Button button, LobbyOrbitSide side, bool gov)
         {
             var faction = gov ? "GOVFOR" : "OPFOR";
@@ -133,7 +133,6 @@ public sealed partial class LobbyGui
     {
         private readonly CmuOrbitPlot _planet;
         private readonly CmuSurveyModel _data;
-        private readonly Font _font = StyleNano.GetCrtChatFont(IoCManager.Resolve<IResourceCache>(), 10);
 
         public OrbitMarks(CmuOrbitPlot planet, CmuSurveyModel data)
         {
@@ -189,7 +188,7 @@ public sealed partial class LobbyGui
                 DrawContact(h, _data.OrbitEnd, "B", Ink.Caution, 1);
             }
             if (!_planet.OnShip && _planet.Pointer is { } cursor && LandingAt(cursor) is { } target)
-                DrawContact(h, target.Position, target.Name, Ink.TextBright, -1);
+                DrawContact(h, target.Position, target.Name, Ink.TextBright, -1, _planet.SiteFont);
         }
 
         private void DrawRoute(DrawingHandleScreen h)
@@ -222,7 +221,8 @@ public sealed partial class LobbyGui
                 DrawContact(h, _data.OrbitPin, $"{_data.OrbitWaypoint + 1:00} / {route.Count:00}", Ink.Caution, -1);
         }
 
-        private void DrawContact(DrawingHandleScreen h, Vector2? uv, string text, Color ink, int lift = 0)
+        private void DrawContact(DrawingHandleScreen h, Vector2? uv, string text, Color ink, int lift = 0,
+            Font? font = null)
         {
             if (uv is not { } point || !_planet.TryProject(point, out var pos))
                 return;
@@ -231,14 +231,15 @@ public sealed partial class LobbyGui
             h.DrawCircle(p, r, Ink.Void);
             h.DrawCircle(p, r, ink, false);
             h.DrawCircle(p, r / 2, ink);
-            var size = h.GetDimensions(_font, text, UIScale) + new Vector2(8, 4) * UIScale;
+            font ??= _planet.CodeFont;
+            var size = h.GetDimensions(font, text, UIScale) + new Vector2(8, 4) * UIScale;
             var origin = p + new Vector2(p.X + size.X + r < PixelWidth ? r : -size.X - r,
                 -size.Y / 2 + lift * size.Y);
             origin = Vector2.Clamp(origin, Vector2.Zero, Vector2.Max((Vector2)PixelSize - size, Vector2.Zero));
             if (lift != 0)
                 h.DrawLine(p, origin + size / 2, ink);
             h.DrawRect(UIBox2.FromDimensions(origin, size), Ink.Void);
-            h.DrawString(_font, origin + new Vector2(4, 2) * UIScale, text, UIScale, ink);
+            h.DrawString(font, origin + new Vector2(4, 2) * UIScale, text, UIScale, ink);
         }
     }
 }

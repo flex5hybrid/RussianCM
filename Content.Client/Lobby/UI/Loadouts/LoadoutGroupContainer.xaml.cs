@@ -73,7 +73,9 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
             });
         }
 
-        LoadoutsContainer.RemoveAllChildren();
+        // CMU14: each old row owns a preview entity until its disposal chain runs.
+        // LoadoutsContainer.RemoveAllChildren();
+        LoadoutsContainer.ReleaseChildren();
 
         // Get all loadout prototypes for this group. Invalid content should not crash the menu.
         var validProtos = new List<LoadoutPrototype>();

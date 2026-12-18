@@ -1,11 +1,14 @@
+using System.Linq;
 using Content.Client.CMU14.Interface;
 using Content.Client.CMU14.Lobby;
 using Content.Client.GameTicking.Managers;
+using Content.Client.Info;
 using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
 using Content.Client.Stylesheets;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CCVar;
+using Robust.Client.Graphics;
 using Robust.Client.State;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -273,6 +276,15 @@ public sealed class CmuLobbyConsoleTest : GameTest
             var selection = new JoinRoundWindow();
             var tip = new Tooltip { Text = "test" };
             var custom = new Control { Stylesheet = styles.SheetSystem };
+            var links = lobby.FindControl<LinkBanner>("LinkBanner");
+            var rules = links.Children.Single().Children.OfType<Button>().First().Label;
+            Font LinkFont()
+            {
+                rules.DoStyleUpdate();
+                Assert.That(rules.TryGetStyleProperty<Font>(Label.StylePropertyFont, out var font));
+                return font!;
+            }
+
             try
             {
                 config.SetCVar(CCVars.CMULobbyTerminal, false);
@@ -282,8 +294,10 @@ public sealed class CmuLobbyConsoleTest : GameTest
                 ui.PopupRoot.AddChild(custom);
                 Assert.That(native.Stylesheet, Is.Null);
                 Assert.That(capture.LocalIntensity, Is.Null);
+                var standard = LinkFont();
 
                 config.SetCVar(CCVars.CMULobbyTerminal, true);
+                Assert.That(LinkFont(), Is.Not.SameAs(standard));
                 selection.OpenCentered();
                 ui.PopupRoot.AddChild(tip);
                 var sheet = native.Stylesheet;
@@ -312,6 +326,7 @@ public sealed class CmuLobbyConsoleTest : GameTest
                 Assert.That(native.Stylesheet, Is.Null);
                 Assert.That(selection.Stylesheet, Is.SameAs(styles.SheetNano));
                 Assert.That(lobby.Stylesheet, Is.SameAs(styles.SheetNano));
+                Assert.That(LinkFont(), Is.SameAs(standard));
                 Assert.That(capture.LocalIntensity, Is.Null);
 
                 config.SetCVar(CCVars.CMULobbyTerminal, true);

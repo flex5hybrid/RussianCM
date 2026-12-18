@@ -46,6 +46,7 @@ public sealed partial class LobbyGui
                 TogglePanel(true);
         };
         MainContainer.OnResized += FitCredits;
+        Credits.OnResized += UpdatePlot;
         RightSide.OnVisibilityChanged += _ => FitCredits();
         RightSide.OnResized += FitCredits;
         LeftSide.OnResized += UpdatePlot;
@@ -308,11 +309,13 @@ public sealed partial class LobbyGui
         // A wide vote can inflate LeftSide beyond the visible split and put ResetOrbit under chat.
         var visibleWidth = MainContainer.Width - (RightSide.Visible ? RightSide.Width : 0);
         var plotFits = MathF.Min(LeftSide.Width, visibleWidth) - inset >= MinimumPlotWidth;
-        OrbitPanel.Margin = new Thickness(inset, 0, 12, PlotBottom);
+        // Wrapped credits can grow when the title, language or typeface changes.
+        var creditHeight = MathF.Max(PlotBottom, Credits.Height - DevInfoBanner.Height + 8);
+        OrbitPanel.Margin = new Thickness(inset, 0, 12, creditHeight);
         LineupHost.Visible = !orbit || compact || !plotFits;
         // Reserve the footer for credits, the banner and rating even during a vote.
         var freeHeight = LeftSide.Height - LeftSideTop.Height - VoteContainer.Height;
-        var space = freeHeight - FooterAllowance;
+        var space = freeHeight - MathF.Max(FooterAllowance, Credits.Height + 24);
         Programs.Visible = orbit && space > 210 && (!available || (!compact && plotFits));
         Programs.SetHeight = Math.Clamp(space, 210, 628);
         FitProgramRows(space);

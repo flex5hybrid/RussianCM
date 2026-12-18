@@ -4,6 +4,11 @@ namespace Content.Client.Lobby.UI;
 
 public sealed partial class LobbyGui
 {
+    private void RevealFile()
+    {
+        CharacterSetupState.Children.OfType<CharacterSetupGui>().FirstOrDefault()?.ProfileEditor.ScanPortrait();
+    }
+
     /// <summary>Route desktop shortcuts through the same setup screen as the character preview.</summary>
     public void OpenDossier(bool loadout)
     {

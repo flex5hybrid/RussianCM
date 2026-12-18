@@ -43,8 +43,11 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
         // that rule on specificity.
         IgnoreAllegianceButton.Label.FontOverride = StyleNano.CrtUiEnabled
             // CMU14: ? StyleNano.GetCrtFont(_resourceCache, 10)
-            ? StyleNano.GetCrtFont(_resourceCache, _compactDisplay ? 9 : 10)
+            ? _compactDisplay ? CmuLobbyFonts.Strong(_resourceCache) : StyleNano.GetCrtFont(_resourceCache, 10)
             : null;
+        // CMU14: refresh both metrics when the same preview moves between desktop and classic views.
+        JobSummary.FontOverride = _compactDisplay && StyleNano.CrtUiEnabled ? CmuLobbyFonts.Strong(_resourceCache) : null;
+        ClampNameToOneLine();
 
         // Base menu only: toggled on turns the button solid red. The default Pressed state for a
         // plain Button is a thin highlighted border, easy to miss at a glance for something that
@@ -116,14 +119,18 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
 
         // Read the scale off the control rather than repeating the stylesheet's value - this runs
         // when a profile loads, long after styles have resolved.
-        var lineHeight = StyleNano.GetCrtFont(_resourceCache, CharacterSummaryFontSize)
-            .GetLineHeight(1f);
+        // CMU14: var lineHeight = StyleNano.GetCrtFont(_resourceCache, CharacterSummaryFontSize).GetLineHeight(1f);
+        var summary = _compactDisplay ? CmuLobbyFonts.CharacterName(_resourceCache)
+            : StyleNano.GetCrtFont(_resourceCache, CharacterSummaryFontSize);
+        var lineHeight = summary.GetLineHeight(1f);
 
         // Height is capped to one line so a long name cannot push the rest of the block down. The
         // width cap that used to sit beside this is gone: it made the name *wrap*, and this cap then
         // hid the wrapped line - so "Zachary Thompson" rendered as "Zachary". The stats column that
         // cap was protecting no longer exists, so there is nothing left to protect.
-        SummaryName.MaxHeight = lineHeight * SummaryName.LineHeightScale;
+        // CMU14: a switch can precede the next stylesheet pass. The desktop label uses one line.
+        // SummaryName.MaxHeight = lineHeight * SummaryName.LineHeightScale;
+        SummaryName.MaxHeight = _compactDisplay ? lineHeight : lineHeight * SummaryName.LineHeightScale;
 
     }
 

@@ -142,7 +142,7 @@ internal sealed class CmuDeploymentSweep : Control
     private const float Lifetime = 0.88f;
     private readonly IInputManager _input = IoCManager.Resolve<IInputManager>();
     private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
-    private readonly Font _font = StyleNano.GetCrtFont(IoCManager.Resolve<IResourceCache>(), 10);
+    private readonly Font _font = CmuLobbyFonts.Title(IoCManager.Resolve<IResourceCache>());
     private readonly bool _returning;
     private readonly string _caption;
     private readonly float _strength;

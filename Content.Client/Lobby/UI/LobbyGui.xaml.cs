@@ -152,6 +152,7 @@ namespace Content.Client.Lobby.UI
                     }
 
                     UserInterfaceManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
+                    RevealFile(); // CMU14: opening the editor normally reuses the same slot.
 
                     break;
             }

@@ -261,6 +261,11 @@ public sealed partial class CmuOrbitPlot
         h.DrawCircle(p - n * 9 * unit, 1.6f * unit, Ink.Caution.WithAlpha(fade));
         var label = p + new Vector2(-19, 14) * unit;
         if (label.Y < origin.Y * 2 - 55 * UIScale)
+        {
+            var pad = new Vector2(3, 1) * UIScale;
+            h.DrawRect(new UIBox2(label - pad, label + h.GetDimensions(_font, _relayName, UIScale) + pad),
+                Ink.Void.WithAlpha(0.9f * fade));
             h.DrawString(_font, label, _relayName, UIScale, ink);
+        }
     }
 }

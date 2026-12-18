@@ -15,7 +15,7 @@ namespace Content.Client.CMU14.Lobby;
 
 /// <summary>
 /// Layer the desktop's phosphor and inverse title strip on the player's Nano sheet.
-/// Preserve the established typography for chat, rules and long-form help, along
+/// Preserve the chat font and its independent accessibility settings, along
 /// with native texture buttons, input bindings and per-faction colour overrides.
 /// </summary>
 internal static class CmuLobbyDialogStyles
@@ -23,7 +23,13 @@ internal static class CmuLobbyDialogStyles
     public static (Stylesheet Content, Stylesheet Native) Create(Stylesheet nano, IResourceCache cache)
     {
         var rules = new List<StyleRule>(nano.Rules);
-        var title = StyleNano.GetCrtFont(cache, 10);
+        var title = CmuLobbyFonts.Title(cache);
+        CmuLobbyFonts.AddRules(rules, cache, title);
+        var plotCode = CmuLobbyFonts.Code(cache, 10);
+        var plotText = CmuLobbyFonts.Strong(cache, 12);
+        rules.Add(Element<CmuOrbitPlot>().Prop("font", plotCode)
+            .Prop("plot-title", CmuLobbyFonts.Title(cache, 16)).Prop("plot-label", plotText));
+        rules.Add(Element<CmuSurfacePlot>().Prop("font", plotCode).Prop("plot-label", plotText));
         var text = Ink.Text;
         var bright = Ink.TextBright;
         var dark = Ink.Void;
@@ -85,6 +91,14 @@ internal static class CmuLobbyDialogStyles
             .Child(Element<Label>()).Prop(Label.StylePropertyFontColor, Ink.TextDim));
         rules.Add(Element<Button>().Class(StyleNano.StyleClassRedTopButton).Class(ContainerButton.StyleClassButton)
             .Prop(ContainerButton.StylePropertyStyleBox, Box(Ink.Surface1, Ink.Alert, new Thickness(3, 1, 1, 1), 7, 4)));
+
+        // Only the active folder in the personnel editor inverts its ink.
+        rules.Add(Element<Button>().Class("CmuPersonnelTab").Class(StyleNano.StyleClassCrtButton)
+            .Pseudo(ContainerButton.StylePseudoClassPressed)
+            .Prop(ContainerButton.StylePropertyStyleBox, Box(text, bright, new Thickness(1), 7, 4)));
+        rules.Add(Child().Parent(Element<Button>().Class("CmuPersonnelTab").Class(StyleNano.StyleClassCrtButton)
+                .Pseudo(ContainerButton.StylePseudoClassPressed))
+            .Child(Element<Label>()).Prop(Label.StylePropertyFontColor, dark));
 
         var content = new Stylesheet(rules.ToArray());
 

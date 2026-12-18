@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
 using Content.Client.Resources;
+using Content.Client.Stylesheets;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Lobby;
 using Content.Shared.Roles;
@@ -47,6 +48,7 @@ public sealed partial class LobbyLineupCard : Control
     private float _bubbleHeight;
     private float _gestureDuration;
     private int _fontSize;
+    private bool _desktopFonts;
     private string _role = string.Empty;
     private (float Width, float Scale, int Font) _captionLayout;
     private string? _bubbleMessage;
@@ -196,6 +198,12 @@ public sealed partial class LobbyLineupCard : Control
         return Vector2.Zero;
     }
 
+    protected override void StylePropertiesChanged()
+    {
+        base.StylePropertiesChanged();
+        _captionLayout = default;
+    }
+
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
         // Dense formations keep every preview on stage. Only reserve rows that can fit a glyph.
@@ -210,11 +218,17 @@ public sealed partial class LobbyLineupCard : Control
         _groundY = finalSize.Y - nameHeight * 2 - statusHeight;
         _plateY = _groundY + statusHeight;
         var fontSize = Math.Clamp((int) Math.Min(nameHeight * 0.75f, finalSize.X / 10), 7, 12);
-        if (fontSize != _fontSize)
+        var desktop = StyleNano.CrtUiEnabled && _configuration.GetCVar(CCVars.CMULobbyTerminal);
+        if (fontSize != _fontSize || desktop != _desktopFonts)
         {
             _fontSize = fontSize;
-            var font = _resources.GetFont("/Fonts/NotoSans/NotoSans-Regular.ttf", fontSize);
-            CharacterName.FontOverride = JobName.FontOverride = ReadyLabel.FontOverride = BubbleText.FontOverride = font;
+            _desktopFonts = desktop;
+            _captionLayout = default;
+            var text = desktop ? CmuLobbyFonts.Body(_resources, fontSize + 1)
+                : _resources.GetFont("/Fonts/NotoSans/NotoSans-Regular.ttf", fontSize);
+            JobName.FontOverride = BubbleText.FontOverride = text;
+            CharacterName.FontOverride = ReadyLabel.FontOverride = desktop
+                ? CmuLobbyFonts.Strong(_resources, fontSize + 1) : text;
         }
         if (_entry != null && _captionLayout != (finalSize.X, UIScale, fontSize))
         {

@@ -7,209 +7,60 @@
          xmlns:userInterface="clr-namespace:Content.Client._RMC14.UserInterface"
          xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
          HorizontalExpand="True">
-        <!-- Left side -->
-        <BoxContainer Orientation="Vertical" Margin="10 10 10 10" HorizontalExpand="True">
-            <!-- Middle container -->
-            <BoxContainer Orientation="Horizontal" SeparationOverride="10" HorizontalExpand="True">
-                <!-- Name box-->
-                <BoxContainer Orientation="Vertical">
-                    <ui:HighlightedContainer>
-                        <BoxContainer Orientation="Vertical">
-                            <!-- cmu edit start -->
-                            <GridContainer Columns="2" VerticalExpand="True">
-                                <Label Text="{Loc 'cmu-profile-editor-first-name-label'}" />
-                                <LineEdit Name="FirstNameEdit" StyleClasses="CharacterNameInput" MinSize="270 0" VerticalAlignment="Center" Margin="5 0 0 2" />
-                                <Label Text="{Loc 'cmu-profile-editor-last-name-label'}" />
-                                <LineEdit Name="LastNameEdit" StyleClasses="CharacterNameInput" MinSize="270 0" VerticalAlignment="Center" Margin="5 0 0 2" />
-                                <Label Text="{Loc 'cmu-profile-editor-nickname-label'}" />
-                                <LineEdit Name="NicknameEdit" StyleClasses="CharacterNameInput" MinSize="270 0" VerticalAlignment="Center" Margin="5 0 0 2" />
-                            </GridContainer>
-                            <Label Name="NameRequiredLabel" Visible="False" FontColorOverride="#FF4444" />
-                            <!-- cmu edit end -->
-                            <RichTextLabel Name="WarningLabel" HorizontalExpand="False"
-                                            VerticalExpand="True" MaxWidth="425"
-                                            HorizontalAlignment="Left" />
-                        </BoxContainer>
-                    </ui:HighlightedContainer>
+        <!-- CMU14 Begin: personnel terminal. Fixed portrait and controls surround the native pages. -->
+        <PanelContainer StyleClasses="CrtInsetPanel" Margin="8 8 0 8" Name="PortraitFrame">
+            <BoxContainer Orientation="Vertical" Name="PreviewColumn" MinWidth="204" MaxWidth="204"
+                          Margin="8" SeparationOverride="7">
+                <BoxContainer Orientation="Horizontal">
+                    <Label Text="{Loc 'cmu-personnel-file'}" StyleClasses="CmuLobbyTitle" VerticalAlignment="Center"/>
+                    <Label Name="FileNumber" HorizontalExpand="True" HorizontalAlignment="Right" StyleClasses="CmuLobbyCode"/>
                 </BoxContainer>
-                <!-- Randomizer -->
-                <BoxContainer Orientation="Vertical">
-                    <ui:HighlightedContainer>
-                        <BoxContainer Orientation="Vertical">
-                            <Label Text="{Loc 'humanoid-profile-editor-randomize'}" HorizontalAlignment="Center"/>
-                            <PanelContainer StyleClasses="LowDivider" Margin="0 10"/>
-                            <GridContainer Columns="2" MinWidth="250" HorizontalExpand="True">
-                                <ui:RandomizeLockButton For="Name" LabelText="{Loc 'humanoid-profile-editor-randomize-name-button'}"/>
-                                <ui:RandomizeLockButton For="Species" LabelText="{Loc 'humanoid-profile-editor-randomize-species-button'}"/>
-                                <ui:RandomizeLockButton For="Age" LabelText="{Loc 'humanoid-profile-editor-randomize-age-button'}"/>
-                                <ui:RandomizeLockButton For="Sex" LabelText="{Loc 'humanoid-profile-editor-randomize-sex-button'}"/>
-                                <ui:RandomizeLockButton For="Skin" LabelText="{Loc 'humanoid-profile-editor-randomize-skin-button'}"/>
-                                <ui:RandomizeLockButton For="Eyes" LabelText="{Loc 'humanoid-profile-editor-randomize-eye-button'}"/>
-                                <ui:RandomizeLockButton For="Markings" LabelText="{Loc 'humanoid-profile-editor-randomize-markings-button'}"/>
-                            </GridContainer>
-                            <Button
-                                Name="RandomizeUnlockedButton"
-                                MaxWidth="256"
-                                Text="{Loc 'humanoid-profile-editor-randomize-unlocked-button'}"/>
-                        </BoxContainer>
-                    </ui:HighlightedContainer>
+                <PanelContainer StyleClasses="CrtSectionRule" MinHeight="1"/>
+                <ui:CmuPersonnelPortrait Name="Portrait" VerticalExpand="True" RectClipContent="True">
+                    <profile:ProfilePreviewSpriteView Name="SpriteView" Stretch="None" MouseFilter="Ignore"/>
+                    <ui:CmuPersonnelScan Name="PortraitScan" MouseFilter="Ignore"/>
+                </ui:CmuPersonnelPortrait>
+                <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                    <Button Name="SpriteRotateLeft" Text="&lt;" MinWidth="34" ToolTip="{Loc 'cmu-personnel-left'}"/>
+                    <Button Name="FaceZoom" ToggleMode="True" Text="{Loc 'cmu-personnel-face'}" HorizontalExpand="True"/>
+                    <Button Name="SpriteRotateRight" Text="&gt;" MinWidth="34" ToolTip="{Loc 'cmu-personnel-right'}"/>
                 </BoxContainer>
-                <!-- Import/Export -->
-                <BoxContainer Orientation="Vertical" MinSize="60 0" HorizontalExpand="True" HorizontalAlignment="Right">
-                    <ui:HighlightedContainer Name="ProfileHighlight">
-                        <BoxContainer Orientation="Vertical">
-                            <Button Name="SaveButton" Text="{Loc 'humanoid-profile-editor-save-button'}"/>
-                            <Button Name="ResetButton" Disabled="True" Text="{Loc 'humanoid-profile-editor-reset-button'}"/>
-                            <!-- CMU14: character-wide loadout preferences. -->
-                            <Button Name="GlobalLoadoutButton" Text="{Loc 'cmu-global-loadout-button'}"/>
-                            <Button Name="ImportButton" Text="{Loc 'humanoid-profile-editor-import-button'}"/>
-                            <Button Name="ExportButton" Text="{Loc 'humanoid-profile-editor-export-button'}"/>
-                            <Button Name="ExportImageButton" Text="{Loc 'humanoid-profile-editor-export-image-button'}"/>
-                            <Button Name="OpenImagesButton" Text="{Loc 'humanoid-profile-editor-open-image-button'}"/>
-                        </BoxContainer>
-                    </ui:HighlightedContainer>
-                </BoxContainer>
+                <Button Name="ShowClothes" Pressed="True" ToggleMode="True" Text="{Loc 'cmu-personnel-uniform'}"
+                        ToolTip="{Loc 'humanoid-profile-editor-clothing'}" HorizontalExpand="True"/>
+                <PanelContainer StyleClasses="CrtSectionRule" MinHeight="1"/>
+                <RichTextLabel Name="FileName" StyleClasses="CmuLobbyStrong" />
+                <Label Name="FileAge" StyleClasses="CmuLobbyCode" ClipText="True"/>
+                <Label Name="PreviewKind" Text="{Loc 'cmu-personnel-preview'}" StyleClasses="CmuLobbyCode" ClipText="True"/>
+                <Label Name="PreviewJobLabel" ClipText="True" StyleClasses="CmuLobbyStrong" Visible="False"/>
+                <ui:CmuPersonnelCode Name="FileCode" MinHeight="21" MouseFilter="Ignore"/>
             </BoxContainer>
-            <Control MinHeight="10" />
+        </PanelContainer>
+        <BoxContainer Name="EditorBody" Orientation="Vertical" Margin="9 8" HorizontalExpand="True" SeparationOverride="6">
+            <BoxContainer Name="SectionBar" Orientation="Horizontal" SeparationOverride="4">
+                <Button Name="FileSection" HorizontalExpand="True" Text="{Loc 'cmu-personnel-form'}" MinHeight="33"/>
+                <Button Name="LookSection" HorizontalExpand="True" Text="{Loc 'cmu-personnel-look'}"/>
+                <Button Name="RolesSection" HorizontalExpand="True" Text="{Loc 'cmu-personnel-jobs'}"/>
+                <Button Name="SpecialSection" HorizontalExpand="True" Text="{Loc 'cmu-personnel-special'}"/>
+                <Button Name="GlobalLoadoutButton" HorizontalExpand="True" Text="{Loc 'cmu-personnel-kit'}"
+                        ToolTip="{Loc 'cmu-global-loadout-button'}"/>
+            </BoxContainer>
+            <BoxContainer Name="SectionTabs" Orientation="Horizontal" SeparationOverride="4"/>
+            <OptionButton Name="SectionPicker" Visible="False" HorizontalExpand="True"/>
             <PanelContainer Name="RoundPreferencePanel" StyleClasses="CrtInsetPanel" Margin="0 0 0 6">
                 <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="8 4" SeparationOverride="14">
                     <Label Text="{Loc 'humanoid-profile-editor-job-fallback-label'}"
-                           StyleClasses="CrtHeading"
+                           StyleClasses="CmuLobbyStrong"
                            VerticalAlignment="Center" />
                     <OptionButton Name="PreferenceUnavailableButton"
-                                  MinWidth="330"
+                                  MinWidth="180"
                                   HorizontalExpand="True" />
                 </BoxContainer>
             </PanelContainer>
-            <!-- tabContainer -->
-            <TabContainer Name="TabContainer" VerticalExpand="True" StyleClasses="CrtTabContainer">
+            <TabContainer Name="TabContainer" VerticalExpand="True" TabsVisible="False" StyleClasses="CrtTabContainer">
                 <BoxContainer Orientation="Vertical">
                     <ScrollContainer VerticalExpand="True">
                         <!-- appearanceList -->
                         <BoxContainer Orientation="Vertical">
-                            <BoxContainer Margin="10" Orientation="Vertical" HorizontalExpand="True">
-                                <!-- cmu edit start: squad preference moved above playtime perks -->
-                                <!-- cmu edit end -->
-                                <!-- Armor Preference -->
-                                <!-- cmu edit start -->
-                                <BoxContainer HorizontalExpand="True" Visible="False">
-                                <!-- cmu edit end -->
-                                    <Label Text="{Loc 'humanoid-profile-editor-preferred-armor-label'}" />
-                                    <Control HorizontalExpand="True"/>
-                                    <OptionButton Name="ArmorPreferenceButton" HorizontalAlignment="Right" />
-                                </BoxContainer>
-                                <!-- cmu edit start: preferred squad for GOVFOR/OPFOR platoon roles -->
-                                <BoxContainer HorizontalExpand="True">
-                                    <Label Text="{Loc 'humanoid-profile-editor-preferred-squad-label'}" />
-                                    <Control HorizontalExpand="True"/>
-                                    <OptionButton Name="SquadPreferenceButton" HorizontalAlignment="Right"
-                                                  ToolTip="{Loc 'cmu-humanoid-profile-editor-squad-preference-tooltip'}" />
-                                </BoxContainer>
-                                <!-- cmu edit end -->
-                                <!-- Playtime Perks -->
-                                <BoxContainer HorizontalExpand="True">
-                                    <Label Text="{Loc 'humanoid-profile-editor-enable-playtime-perks'}" />
-                                    <Control HorizontalExpand="True"/>
-                                    <Button Name="PlaytimePerksButton" Pressed="True" ToggleMode="True" Text="{Loc 'humanoid-profile-editor-enable'}" HorizontalAlignment="Right" />
-                                </BoxContainer>
-                                <!-- Xeno Prefix -->
-                                <BoxContainer HorizontalExpand="True">
-                                    <Label Text="{Loc 'humanoid-profile-editor-xeno-prefix'}" />
-                                    <Control HorizontalExpand="True"/>
-                                    <TextureButton Name="XenoPrefixInfoButton" Scale="0.3 0.3"
-                                                   VerticalAlignment="Center"
-                                                   ToolTip="{Loc 'humanoid-profile-editor-xeno-prefix-tooltip'}"
-                                                   StyleClasses="SpeciesInfoDefault" />
-                                    <LineEdit Name="XenoPrefix" HorizontalAlignment="Right" MinWidth="100" />
-                                </BoxContainer>
-                                <!-- Xeno Postfix -->
-                                <BoxContainer HorizontalExpand="True">
-                                    <Label Text="{Loc 'humanoid-profile-editor-xeno-postfix'}" />
-                                    <Control HorizontalExpand="True"/>
-                                    <TextureButton Name="XenoPostfixInfoButton" Scale="0.3 0.3"
-                                                   VerticalAlignment="Center"
-                                                   ToolTip="{Loc 'humanoid-profile-editor-xeno-postfix-tooltip'}"
-                                                   StyleClasses="SpeciesInfoDefault" />
-                                    <LineEdit Name="XenoPostfix" HorizontalAlignment="Right" MinWidth="100" />
-                                </BoxContainer>
-                                <cc:HSeparator Color="#16823E" Margin="0 5" />
-                                <!-- Species -->
-                                <!-- cmu edit start -->
-                                <BoxContainer HorizontalExpand="True" Visible="False">
-                                <!-- cmu edit end -->
-                                    <Label Text="{Loc 'humanoid-profile-editor-species-label'}" />
-                                    <Control HorizontalExpand="True"/>
-                                    <TextureButton Name="SpeciesInfoButton" Scale="0.3 0.3"
-                                                   VerticalAlignment="Center"
-                                                   ToolTip="{Loc 'humanoid-profile-editor-guidebook-button-tooltip'}"/>
-                                    <OptionButton Name="SpeciesButton" HorizontalAlignment="Right" />
-                                </BoxContainer>
-                                <!-- cmu edit start: sex moved to the Character Records tab -->
-                                <!-- cmu edit end -->
-                                <!-- Voice -->
-                                <!-- cmu edit start -->
-                                <BoxContainer HorizontalExpand="True" Visible="False">
-                                <!-- cmu edit end -->
-                                    <Label Text="{Loc 'humanoid-profile-editor-voice-label'}" />
-                                    <Control HorizontalExpand="True" />
-                                    <OptionButton Name="VoiceButton" HorizontalAlignment="Right" />
-                                </BoxContainer>
-                                <!-- cmu edit start: pronouns moved to the Character Records tab -->
-                                <!-- cmu edit end -->
-                                <!-- Show clothing -->
-                                <BoxContainer HorizontalExpand="True">
-                                    <Label Text="{Loc 'humanoid-profile-editor-clothing'}" />
-                                    <Control HorizontalExpand="True"/>
-                                    <Button Name="ShowClothes" Pressed="True" ToggleMode="True" Text="{Loc 'humanoid-profile-editor-clothing-show'}" HorizontalAlignment="Right" />
-                                </BoxContainer>
-                                <!-- Spawn Priority -->
-                                <!-- cmu edit start -->
-                                <BoxContainer HorizontalExpand="True" Visible="False">
-                                <!-- cmu edit end -->
-                                    <Label Text="{Loc 'humanoid-profile-editor-spawn-priority-label'}" />
-                                    <Control HorizontalExpand="True"/>
-                                    <OptionButton Name="SpawnPriorityButton" HorizontalAlignment="Right" />
-                                </BoxContainer>
-                                <!-- cmu edit start -->
-                                <!-- CMU14: wrap translated squad instructions within the tab's available width. -->
-                                <PanelContainer StyleClasses="CrtInsetPanel" Margin="0 8 0 2">
-                                    <BoxContainer Orientation="Vertical" SeparationOverride="6">
-                                        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
-                                            <Label Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-title'}"
-                                                   StyleClasses="CrtSectionTitle"
-                                                   VerticalAlignment="Center" />
-                                            <PanelContainer StyleClasses="CrtSectionRule"
-                                                            HorizontalExpand="True"
-                                                            VerticalAlignment="Center"
-                                                            MinHeight="1" />
-                                        </BoxContainer>
-                                        <BoxContainer Orientation="Horizontal" SeparationOverride="12">
-                                            <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="2">
-                                                <Label Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-role'}"
-                                                       StyleClasses="CrtDimText" />
-                                            </BoxContainer>
-                                            <Button Name="FoxtrotSquadOptInButton"
-                                                    ToggleMode="True"
-                                                    StyleClasses="CrtReadyToggle"
-                                                    MinWidth="140"
-                                                    VerticalAlignment="Center"
-                                                    ToolTip="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-tooltip'}" />
-                                        </BoxContainer>
-                                        <!-- CMU14: single-line labels truncated longer translations.
-                                        <BoxContainer Orientation="Vertical" SeparationOverride="1">
-                                            <Label Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-roles'}" StyleClasses="CrtDimText" />
-                                            <Label Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-full'}" StyleClasses="CrtDimText" />
-                                        -->
-                                        <BoxContainer Name="SquadAssignmentNotes" Orientation="Vertical" SeparationOverride="1">
-                                            <RichTextLabel Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-roles'}" />
-                                            <RichTextLabel Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-full'}" />
-                                        </BoxContainer>
-                                    </BoxContainer>
-                                </PanelContainer>
-                                <!-- cmu edit end -->
-                                <!-- Synthetic -->
-                                <BoxContainer Name="SyntheticContainer" Orientation="Vertical" />
-                            </BoxContainer>
                             <!-- Skin -->
                             <!-- cmu edit start -->
                             <BoxContainer Margin="10" HorizontalExpand="True" Orientation="Vertical" Visible="False">
@@ -365,7 +216,7 @@
                         <BoxContainer Orientation="Vertical">
                             <RichTextLabel Name="RegulationAppearanceInfo" HorizontalExpand="True" Margin="10 10 10 0" />
                             <!-- Hair -->
-                            <BoxContainer Margin="10" Orientation="Horizontal">
+                            <BoxContainer Name="RegulationPickers" Margin="10" Orientation="Horizontal">
                                 <humanoid:RegulationMarkingPicker Name="RegulationHairStylePicker" Layer="Hair" />
                                 <humanoid:RegulationMarkingPicker Name="RegulationFacialHairPicker" Layer="FacialHair" />
                             </BoxContainer>
@@ -390,17 +241,17 @@
                 <BoxContainer Orientation="Vertical">
                     <TabContainer Name="InsurgencyTabs" VerticalExpand="True" StyleClasses="CrtTabContainer">
                         <BoxContainer Orientation="Vertical">
-                            <ScrollContainer VerticalExpand="True">
+                            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                                 <BoxContainer Name="InsurgencyGovernmentJobList" Orientation="Vertical" />
                             </ScrollContainer>
                         </BoxContainer>
                         <BoxContainer Orientation="Vertical">
-                            <ScrollContainer VerticalExpand="True">
+                            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                                 <BoxContainer Name="InsurgencyInsurgentJobList" Orientation="Vertical" />
                             </ScrollContainer>
                         </BoxContainer>
                         <BoxContainer Orientation="Vertical">
-                            <ScrollContainer VerticalExpand="True">
+                            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                                 <BoxContainer Name="InsurgencyCivilianJobList" Orientation="Vertical" />
                             </ScrollContainer>
                         </BoxContainer>
@@ -414,19 +265,21 @@
                 <BoxContainer Orientation="Vertical">
                     <TabContainer Name="ColonyFallTabs" VerticalExpand="True" StyleClasses="CrtTabContainer">
                         <BoxContainer Orientation="Vertical">
-                            <ScrollContainer VerticalExpand="True">
+                            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                                 <BoxContainer Name="ColonyCivilianJobList" Orientation="Vertical" />
                             </ScrollContainer>
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="6">
-                            <PanelContainer StyleClasses="CrtInsetPanel" MinWidth="330" Margin="3 3 0 3">
+                            <PanelContainer Name="ColonyThreatPanel" StyleClasses="CrtInsetPanel" MinWidth="270" Margin="3 3 0 3">
                                 <ScrollContainer VerticalExpand="True">
                                     <BoxContainer Name="ColonyThreatPreferenceList" Orientation="Vertical" />
                                 </ScrollContainer>
                             </PanelContainer>
-                            <ScrollContainer VerticalExpand="True" HorizontalExpand="True">
-                                <BoxContainer Name="ColonyThreatJobList" Orientation="Vertical" />
-                            </ScrollContainer>
+                            <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
+                                <ScrollContainer VerticalExpand="True" HScrollEnabled="False" HorizontalExpand="True">
+                                    <BoxContainer Name="ColonyThreatJobList" Orientation="Vertical" />
+                                </ScrollContainer>
+                            </BoxContainer>
                         </BoxContainer>
                         <BoxContainer Orientation="Vertical" Margin="10">
                             <ScrollContainer VerticalExpand="True">
@@ -438,19 +291,21 @@
                 <BoxContainer Orientation="Vertical">
                     <TabContainer Name="DistressSignalTabs" VerticalExpand="True" StyleClasses="CrtTabContainer">
                         <BoxContainer Orientation="Vertical">
-                            <ScrollContainer VerticalExpand="True">
+                            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                                 <BoxContainer Name="DistressGovernmentJobList" Orientation="Vertical" />
                             </ScrollContainer>
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="6">
-                            <PanelContainer StyleClasses="CrtInsetPanel" MinWidth="330" Margin="3 3 0 3">
+                            <PanelContainer Name="DistressThreatPanel" StyleClasses="CrtInsetPanel" MinWidth="270" Margin="3 3 0 3">
                                 <ScrollContainer VerticalExpand="True">
                                     <BoxContainer Name="DistressThreatPreferenceList" Orientation="Vertical" />
                                 </ScrollContainer>
                             </PanelContainer>
-                            <ScrollContainer VerticalExpand="True" HorizontalExpand="True">
-                                <BoxContainer Name="DistressThreatJobList" Orientation="Vertical" />
-                            </ScrollContainer>
+                            <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
+                                <ScrollContainer VerticalExpand="True" HScrollEnabled="False" HorizontalExpand="True">
+                                    <BoxContainer Name="DistressThreatJobList" Orientation="Vertical" />
+                                </ScrollContainer>
+                            </BoxContainer>
                         </BoxContainer>
                         <BoxContainer Orientation="Vertical" Margin="10">
                             <ScrollContainer VerticalExpand="True">
@@ -461,25 +316,31 @@
                 </BoxContainer>
                 <BoxContainer Orientation="Vertical" Margin="10">
                     <!-- CMU14: separate FoF priorities and explicit side/role fallbacks. -->
-                    <Label Text="{Loc 'cmu-fof-balancing'}" />
-                    <BoxContainer Orientation="Horizontal" Margin="0 5">
-                        <Label Text="{Loc 'cmu-fof-preferred-side'}" />
-                        <OptionButton Name="FoFSideButton" />
+                    <RichTextLabel Name="SideRules" Text="{Loc 'cmu-fof-balancing'}" />
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                        <BoxContainer Name="SideOptions" Orientation="Horizontal" SeparationOverride="6" HorizontalExpand="True">
+                            <BoxContainer Orientation="Horizontal" Margin="0 2">
+                                <Label Text="{Loc 'cmu-fof-preferred-side'}" />
+                                <OptionButton Name="FoFSideButton" />
+                            </BoxContainer>
+                            <BoxContainer Orientation="Horizontal" Margin="0 2">
+                                <Label Text="{Loc 'cmu-fof-fallback-label'}" />
+                                <OptionButton Name="FoFFallbackButton" />
+                            </BoxContainer>
+                        </BoxContainer>
+                        <Button Name="SideHelp" ToggleMode="True" Visible="False" MinWidth="32" VerticalAlignment="Center"
+                                Text="?" ToolTip="{Loc 'cmu-personnel-side-help'}"/>
                     </BoxContainer>
-                    <BoxContainer Orientation="Horizontal" Margin="0 5">
-                        <Label Text="{Loc 'cmu-fof-fallback-label'}" />
-                        <OptionButton Name="FoFFallbackButton" />
-                    </BoxContainer>
-                    <Label Text="{Loc 'cmu-fof-fallback-explanation'}" />
+                    <RichTextLabel Name="SideFallback" Text="{Loc 'cmu-fof-fallback-explanation'}" />
                     <TabContainer Name="ForceOnForceTabs" VerticalExpand="True" StyleClasses="CrtTabContainer">
                         <BoxContainer Orientation="Vertical">
-                            <ScrollContainer VerticalExpand="True">
+                            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                                 <!-- CMU14: faction gameplay options. -->
                                 <BoxContainer Name="FoFJobList" Orientation="Vertical" />
                             </ScrollContainer>
                         </BoxContainer>
                         <BoxContainer Orientation="Vertical">
-                            <ScrollContainer VerticalExpand="True">
+                            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                                 <BoxContainer Name="FoFColonyJobList" Orientation="Vertical" />
                             </ScrollContainer>
                         </BoxContainer>
@@ -489,27 +350,192 @@
                     <!-- Named Items -->
                     <namedItems:NamedItemsPicker Name="NamedItems" />
                 </BoxContainer>
+                <!-- CMU14: keep all native role indices stable. The personnel sheet precedes runtime extensions. -->
+                <BoxContainer Name="IdentitySheet" Orientation="Vertical">
+                    <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                        <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="9" HorizontalExpand="True">
+                            <Label Text="{Loc 'cmu-personnel-identity'}" StyleClasses="CmuLobbyTitle" />
+                            <BoxContainer Name="PersonalData" HorizontalExpand="True" SeparationOverride="12">
+                                <!-- Name box-->
+                                <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="5">
+                                    <ui:HighlightedContainer>
+                                        <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="5">
+                                            <!-- cmu edit start -->
+                                            <GridContainer Columns="2" VerticalExpand="True">
+                                                <Label Text="{Loc 'cmu-profile-editor-first-name-label'}" />
+                                                <LineEdit Name="FirstNameEdit" StyleClasses="CharacterNameInput" MinSize="142 0" HorizontalExpand="True" VerticalAlignment="Center" Margin="5 0 0 2" />
+                                                <Label Text="{Loc 'cmu-profile-editor-last-name-label'}" />
+                                                <LineEdit Name="LastNameEdit" StyleClasses="CharacterNameInput" MinSize="142 0" HorizontalExpand="True" VerticalAlignment="Center" Margin="5 0 0 2" />
+                                                <Label Text="{Loc 'cmu-profile-editor-nickname-label'}" />
+                                                <LineEdit Name="NicknameEdit" StyleClasses="CharacterNameInput" MinSize="142 0" HorizontalExpand="True" VerticalAlignment="Center" Margin="5 0 0 2" />
+                                            </GridContainer>
+                                            <Label Name="NameRequiredLabel" Visible="False" FontColorOverride="#FF4444" />
+                                            <!-- cmu edit end -->
+                                            <RichTextLabel Name="WarningLabel" HorizontalExpand="False"
+                                                            VerticalExpand="True" MaxWidth="425" StyleClasses="CmuLobbyProse"
+                                                            HorizontalAlignment="Left" />
+                                        </BoxContainer>
+                                    </ui:HighlightedContainer>
+                                </BoxContainer>
+                                <!-- Randomizer -->
+                                <BoxContainer Orientation="Vertical">
+                                    <ui:HighlightedContainer>
+                                        <BoxContainer Orientation="Vertical">
+                                            <Label Text="{Loc 'humanoid-profile-editor-randomize'}" HorizontalAlignment="Center"/>
+                                            <PanelContainer StyleClasses="LowDivider" Margin="0 10"/>
+                                            <GridContainer Columns="2" MinWidth="224" HorizontalExpand="True">
+                                                <ui:RandomizeLockButton For="Name" LabelText="{Loc 'humanoid-profile-editor-randomize-name-button'}"/>
+                                                <ui:RandomizeLockButton For="Species" LabelText="{Loc 'humanoid-profile-editor-randomize-species-button'}"/>
+                                                <ui:RandomizeLockButton For="Age" LabelText="{Loc 'humanoid-profile-editor-randomize-age-button'}"/>
+                                                <ui:RandomizeLockButton For="Sex" LabelText="{Loc 'humanoid-profile-editor-randomize-sex-button'}"/>
+                                                <ui:RandomizeLockButton For="Skin" LabelText="{Loc 'humanoid-profile-editor-randomize-skin-button'}"/>
+                                                <ui:RandomizeLockButton For="Eyes" LabelText="{Loc 'humanoid-profile-editor-randomize-eye-button'}"/>
+                                                <ui:RandomizeLockButton For="Markings" LabelText="{Loc 'humanoid-profile-editor-randomize-markings-button'}"/>
+                                            </GridContainer>
+                                            <Button
+                                                Name="RandomizeUnlockedButton"
+                                                HorizontalExpand="True"
+                                                Text="{Loc 'humanoid-profile-editor-randomize-unlocked-button'}"/>
+                                        </BoxContainer>
+                                    </ui:HighlightedContainer>
+                                </BoxContainer>
+                            </BoxContainer>
+                            <Label Text="{Loc 'cmu-personnel-service'}" StyleClasses="CmuLobbyTitle" />
+                            <BoxContainer Margin="10" Orientation="Vertical" HorizontalExpand="True">
+                                <!-- cmu edit start: squad preference moved above playtime perks -->
+                                <!-- cmu edit end -->
+                                <!-- Armor Preference -->
+                                <!-- cmu edit start -->
+                                <BoxContainer HorizontalExpand="True" Visible="False">
+                                <!-- cmu edit end -->
+                                    <Label Text="{Loc 'humanoid-profile-editor-preferred-armor-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <OptionButton Name="ArmorPreferenceButton" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <!-- cmu edit start: preferred squad for GOVFOR/OPFOR platoon roles -->
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-preferred-squad-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <OptionButton Name="SquadPreferenceButton" HorizontalAlignment="Right"
+                                                  ToolTip="{Loc 'cmu-humanoid-profile-editor-squad-preference-tooltip'}" />
+                                </BoxContainer>
+                                <!-- cmu edit end -->
+                                <!-- Playtime Perks -->
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-enable-playtime-perks'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <Button Name="PlaytimePerksButton" Pressed="True" ToggleMode="True" Text="{Loc 'humanoid-profile-editor-enable'}" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <!-- Xeno Prefix -->
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-xeno-prefix'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <TextureButton Name="XenoPrefixInfoButton" Scale="0.3 0.3"
+                                                   VerticalAlignment="Center"
+                                                   ToolTip="{Loc 'humanoid-profile-editor-xeno-prefix-tooltip'}"
+                                                   StyleClasses="SpeciesInfoDefault" />
+                                    <LineEdit Name="XenoPrefix" HorizontalAlignment="Right" MinWidth="100" />
+                                </BoxContainer>
+                                <!-- Xeno Postfix -->
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-xeno-postfix'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <TextureButton Name="XenoPostfixInfoButton" Scale="0.3 0.3"
+                                                   VerticalAlignment="Center"
+                                                   ToolTip="{Loc 'humanoid-profile-editor-xeno-postfix-tooltip'}"
+                                                   StyleClasses="SpeciesInfoDefault" />
+                                    <LineEdit Name="XenoPostfix" HorizontalAlignment="Right" MinWidth="100" />
+                                </BoxContainer>
+                                <cc:HSeparator Color="#16823E" Margin="0 5" />
+                                <!-- Species -->
+                                <!-- cmu edit start -->
+                                <BoxContainer HorizontalExpand="True" Visible="False">
+                                <!-- cmu edit end -->
+                                    <Label Text="{Loc 'humanoid-profile-editor-species-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <TextureButton Name="SpeciesInfoButton" Scale="0.3 0.3"
+                                                   VerticalAlignment="Center"
+                                                   ToolTip="{Loc 'humanoid-profile-editor-guidebook-button-tooltip'}"/>
+                                    <OptionButton Name="SpeciesButton" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <!-- cmu edit start: sex moved to the Character Records tab -->
+                                <!-- cmu edit end -->
+                                <!-- Voice -->
+                                <!-- cmu edit start -->
+                                <BoxContainer HorizontalExpand="True" Visible="False">
+                                <!-- cmu edit end -->
+                                    <Label Text="{Loc 'humanoid-profile-editor-voice-label'}" />
+                                    <Control HorizontalExpand="True" />
+                                    <OptionButton Name="VoiceButton" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <!-- cmu edit start: pronouns moved to the Character Records tab -->
+                                <!-- cmu edit end -->
+                                <!-- Spawn Priority -->
+                                <!-- cmu edit start -->
+                                <BoxContainer HorizontalExpand="True" Visible="False">
+                                <!-- cmu edit end -->
+                                    <Label Text="{Loc 'humanoid-profile-editor-spawn-priority-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <OptionButton Name="SpawnPriorityButton" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <!-- cmu edit start -->
+                                <!-- CMU14: wrap translated squad instructions within the tab's available width. -->
+                                <PanelContainer StyleClasses="CrtInsetPanel" Margin="0 8 0 2">
+                                    <BoxContainer Orientation="Vertical" SeparationOverride="6">
+                                        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                                            <Label Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-title'}"
+                                                   StyleClasses="CrtSectionTitle"
+                                                   VerticalAlignment="Center" />
+                                            <PanelContainer StyleClasses="CrtSectionRule"
+                                                            HorizontalExpand="True"
+                                                            VerticalAlignment="Center"
+                                                            MinHeight="1" />
+                                        </BoxContainer>
+                                        <BoxContainer Orientation="Horizontal" SeparationOverride="12">
+                                            <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="2">
+                                                <Label Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-role'}"
+                                                       StyleClasses="CrtDimText" />
+                                            </BoxContainer>
+                                            <Button Name="FoxtrotSquadOptInButton"
+                                                    ToggleMode="True"
+                                                    StyleClasses="CrtReadyToggle"
+                                                    MinWidth="140"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-tooltip'}" />
+                                        </BoxContainer>
+                                        <!-- CMU14: single-line labels truncated longer translations.
+                                        <BoxContainer Orientation="Vertical" SeparationOverride="1">
+                                            <Label Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-roles'}" StyleClasses="CrtDimText" />
+                                            <Label Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-full'}" StyleClasses="CrtDimText" />
+                                        -->
+                                        <BoxContainer Name="SquadAssignmentNotes" Orientation="Vertical" Margin="0 0 0 4" SeparationOverride="3">
+                                            <RichTextLabel Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-roles'}" />
+                                            <RichTextLabel Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-full'}" />
+                                        </BoxContainer>
+                                    </BoxContainer>
+                                </PanelContainer>
+                                <!-- cmu edit end -->
+                                <!-- Synthetic -->
+                                <BoxContainer Name="SyntheticContainer" Orientation="Vertical" />
+                            </BoxContainer>
+                            <Label Text="{Loc 'cmu-personnel-transfer'}" StyleClasses="CmuLobbyTitle" />
+                            <!-- Import/Export -->
+                            <BoxContainer Orientation="Vertical" MinSize="60 0" HorizontalExpand="True" HorizontalAlignment="Stretch">
+                                <ui:HighlightedContainer Name="ProfileHighlight">
+                                    <GridContainer Columns="2" HorizontalExpand="True">
+                                        <Button HorizontalExpand="True" Name="SaveButton" Visible="False" Text="{Loc 'humanoid-profile-editor-save-button'}"/>
+                                        <Button HorizontalExpand="True" Name="ResetButton" Visible="False" Disabled="True" Text="{Loc 'humanoid-profile-editor-reset-button'}"/>
+                                        <Button HorizontalExpand="True" Name="ImportButton" Text="{Loc 'humanoid-profile-editor-import-button'}"/>
+                                        <Button HorizontalExpand="True" Name="ExportButton" Text="{Loc 'humanoid-profile-editor-export-button'}"/>
+                                        <Button HorizontalExpand="True" Name="ExportImageButton" Text="{Loc 'humanoid-profile-editor-export-image-button'}"/>
+                                        <Button HorizontalExpand="True" Name="OpenImagesButton" Text="{Loc 'humanoid-profile-editor-open-image-button'}"/>
+                                    </GridContainer>
+                                </ui:HighlightedContainer>
+                            </BoxContainer>
+                        </BoxContainer>
+                    </ScrollContainer>
+                </BoxContainer>
             </TabContainer>
         </BoxContainer>
-        <!-- Right side -->
-        <!-- CMU14: responsive preview column, originally MinWidth="300" -->
-        <BoxContainer Orientation="Vertical"
-                      VerticalExpand="True"
-                      VerticalAlignment="Center"
-                      Name="PreviewColumn" MinWidth="300"
-                      MaxWidth="300">
-            <profile:ProfilePreviewSpriteView Name="SpriteView" Scale="8 8" Margin="4" SizeFlagsStretchRatio="1" />
-            <Label Name="PreviewJobLabel"
-                   HorizontalAlignment="Center"
-                   ClipText="True"
-                   MinWidth="286"
-                   MaxWidth="286"
-                   StyleClasses="CrtHeading"
-                   Visible="False" />
-            <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 5">
-                <Button Name="SpriteRotateLeft" Text="&lt;" StyleClasses="OpenRight" />
-                <cc:VSeparator Margin="2 0 3 0" />
-                <Button Name="SpriteRotateRight" Text="&gt;" StyleClasses="OpenLeft" />
-            </BoxContainer>
-        </BoxContainer>
+        <!-- CMU14 End -->
 </BoxContainer>

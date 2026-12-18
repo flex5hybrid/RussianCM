@@ -20,16 +20,19 @@ public sealed partial class CmuOrbitPlot : Control
     [Dependency] private IPrototypeManager _prototypes = default!;
     private ShaderInstance? _plot;
     private bool _fallback;
-    private readonly Font _font;
-    private readonly Font _title;
+    private Font _font;
+    private Font _title;
+    private Font _label;
     private readonly string _standby = Loc.GetString("cmu-os-standby");
     private string _zoomText = string.Empty;
     private string _caption = string.Empty;
-    private (string Map, int Width, float Scale) _captionKey;
+    private (string Map, int Width, float Scale, Font Face) _captionKey;
     private int _lastBearing = -1;
     private int _lastTilt;
     private string _bearing = string.Empty;
     private string _elevation = string.Empty;
+    internal Font CodeFont => _font;
+    internal Font SiteFont => _label;
     public string MapTitle { get; set; } = string.Empty;
     /// <summary>Logical coordinates for other overlays sharing this viewport.</summary>
     public Vector2 PlotCenter => Size / 2;
@@ -57,9 +60,20 @@ public sealed partial class CmuOrbitPlot : Control
         MouseFilter = MouseFilterMode.Stop;
         RectClipContent = true;
         var cache = IoCManager.Resolve<IResourceCache>();
-        _font = StyleNano.GetCrtChatFont(cache, 10);
-        _title = StyleNano.GetCrtFont(cache, 16);
+        _font = CmuLobbyFonts.Code(cache, 10);
+        _title = CmuLobbyFonts.Title(cache, 16);
+        _label = CmuLobbyFonts.Strong(cache, 12);
         UpdateZoomText();
+    }
+
+    protected override void StylePropertiesChanged()
+    {
+        base.StylePropertiesChanged();
+        _font = StylePropertyDefault("font", _font);
+        _title = StylePropertyDefault("plot-title", _title);
+        _label = StylePropertyDefault("plot-label", _label);
+        _captionKey = default;
+        _primary.Key = _secondary.Key = default;
     }
 
     public void ResetView()
@@ -276,24 +290,32 @@ public sealed partial class CmuOrbitPlot : Control
         var line = _font.GetLineHeight(scale);
         var tall = Height > 210;
         var full = Width >= 420 && tall;
-        var titleFont = Width >= 300 && tall ? _title : _font;
+        var titleFont = Width >= 300 && tall ? _title : _label;
         var width = (int) (Width - (full ? 114 : 0) - 2 * pad / scale);
-        if (_captionKey != (MapTitle, width, scale))
+        if (_captionKey != (MapTitle, width, scale, titleFont))
         {
-            _captionKey = (MapTitle, width, scale);
+            _captionKey = (MapTitle, width, scale, titleFont);
             _caption = LobbyCaption.Fit(MapTitle.ToUpperInvariant(), titleFont, width, scale);
         }
         var titlePos = new Vector2(pad, pad);
         var dim = CrtTerminalPalette.Text;
         var shadow = CrtTerminalPalette.Void;
-        handle.DrawString(titleFont, titlePos + new Vector2(1, 1), _caption, scale, shadow);
-        handle.DrawString(titleFont, titlePos, _caption, scale, color);
+        // A magnified day side can fill the whole plot. Keep instrument ink clear
+        // of the surface, even with a bright palette and the CRT filter disabled.
+        void Readout(Font font, Vector2 at, string text, Color ink)
+        {
+            var margin = new Vector2(3, 1) * scale;
+            handle.DrawRect(new UIBox2(at - margin, at + handle.GetDimensions(font, text, scale) + margin),
+                shadow.WithAlpha(0.9f));
+            handle.DrawString(font, at, text, scale, ink);
+        }
+
+        Readout(titleFont, titlePos, _caption, CrtTerminalPalette.TextBright);
 
         if (full && Height >= 310 && _terrainName.Length > 0)
         {
             var at = titlePos + new Vector2(0, titleFont.GetLineHeight(scale) + 3 * scale);
-            handle.DrawString(_font, at + Vector2.One, _terrainName, scale, shadow);
-            handle.DrawString(_font, at, _terrainName, scale, dim);
+            Readout(_label, at, _terrainName, dim);
         }
 
         var right = size.X - pad;
@@ -309,9 +331,10 @@ public sealed partial class CmuOrbitPlot : Control
                 _bearing = $"AZ  {bearing:000}°";
                 _elevation = $"EL  {tilt:+00;-00;00}°";
             }
-            var x = right - handle.GetDimensions(_font, _bearing, scale).X;
-            handle.DrawString(_font, new Vector2(x, pad), _bearing, scale, dim);
-            handle.DrawString(_font, new Vector2(x, pad + line), _elevation, scale, dim);
+            var heading = right - handle.GetDimensions(_font, _bearing, scale).X;
+            var elevation = right - handle.GetDimensions(_font, _elevation, scale).X;
+            Readout(_font, new Vector2(heading, pad), _bearing, dim);
+            Readout(_font, new Vector2(elevation, pad + line), _elevation, dim);
         }
 
         if (_acquisition.Active && Width < 485)
@@ -319,8 +342,7 @@ public sealed partial class CmuOrbitPlot : Control
 
         var bottom = size.Y - pad;
         var zoomAt = new Vector2(pad, bottom - line);
-        handle.DrawString(_font, zoomAt + Vector2.One, _zoomText, scale, shadow);
-        handle.DrawString(_font, zoomAt, _zoomText, scale, dim);
+        Readout(_font, zoomAt, _zoomText, dim);
         if (Width < 270 || !tall)
             return;
 
@@ -336,8 +358,7 @@ public sealed partial class CmuOrbitPlot : Control
             return;
         var status = _systemId.Length == 0 ? _standby : _messages[0];
         var readout = new Vector2(right - handle.GetDimensions(_font, status, scale).X, bottom - line - 12 * scale);
-        handle.DrawString(_font, readout + Vector2.One, status, scale, shadow);
-        handle.DrawString(_font, readout, status, scale, dim);
+        Readout(_font, readout, status, dim);
         var lit = Motion ? (int) (_phase * 40 / MathF.Tau) % 10 + 1 : 10;
         for (var i = 0; i < 10; i++)
         {

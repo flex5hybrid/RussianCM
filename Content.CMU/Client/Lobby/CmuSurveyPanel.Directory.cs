@@ -50,7 +50,9 @@ public sealed partial class CmuSurveyPanel
 
     private void AddRow(string text, Action select, CmuSurveyKind? kind = null, bool active = false)
     {
-        var font = StyleNano.GetCrtFont(_cache, 8);
+        var font = _page == Page.Route || _page == Page.Sites && kind == CmuSurveyKind.Transit
+            ? CmuLobbyFonts.Code(_cache, 10)
+            : CmuLobbyFonts.Strong(_cache);
         var row = new Button
         {
             ToolTip = kind == null ? text : Category(kind.Value) + "  /  " + text,
@@ -64,11 +66,12 @@ public sealed partial class CmuSurveyPanel
                 MouseFilter = MouseFilterMode.Ignore, SetWidth = 21, HorizontalAlignment = HAlignment.Left,
             });
             row.Label.Margin = new Thickness(25, 0, 0, 0);
-            row.Label.FontColorOverride = CmuSurfacePlot.SiteColor(icon);
+            // Keep the category hue on the icon and brighten its caption on the pressed fill.
+            row.Label.FontColorOverride = Color.InterpolateBetween(CmuSurfacePlot.SiteColor(icon), Ink.TextBright, 0.45f);
         }
         row.Label.FontOverride = font;
         row.Label.Align = Label.AlignMode.Left;
-        row.OnResized += () => row.Text = LobbyCaption.Fit(text, font, row.Width - (kind == null ? 20 : 44), row.UIScale);
+        row.OnResized += () => row.Text = LobbyCaption.Fit(text, row.Label.FontOverride!, row.Width - (kind == null ? 20 : 44), row.UIScale);
         row.OnPressed += _ => select();
         _rows.Add(row);
         SiteList.AddChild(row);

@@ -10,7 +10,7 @@ public sealed partial class CmuSurfacePlot
 {
     private readonly List<CmuSurveySite> _visibleSites = new();
     private readonly List<UIBox2> _badges = new();
-    private readonly Dictionary<string, (string Text, Vector2 Size)> _captions = new();
+    private readonly Dictionary<(string Name, bool Code), (string Text, Vector2 Size)> _captions = new();
     private (float Width, float Scale) _captionView;
     private static readonly string[] Waypoints = CreateNumbers();
 
@@ -183,13 +183,17 @@ public sealed partial class CmuSurfacePlot
         if (!OnScreen(anchor))
             return;
         var scale = UIScale;
-        if (!_captions.TryGetValue(name, out var label))
+        // The same site can appear as a place name and as a route annotation.
+        // Keep each hit box in sync with the face used to draw that annotation.
+        var code = site?.Kind == CmuSurveyKind.Transit || name == _distanceCaption;
+        var font = code ? _font : _siteFont;
+        if (!_captions.TryGetValue((name, code), out var label))
         {
-            var text = LobbyCaption.Fit(name, _font, Math.Min(Width - 18, 256), scale);
-            label = (text, h.GetDimensions(_font, text, scale) + new Vector2(10, 4) * scale);
+            var text = LobbyCaption.Fit(name, font, Math.Min(Width - 18, 256), scale);
+            label = (text, h.GetDimensions(font, text, scale) + new Vector2(10, 4) * scale);
             // Leg lengths can change on every mouse move. Cache only stable chart text.
             if (name != _distanceCaption)
-                _captions[name] = label;
+                _captions[(name, code)] = label;
         }
 
         var pad = new Vector2(3 * scale);
@@ -209,11 +213,11 @@ public sealed partial class CmuSurfacePlot
         if (site != null)
             _hits.Add((box, site));
         var hover = site != null && site == Hovered;
-        var backdrop = hover ? color : Ink.Void.WithAlpha(0.95f);
+        var backdrop = hover ? color : Ink.Void;
         h.DrawRect(box, backdrop);
         if (priority && !hover)
             h.DrawRect(box, color.WithAlpha(0.75f), false);
-        h.DrawString(_font, box.TopLeft + new Vector2(5, 2) * scale, label.Text, scale, hover ? Ink.Void : color);
+        h.DrawString(font, box.TopLeft + new Vector2(5, 2) * scale, label.Text, scale, hover ? Ink.Void : color);
     }
 
     private static readonly Vector2[] Directions =

@@ -58,6 +58,9 @@ public sealed partial class HumanoidProfileEditor
                 : Profile?.GetJobPriorityForGamemode(gamemode, jobId) ?? JobPriority.Never;
             selector.Select((int) priority);
         }
+        // CMU14: keep searches and selected-only filters in sync with automatic demotions.
+        foreach (var directory in _jobDirectories.Values)
+            directory.Apply();
     // CMU14: faction gameplay fixes.
     }
 
@@ -70,7 +73,8 @@ public sealed partial class HumanoidProfileEditor
 
     public void RefreshLoadouts()
     {
-        _loadoutWindow?.Release();
+        // CMU14: _loadoutWindow?.Release();
+        CloseJobWindows();
     }
 
     private void OpenLoadout(JobPrototype jobProto, RoleLoadout roleLoadout, RoleLoadoutPrototype roleLoadoutProto)
@@ -83,8 +87,10 @@ public sealed partial class HumanoidProfileEditor
     private void OpenLoadout(JobPrototype? jobProto, RoleLoadout roleLoadout, RoleLoadoutPrototype roleLoadoutProto,
         string concreteKey, string title)
     {
-        _loadoutWindow?.Release();
-        _loadoutWindow = null;
+        // CMU14: only one job may own the portrait at a time.
+        // _loadoutWindow?.Release();
+        // _loadoutWindow = null;
+        CloseGearWindows();
         var collection = IoCManager.Instance;
 
         if (collection == null || _playerManager.LocalSession == null || Profile == null)
@@ -99,7 +105,8 @@ public sealed partial class HumanoidProfileEditor
         };
 
         _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
-        _loadoutWindow.OpenCenteredLeft();
+        // CMU14: _loadoutWindow.OpenCenteredLeft();
+        OpenGearWindow(_loadoutWindow);
 
         _loadoutWindow.OnNameChanged += name =>
         {
@@ -124,11 +131,17 @@ public sealed partial class HumanoidProfileEditor
             ReloadPreview();
         };
 
-        ReloadPreview();
+        // CMU14: opening a preview does not edit the profile.
+        // ReloadPreview();
+        ReloadPreview(false);
+        var gear = _loadoutWindow;
         _loadoutWindow.OnClose += () =>
         {
-            JobOverride = null;
-            ReloadPreview();
+            // CMU14: release the item preview entities when the window closes.
+            // JobOverride = null;
+            // ReloadPreview();
+            _loadoutWindow = null;
+            EndGearPreview(gear);
         };
 
         UpdateJobPriorities();
@@ -137,8 +150,10 @@ public sealed partial class HumanoidProfileEditor
     // Opens the colonist skills window and saves every change to the profile.
     private void OpenColonistSkillEditor(JobPrototype jobProto, RoleLoadout roleLoadout, RoleLoadoutPrototype roleLoadoutProto)
     {
-        _colonistSkillWindow?.Dispose();
-        _colonistSkillWindow = null;
+        // CMU14: share portrait ownership with the regular loadout editor.
+        // _colonistSkillWindow?.Dispose();
+        // _colonistSkillWindow = null;
+        CloseGearWindows();
         var collection = IoCManager.Instance;
 
         if (collection == null || _playerManager.LocalSession == null || Profile == null)
@@ -161,7 +176,8 @@ public sealed partial class HumanoidProfileEditor
         }
 
         _colonistSkillWindow = new ColonistSkillEditorWindow(Profile, roleLoadout, roleLoadoutProto, specialLoadout, specialLoadoutProto, session, collection);
-        _colonistSkillWindow.OpenCenteredLeft();
+        // CMU14: _colonistSkillWindow.OpenCenteredLeft();
+        OpenGearWindow(_colonistSkillWindow);
 
         var concreteKey = LoadoutSystem.GetJobPrototype(jobProto.ID);
 
@@ -214,17 +230,23 @@ public sealed partial class HumanoidProfileEditor
             specialLoadout.SetCustomLoadout(loadoutGroup, new Loadout { Prototype = loadoutProto, CustomColor = color }, _prototypeManager);
             Profile = Profile!.WithLoadout(specialLoadoutProto.ID, specialLoadout);
             _colonistSkillWindow.RefreshLoadouts(Profile, roleLoadout, specialLoadout, session, collection);
+            ReloadPreview(false); // CMU14: show the selected colour on the portrait.
             SetDirty();
         };
 
         _colonistSkillWindow.OnClothingEditorRequested += () => OpenColonistClothingEditor(specialLoadout, specialLoadoutProto, collection);
 
-        ReloadPreview();
+        // CMU14: ReloadPreview();
+        ReloadPreview(false);
+        var skills = _colonistSkillWindow;
         _colonistSkillWindow.OnClose += () =>
         {
             _colonistClothingWindow?.Close();
-            JobOverride = null;
-            ReloadPreview();
+            // CMU14: release the colonist editor and restore the selected uniform.
+            // JobOverride = null;
+            // ReloadPreview();
+            _colonistSkillWindow = null;
+            EndGearPreview(skills);
         };
 
         UpdateJobPriorities();
@@ -240,10 +262,17 @@ public sealed partial class HumanoidProfileEditor
     // Opens the custom clothing window for the special loadout.
     private void OpenColonistClothingEditor(RoleLoadout specialLoadout, RoleLoadoutPrototype specialLoadoutProto, IDependencyCollection collection)
     {
-        _colonistClothingWindow?.Dispose();
+        // CMU14: _colonistClothingWindow?.Dispose();
+        _colonistClothingWindow?.Close();
 
         var window = new ColonistClothingWindow(specialLoadout, specialLoadoutProto, collection);
         _colonistClothingWindow = window;
+        // CMU14: the clothing editor belongs to the active colonist.
+        window.OnClose += () =>
+        {
+            _colonistClothingWindow = null;
+            window.Release();
+        };
 
         window.OnApply += (group, loadout) =>
         {
@@ -278,9 +307,14 @@ public sealed partial class HumanoidProfileEditor
 
     private void RefreshJobSelectorsIfNeeded(int tab)
     {
-        if (!_jobsNeedRefresh || tab is not (InsurgencyTabIndex or ColonyFallTabIndex or DistressSignalTabIndex or ForceOnForceTabIndex))
+        // CMU14: age and height can change on the form without triggering a permissions event.
+        var standards = (Profile?.Age, Profile?.Height);
+        // if (!_jobsNeedRefresh || tab is not (InsurgencyTabIndex or ColonyFallTabIndex or DistressSignalTabIndex or ForceOnForceTabIndex))
+        if ((!_jobsNeedRefresh && _jobStandards == standards) ||
+            tab is not (InsurgencyTabIndex or ColonyFallTabIndex or DistressSignalTabIndex or ForceOnForceTabIndex))
             return;
 
+        _jobStandards = standards; // CMU14
         _jobsNeedRefresh = false;
         // CMU14 end
         foreach (var list in GetGamemodeJobLists())
@@ -303,6 +337,7 @@ public sealed partial class HumanoidProfileEditor
             ("humanoid-profile-editor-job-priority-high-button", (int) JobPriority.High),
         };
 
+        PrepareJobDirectories(items); // CMU14: one persistent filter bar per roster.
         var added = new HashSet<(BoxContainer Target, string Job)>(); // CMU14: a job may belong to several departments.
         foreach (var department in departments)
         {
@@ -399,18 +434,22 @@ public sealed partial class HumanoidProfileEditor
         };
         var jobIcon = _prototypeManager.Index(job.Icon);
         icon.Texture = _sprite.Frame0(jobIcon.Icon);
-        selector.Setup(items, GetJobDisplayName(job), 220, job.LocalizedDescription, icon, job.Guides);
+        // CMU14: selector.Setup(items, GetJobDisplayName(job), 220, job.LocalizedDescription, icon, job.Guides);
+        selector.SetupJob(items, GetJobDisplayName(job), job.LocalizedDescription, icon, job.Guides);
 
         if (!_requirements.IsAllowed(
                 job,
-                (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter,
+                // CMU14: (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter,
+                Profile,
                 out var reason))
         {
-            selector.LockRequirements(reason);
+            // CMU14: selector.LockRequirements(reason);
+            selector.LockJob(reason);
         }
         else if (Profile != null && job.IsSynthetic != Profile.Synthetic && !job.CMUAnyCharacter) // CMU14: Joes that others can unlock take any character
         {
-            selector.LockRequirements(FormattedMessage.FromUnformatted(
+            // CMU14: selector.LockRequirements(FormattedMessage.FromUnformatted(
+            selector.LockJob(FormattedMessage.FromUnformatted(
                 Loc.GetString(job.IsSynthetic
                     ? "humanoid-profile-editor-synthetic-locked-job"
                     : "humanoid-profile-editor-synthetic-locked-job-non-synthetic")));
@@ -445,6 +484,7 @@ public sealed partial class HumanoidProfileEditor
                 SetJobPriority(gamemode, jobId, JobPriority.Medium);
             }
 
+            MarkPreviewJobsDirty(); // CMU14: update the portrait on the same click.
             ReloadPreview();
             UpdateJobPriorities();
             SetDirty();
@@ -527,10 +567,16 @@ public sealed partial class HumanoidProfileEditor
 
         _jobPriorities.Add((gamemode, job.ID, selector));
         jobContainer.AddChild(selector);
-        jobContainer.AddChild(loadoutButton);
-        if (skillsButton != null)
-            jobContainer.AddChild(skillsButton);
-        jobContainer.AddChild(rankButton);
+        // CMU14: keep the rightmost four columns aligned even for colonists with an extra action.
+        // jobContainer.AddChild(loadoutButton);
+        // if (skillsButton != null)
+        //     jobContainer.AddChild(skillsButton);
+        // jobContainer.AddChild(rankButton);
+        selector.AddJobActions(loadoutButton, skillsButton, rankButton);
+        if (_jobDirectories.TryGetValue(target, out var directory))
+            directory.AddRow(category, jobContainer, selector,
+                $"{GetJobDisplayName(job)} {job.LocalizedName} {departmentName} {sectionTitle} {job.ID}",
+                loadoutProto != null, rankEntry != null);
         CrtLobbyTheme.Apply(jobContainer);
         category.AddChild(jobContainer);
     }
@@ -563,6 +609,7 @@ public sealed partial class HumanoidProfileEditor
         {
             Orientation = LayoutOrientation.Vertical,
             Name = key,
+            SeparationOverride = 0, // CMU14: contiguous priority cells.
             ToolTip = Loc.GetString(
                 "humanoid-profile-editor-jobs-amount-in-department-tooltip",
                 ("departmentName", departmentName)),
@@ -573,7 +620,8 @@ public sealed partial class HumanoidProfileEditor
         {
             category.AddChild(new Control
             {
-                MinSize = new Vector2(0, 14),
+                // CMU14: MinSize = new Vector2(0, 14),
+                MinSize = new Vector2(0, 3),
             });
         }
 
@@ -593,7 +641,12 @@ public sealed partial class HumanoidProfileEditor
                 {
                     Text = title,
                     Margin = new Thickness(6f, 0, 0, 0),
-                    StyleClasses = { StyleNano.StyleClassCrtHeading },
+                    // CMU14: a long section title can be read without widening the roster.
+                    // StyleClasses = { StyleNano.StyleClassCrtHeading },
+                    StyleClasses = { "CmuLobbyStrong" },
+                    ClipText = true,
+                    MouseFilter = MouseFilterMode.Stop,
+                    ToolTip = title,
                 },
             },
         });
@@ -852,14 +905,17 @@ public sealed partial class HumanoidProfileEditor
                     250,
                     Loc.GetString(antag.Objective),
                     guides: antag.Guides);
+                selector.FitAntag(); // CMU14: leave room for both opt-in buttons.
                 selector.Select(Profile?.GetAntagPreferencesForGamemode(gamemode).Contains(antag.ID) == true ? 0 : 1);
 
                 if (!_requirements.IsAllowed(
                         antag,
-                        (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter,
+                        // CMU14: (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter,
+                        Profile,
                         out var reason))
                 {
-                    selector.LockRequirements(reason);
+                    // CMU14: selector.LockRequirements(reason);
+                    selector.LockJob(reason);
                     Profile = Profile?.WithGamemodeAntagPreference(gamemode, antag.ID, false);
                     SetDirty();
                 }
@@ -882,6 +938,7 @@ public sealed partial class HumanoidProfileEditor
 
                 _antagPreferences.Add((gamemode, antag.ID, selector));
                 row.AddChild(selector);
+                /* CMU14: antagonist opt-ins have no loadout action. Keep the full width for the requirements.
                 row.AddChild(new Button
                 {
                     Disabled = true,
@@ -889,6 +946,7 @@ public sealed partial class HumanoidProfileEditor
                     HorizontalAlignment = HAlignment.Right,
                     Margin = new Thickness(3f, 0f, 0f, 0f),
                 });
+                */
                 category.AddChild(row);
             }
 
@@ -915,9 +973,18 @@ public sealed partial class HumanoidProfileEditor
             foreach (var (platoonId, rankId) in preferences)
                 Profile = Profile?.WithRankPreference(job.ID, platoonId, rankId);
 
+            ReloadPreview(false); // CMU14: the new chevron is part of the uniform.
             SetDirty();
             _rankPreferenceWindow?.Close();
         };
+        // CMU14: fit the rank selector's native scroll panes on small displays.
+        var viewport = UserInterfaceManager.WindowRoot.Size;
+        if (viewport.X > 16 && viewport.Y > 16)
+        {
+            var limit = viewport - new Vector2(16);
+            _rankPreferenceWindow.MinSize = Vector2.Min(_rankPreferenceWindow.MinSize, limit);
+            _rankPreferenceWindow.SetSize = Vector2.Min(_rankPreferenceWindow.SetSize, limit);
+        }
         _rankPreferenceWindow.OpenCentered();
     }
 
@@ -1050,12 +1117,14 @@ public sealed partial class HumanoidProfileEditor
                 if (!roleTime.Inverted && remainingMinutes > 0)
                 {
                     unlocked = false;
-                    lines.Add($"Requires {remainingMinutes} more min");
+                    // CMU14: lines.Add($"Requires {remainingMinutes} more min");
+                    lines.Add(Loc.GetString("cmu-jobs-rank-more", ("minutes", remainingMinutes)));
                 }
                 else if (roleTime.Inverted && remainingMinutes <= 0)
                 {
                     unlocked = false;
-                    lines.Add($"Requires under {-remainingMinutes} min");
+                    // CMU14: lines.Add($"Requires under {-remainingMinutes} min");
+                    lines.Add(Loc.GetString("cmu-jobs-rank-under", ("minutes", Math.Ceiling(roleTime.Time.TotalMinutes))));
                 }
 
                 continue;

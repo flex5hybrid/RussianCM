@@ -1,6 +1,6 @@
 using System.Numerics;
 using Content.Client.CMU14.Interface;
-using Content.Client.Resources;
+using Content.Client.Stylesheets;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.ResourceManagement;
@@ -19,8 +19,7 @@ public sealed class CmuDesktopBoot : Control
     private const float Duration = 1.95f;
     private readonly IInputManager _input = IoCManager.Resolve<IInputManager>();
     private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
-    private readonly Font _font = IoCManager.Resolve<IResourceCache>()
-        .GetFont("/Fonts/RobotoMono/RobotoMono-Regular.ttf", 16);
+    private readonly Font _font = CmuLobbyFonts.Code(IoCManager.Resolve<IResourceCache>(), 16);
     private TimeSpan? _start;
     private float _age;
     private string[] _lines = [];

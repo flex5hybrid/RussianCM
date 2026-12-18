@@ -16,7 +16,8 @@ namespace Content.Client.CMU14.Lobby;
 public sealed partial class CmuSurfacePlot : Control
 {
     private readonly IResourceCache _cache = IoCManager.Resolve<IResourceCache>();
-    private readonly Font _font;
+    private Font _font;
+    private Font _siteFont;
     private readonly List<UIBox2> _occupied = new();
     private static readonly string[] Letters = ["A", "B", "C", "D", "E", "F", "G", "H"];
     private static readonly string[] Numbers = ["1", "2", "3", "4", "5", "6", "7", "8"];
@@ -59,8 +60,18 @@ public sealed partial class CmuSurfacePlot : Control
     {
         MouseFilter = MouseFilterMode.Stop;
         RectClipContent = true;
-        _font = StyleNano.GetCrtChatFont(_cache, 10);
+        _font = CmuLobbyFonts.Code(_cache, 10);
+        _siteFont = CmuLobbyFonts.Strong(_cache, 12);
         OnResized += Fit;
+    }
+
+    protected override void StylePropertiesChanged()
+    {
+        base.StylePropertiesChanged();
+        _font = StylePropertyDefault("font", _font);
+        _siteFont = StylePropertyDefault("plot-label", _siteFont);
+        _captions.Clear();
+        _pointedLabel = null;
     }
 
     internal bool Load(CmuSurveyModel model)
@@ -338,9 +349,10 @@ public sealed partial class CmuSurfacePlot : Control
 
             void GridIndex(Vector2 corner, string index)
             {
-                var bounds = UIBox2.FromDimensions(corner, new Vector2(14, 17) * scale);
+                var size = h.GetDimensions(_font, index, scale);
+                var bounds = UIBox2.FromDimensions(corner, size + new Vector2(6, 2) * scale);
                 _occupied.Add(bounds);
-                h.DrawRect(bounds, Ink.Void.WithAlpha(0.86f));
+                h.DrawRect(bounds, Ink.Void.WithAlpha(0.96f));
                 h.DrawString(_font, corner + new Vector2(3, 1) * scale, index, scale, bright);
             }
         }

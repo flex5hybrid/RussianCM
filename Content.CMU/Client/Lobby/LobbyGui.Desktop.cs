@@ -78,6 +78,11 @@ public sealed partial class LobbyGui
         OsChatFocus.OnPressed += _ => FocusComms();
         Launcher.OnPressed += _ => OpenTool("programs");
         OsBrand.FontColorOverride = CrtTerminalPalette.Text;
+        OsInput.AddStyleClass("CmuLobbyCode");
+        OsResponse.AddStyleClass("CmuLobbyCode");
+        BridgeRevision.AddStyleClass("CmuLobbyCode");
+        EditorTime.AddStyleClass("CmuLobbyCode");
+        ShipName.AddStyleClass("CmuLobbyStrong");
     }
 
     private Button IconKey(int icon, string title, Action action)
@@ -117,7 +122,7 @@ public sealed partial class LobbyGui
         var title = new Label
         {
             Text = Caption(id), ClipText = true, VAlign = Label.VAlignMode.Center, MouseFilter = MouseFilterMode.Ignore,
-            Margin = new Thickness(45, 0, 4, 0), StyleClasses = { StyleNano.StyleClassCrtHeadingSmall },
+            Margin = new Thickness(45, 0, 4, 0), StyleClasses = { "CmuLobbyStrong" },
         };
         button.AddChild(title);
         var glyph = new CmuOsIcon
@@ -263,9 +268,10 @@ public sealed partial class LobbyGui
                 StyleClasses = { title ? StyleNano.StyleClassCrtHeading : StyleNano.StyleClassCrtButtonLabel },
                 FontColorOverride = title ? CrtTerminalPalette.TextBright : CrtTerminalPalette.Text,
             };
-            var font = StyleNano.GetCrtFont(IoCManager.Resolve<Robust.Client.ResourceManagement.IResourceCache>(), title ? 10 : 8);
-            label.FontOverride = font;
-            label.OnResized += () => label.Text = LobbyCaption.Fit(text, font, label.Width, label.UIScale);
+            var cache = IoCManager.Resolve<Robust.Client.ResourceManagement.IResourceCache>();
+            label.FontOverride = title ? CmuLobbyFonts.Title(cache) :
+                id == "terminal" ? CmuLobbyFonts.Code(cache) : CmuLobbyFonts.Body(cache);
+            label.OnResized += () => label.Text = LobbyCaption.Fit(text, label.FontOverride!, label.Width, label.UIScale);
             body.AddChild(label);
         }
         Button Choice(string text, Action action)
@@ -355,9 +361,13 @@ public sealed partial class LobbyGui
                 Line("status   orbit   map z-1   route   ship   crew");
                 Line("brief    log     reboot");
                 Line(Loc.GetString("cmu-os-complete"));
-                var command = new HistoryLineEdit { PlaceHolder = Loc.GetString("cmu-os-prompt"), MinHeight = 35 };
+                var command = new HistoryLineEdit
+                {
+                    PlaceHolder = Loc.GetString("cmu-os-prompt"), MinHeight = 35,
+                    StyleClasses = { "CmuLobbyCode" },
+                };
                 AttachCompletion(command);
-                var reply = new Label { ClipText = true, StyleClasses = { StyleNano.StyleClassCrtDimText } };
+                var reply = new Label { ClipText = true, StyleClasses = { "CmuLobbyCode" } };
                 command.OnTextEntered += args =>
                 {
                     Navigate(args.Text);
@@ -444,11 +454,16 @@ public sealed partial class LobbyGui
     private void FitProgramRows(float space)
     {
         InlineCommand.Visible = OsResponse.Visible = space >= 580;
-        RadioTitle.Visible = AudioControls.Visible = space >= 410;
+        const int audioAndChrome = 136;
+        const int rows = 12;
+        const int minRowHeight = 20;
+        RadioTitle.Visible = AudioControls.Visible = space >= audioAndChrome + rows * minRowHeight;
         OsStatus.Margin = new Thickness(7, space < 330 ? 2 : 5);
         var compact = space < 580;
         ProgramList.SeparationOverride = compact ? 0 : 2;
-        var height = compact ? Math.Clamp(MathF.Floor((space - (RadioTitle.Visible ? 136 : 60)) / 12), 20, 31) : 31;
+        var height = compact
+            ? Math.Clamp(MathF.Floor((space - (RadioTitle.Visible ? audioAndChrome : 60)) / rows), minRowHeight, 31)
+            : 31;
         foreach (var row in ProgramList.Children)
         {
             if (row is not ContainerButton button)
@@ -533,8 +548,8 @@ public sealed partial class LobbyGui
 
     private void FitTrackName()
     {
-        var font = RadioTitle.Label.FontOverride ??= StyleNano.GetCrtFont(
-            IoCManager.Resolve<Robust.Client.ResourceManagement.IResourceCache>(), 8);
+        var font = RadioTitle.Label.FontOverride ??= CmuLobbyFonts.Strong(
+            IoCManager.Resolve<Robust.Client.ResourceManagement.IResourceCache>());
         RadioTitle.Text = _song.Length == 0 ? Caption("audio") :
             "FM  /  " + LobbyCaption.Fit(_song, font, MenuWidth - 112, UIScale);
     }
