@@ -49,11 +49,11 @@ public static class CmuReadyToggle
 
         button.Text = Loc.GetString(ready ? onKey : offKey);
 
-        // Dark on the lit fill, dim on the inert one. A plain property, so it beats any rule and
+        // Dark on the lit fill, normal text on the inert one. A plain property, so it beats any rule and
         // cannot be lost to the specificity problem above.
         button.Label.FontColorOverride = ready
             ? CrtTerminalPalette.Surface0
-            : CrtTerminalPalette.TextDim;
+            : CrtTerminalPalette.Text;
 
         button.Label.HorizontalExpand = true;
 

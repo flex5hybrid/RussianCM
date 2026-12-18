@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.Shared.Maps;
+using Content.Shared.CMU14.Lobby; // CMU14: public side selections.
 using Content.Shared.GameTicking;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -43,8 +44,12 @@ namespace Content.Server.GameTicking
         {
             var filter = Filter.Empty().AddPlayers(
                 _playerManager.NetworkedSessions.Where(session => session.Channel.IsConnected));
-            RaiseNetworkEvent(GetInfoMsg(), filter);
-            RaiseNetworkEvent(GetRoundStatusMsg(), filter);
+            // CMU14: use the same approved selections for both lobby events.
+            // RaiseNetworkEvent(GetInfoMsg(), filter);
+            // RaiseNetworkEvent(GetRoundStatusMsg(), filter);
+            var info = GetInfoMsg();
+            RaiseNetworkEvent(info, filter);
+            RaiseNetworkEvent(GetRoundStatusMsg(info.Orbit), filter);
         }
 
         private string GetPlanetMapName()
@@ -65,11 +70,15 @@ namespace Content.Server.GameTicking
             return Loc.GetString("game-ticker-no-map-selected-plain");
         }
 
-        private string GetShipMapName()
+        // CMU14: private string GetShipMapName()
+        private string GetShipMapName(LobbyOrbitInfo orbit)
         {
             var shipNames = new List<string>();
-            AddShipMapName(_auRoundSystem.GetSelectedGovforShip(), shipNames);
-            AddShipMapName(_auRoundSystem.GetSelectedOpforShip(), shipNames);
+            // CMU14: a hidden platoon must not advertise its ship in the status bar.
+            // AddShipMapName(_auRoundSystem.GetSelectedGovforShip(), shipNames);
+            // AddShipMapName(_auRoundSystem.GetSelectedOpforShip(), shipNames);
+            AddShipMapName(orbit.Govfor.ShipId, shipNames);
+            AddShipMapName(orbit.Opfor.ShipId, shipNames);
 
             if (shipNames.Count > 0)
                 return string.Join(" / ", shipNames.Distinct());
@@ -101,7 +110,8 @@ namespace Content.Server.GameTicking
                 : text;
         }
 
-        private string GetInfoText()
+        // CMU14: private string GetInfoText()
+        private string GetInfoText(int readyCount, LobbyOrbitInfo orbit)
         {
             var preset = CurrentPreset ?? Preset;
             if (preset == null)
@@ -110,11 +120,15 @@ namespace Content.Server.GameTicking
             }
 
             var playerCount = $"{_playerManager.PlayerCount}";
-            var readyCount = _playerGameStatuses.Values.Count(x => x == PlayerGameStatus.ReadyToPlay);
+            // CMU14: GetInfoMsg filters disconnected sessions before building either view.
+            // var readyCount = _playerGameStatuses.Values.Count(x => x == PlayerGameStatus.ReadyToPlay);
             var planetName = GetPlanetMapName();
 
-            var govforShip = _auRoundSystem.GetSelectedGovforShip();
-            var opforShip = _auRoundSystem.GetSelectedOpforShip();
+            // CMU14: preserve the original ship ID format for localized announcements.
+            // var govforShip = _auRoundSystem.GetSelectedGovforShip();
+            // var opforShip = _auRoundSystem.GetSelectedOpforShip();
+            var govforShip = orbit.Govfor.ShipId;
+            var opforShip = orbit.Opfor.ShipId;
             var govforShipDisplay = !string.IsNullOrWhiteSpace(govforShip) ? govforShip : Loc.GetString("lobby-info-none"); // CMU14: Hardcode localization
             var opforShipDisplay = !string.IsNullOrWhiteSpace(opforShip) ? opforShip : Loc.GetString("lobby-info-none"); // CMU14: Hardcode localization
 
@@ -122,8 +136,11 @@ namespace Content.Server.GameTicking
             var gmTitle = LocalizeOrRaw(displayPreset.ModeTitle);
             var desc = LocalizeOrRaw(displayPreset.Description);
             // CMU14 Hardcode localization Begin: removing hardcode for easy localization in downstreams
-            var govforPlatoon = _platoonSpawnRuleSystem.SelectedGovforPlatoon is { } govforPlatoonProto ? Loc.GetString(govforPlatoonProto.Name) : null;
-            var opforPlatoon = _platoonSpawnRuleSystem.SelectedOpforPlatoon is { } opforPlatoonProto ? Loc.GetString(opforPlatoonProto.Name) : null;
+            // CMU14: use the public platoon names from the same snapshot.
+            // var govforPlatoon = _platoonSpawnRuleSystem.SelectedGovforPlatoon is { } govforPlatoonProto ? Loc.GetString(govforPlatoonProto.Name) : null;
+            // var opforPlatoon = _platoonSpawnRuleSystem.SelectedOpforPlatoon is { } opforPlatoonProto ? Loc.GetString(opforPlatoonProto.Name) : null;
+            var govforPlatoon = orbit.Govfor.PlatoonName;
+            var opforPlatoon = orbit.Opfor.PlatoonName;
             var govforPlatoonDisplay = !string.IsNullOrWhiteSpace(govforPlatoon) ? govforPlatoon : Loc.GetString("lobby-info-none");
             var opforPlatoonDisplay = !string.IsNullOrWhiteSpace(opforPlatoon) ? opforPlatoon : Loc.GetString("lobby-info-none");
             // CMU14 End
@@ -148,12 +165,14 @@ namespace Content.Server.GameTicking
         ///     Structured round info for the lobby table. Order matters: these are laid out two
         ///     columns per row, each heading with its value directly underneath.
         /// </summary>
-        private List<LobbyRoundInfoField> GetRoundInfoFields()
+        // CMU14: private List<LobbyRoundInfoField> GetRoundInfoFields()
+        private List<LobbyRoundInfoField> GetRoundInfoFields(int readyCount, LobbyOrbitInfo orbit)
         {
             const string govforColor = "#007EE7";
             const string opforColor = "#FF2000";
 
-            var preset = CurrentPreset ?? Preset;
+            // CMU14: var preset = CurrentPreset ?? Preset;
+            var preset = Decoy ?? CurrentPreset ?? Preset;
             if (preset == null)
                 return new List<LobbyRoundInfoField>();
 
@@ -168,14 +187,19 @@ namespace Content.Server.GameTicking
             {
                 new(Loc.GetString("lobby-info-planet"), Display(GetPlanetMapName())),
                 new(Loc.GetString("lobby-info-gamemode"), Display(LocalizeOrRaw(preset.ModeTitle))),
-                new(Loc.GetString("lobby-info-govfor-ship"), Display(_auRoundSystem.GetSelectedGovforShip()), govforColor),
-                new(Loc.GetString("lobby-info-opfor-ship"), Display(_auRoundSystem.GetSelectedOpforShip()), opforColor),
-                new(Loc.GetString("lobby-info-govfor-platoon"), Display(_platoonSpawnRuleSystem.SelectedGovforPlatoon is { } govforPlatoonInfo ? Loc.GetString(govforPlatoonInfo.Name) : null), govforColor), // CMU14: Hardcode localization
-                new(Loc.GetString("lobby-info-opfor-platoon"), Display(_platoonSpawnRuleSystem.SelectedOpforPlatoon is { } opforPlatoonInfo ? Loc.GetString(opforPlatoonInfo.Name) : null), opforColor), // CMU14: Hardcode localization
+                // CMU14: do not bypass the public side projection in the round table.
+                // new(Loc.GetString("lobby-info-govfor-ship"), Display(_auRoundSystem.GetSelectedGovforShip()), govforColor),
+                // new(Loc.GetString("lobby-info-opfor-ship"), Display(_auRoundSystem.GetSelectedOpforShip()), opforColor),
+                // new(Loc.GetString("lobby-info-govfor-platoon"), Display(_platoonSpawnRuleSystem.SelectedGovforPlatoon is { } govforPlatoonInfo ? Loc.GetString(govforPlatoonInfo.Name) : null), govforColor), // CMU14: Hardcode localization
+                // new(Loc.GetString("lobby-info-opfor-platoon"), Display(_platoonSpawnRuleSystem.SelectedOpforPlatoon is { } opforPlatoonInfo ? Loc.GetString(opforPlatoonInfo.Name) : null), opforColor), // CMU14: Hardcode localization
+                new(Loc.GetString("lobby-info-govfor-ship"), Display(orbit.Govfor.ShipId), govforColor),
+                new(Loc.GetString("lobby-info-opfor-ship"), Display(orbit.Opfor.ShipId), opforColor),
+                new(Loc.GetString("lobby-info-govfor-platoon"), Display(orbit.Govfor.PlatoonName), govforColor),
+                new(Loc.GetString("lobby-info-opfor-platoon"), Display(orbit.Opfor.PlatoonName), opforColor),
                 new(Loc.GetString("lobby-info-players"), Loc.GetString(
                     "lobby-info-players-value",
                     ("count", _playerManager.PlayerCount),
-                    ("ready", _playerGameStatuses.Values.Count(x => x == PlayerGameStatus.ReadyToPlay)))),
+                    ("ready", readyCount))), // CMU14: count connected players only.
             };
         }
 
@@ -201,19 +225,34 @@ namespace Content.Server.GameTicking
 
         private TickerLobbyInfoEvent GetInfoMsg()
         {
-            return new (GetInfoText(), GetRoundInfoFields(), GetLobbyLineup());
+            // CMU14 Lobby snapshot Begin: retained statuses can outlive a connection.
+            var readyCount = 0;
+            foreach (var session in _playerManager.NetworkedSessions)
+            {
+                if (session.Status == Robust.Shared.Enums.SessionStatus.InGame && session.Channel.IsConnected &&
+                    _playerGameStatuses.GetValueOrDefault(session.UserId) == PlayerGameStatus.ReadyToPlay)
+                    readyCount++;
+            }
+
+            // return new (GetInfoText(), GetRoundInfoFields(), GetLobbyLineup());
+            var orbit = GetLobbyOrbit();
+            return new (GetInfoText(readyCount, orbit), GetRoundInfoFields(readyCount, orbit), GetLobbyLineup(), orbit);
+            // CMU14 End
         }
 
-        private TickerRoundStatusEvent GetRoundStatusMsg()
+        // CMU14: private TickerRoundStatusEvent GetRoundStatusMsg()
+        private TickerRoundStatusEvent GetRoundStatusMsg(LobbyOrbitInfo? orbit = null)
         {
-            var preset = CurrentPreset ?? Preset;
+            // CMU14: var preset = CurrentPreset ?? Preset;
+            var preset = Decoy ?? CurrentPreset ?? Preset;
             var gamemodeTitle = preset != null
                 ? LocalizeOrRaw(preset.ModeTitle)
                 : Loc.GetString("ui-escape-status-unknown");
 
             return new TickerRoundStatusEvent(
                 GetPlanetMapName(),
-                GetShipMapName(),
+                // CMU14: GetShipMapName(),
+                GetShipMapName(orbit ?? GetLobbyOrbit()),
                 RoundId,
                 _playerManager.PlayerCount,
                 gamemodeTitle,

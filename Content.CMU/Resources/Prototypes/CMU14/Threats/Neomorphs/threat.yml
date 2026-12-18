@@ -1,6 +1,7 @@
 
 - type: threat
   id: NeomorphsThreat
+  voteEnabled: false
   xenofauna: true # non-humanoid threat life; EW Joe xenofauna directives
   voteCooldownGroup: Neomorphs
   lorePrimer: AU14PrimerThreatNeomorphs
@@ -29,6 +30,7 @@
 
 - type: threat
   id: NeomorphsThreatCF
+  voteEnabled: false
   xenofauna: true # non-humanoid threat life; EW Joe xenofauna directives
   voteCooldownGroup: Neomorphs
   lorePrimer: AU14PrimerThreatNeomorphs

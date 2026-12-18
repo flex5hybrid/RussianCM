@@ -1,0 +1,16 @@
+cmu-jobs-search = Поиск должности
+cmu-jobs-search-tip = Введите название должности или подразделения
+cmu-jobs-reset = Сбросить
+cmu-jobs-heading = Должность
+cmu-jobs-empty = Совпадений нет
+cmu-jobs-filter-all = Все
+cmu-jobs-filter-available = Доступные
+cmu-jobs-filter-selected = Выбранные
+cmu-jobs-filter-locked = Закрытые
+cmu-jobs-filter-gear = Снаряжение
+cmu-jobs-filter-rank = Звания
+cmu-jobs-no-gear = У этой должности нет настраиваемого снаряжения.
+cmu-jobs-no-rank = Для этой должности нельзя выбрать звание.
+cmu-jobs-rank-more = Осталось отыграть { $minutes } мин.
+cmu-jobs-rank-under = Нужно отыграть меньше { $minutes } мин.
+cmu-jobs-high-tip = Если выбрать другую должность с высоким приоритетом, у прежней он станет средним. В каждом режиме свой выбор.

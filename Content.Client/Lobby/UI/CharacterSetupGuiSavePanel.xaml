@@ -1,10 +1,17 @@
+<!-- CMU14 Personnel Begin: explain which operation will replace the pending draft. -->
 <DefaultWindow xmlns="https://spacestation14.io"
-            Title="{Loc 'character-setup-gui-save-panel-title'}"
-            Resizable="False">
-
-    <BoxContainer Orientation="Horizontal" SeparationOverride="4" MinSize="200 40">
-        <Button Name="SaveButton" Access="Public" Text="{Loc 'character-setup-gui-save-panel-save'}" StyleClasses="ButtonBig"/>
-        <Button Name="NoSaveButton" Access="Public" Text="{Loc 'character-setup-gui-save-panel-nosave'}" StyleClasses="ButtonBig"/>
-        <Button Name="CancelButton" Access="Public" Text="{Loc 'character-setup-gui-save-panel-cancel'}" StyleClasses="ButtonBig"/>
+               Title="{Loc 'character-setup-gui-save-panel-title'}"
+               Resizable="False">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="10" MinWidth="340" MaxWidth="470">
+        <PanelContainer StyleClasses="CmuFileHold">
+            <Label Text="{Loc 'cmu-detail-confirm'}" StyleClasses="CmuFileHeading" HorizontalExpand="True"/>
+        </PanelContainer>
+        <RichTextLabel Name="Prompt" Access="Public" StyleClasses="CmuLobbyProse"/>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="5" MinHeight="32">
+            <Button Name="SaveButton" StyleClasses="CmuFileCommit" Access="Public" Text="{Loc 'cmu-files-save'}" HorizontalExpand="True" MuteSounds="True"/>
+            <Button Name="NoSaveButton" StyleClasses="CmuFileCancel" Access="Public" Text="{Loc 'character-setup-gui-save-panel-nosave'}" HorizontalExpand="True" MuteSounds="True"/>
+            <Button Name="CancelButton" Access="Public" Text="{Loc 'character-setup-gui-save-panel-cancel'}" HorizontalExpand="True"/>
+        </BoxContainer>
     </BoxContainer>
 </DefaultWindow>
+<!-- CMU14 End -->

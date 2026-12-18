@@ -1,0 +1,40 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              Orientation="Vertical" Margin="13 10" SeparationOverride="7" VerticalExpand="True">
+    <BoxContainer Name="Summary" Orientation="Horizontal" SeparationOverride="14" MinHeight="62">
+        <PanelContainer Name="Seal" StyleClasses="CrtInsetPanel" SetWidth="64"/>
+        <BoxContainer Orientation="Vertical" VerticalAlignment="Center" HorizontalExpand="True">
+            <Label Text="{Loc 'cmu-service-operator'}" ClipText="True" StyleClasses="CrtHeadingSmall"/>
+            <Label Name="OperatorName" ClipText="True" StyleClasses="CmuLobbyStrong"/>
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical" VerticalAlignment="Center" HorizontalExpand="True">
+            <Label Text="{Loc 'cmu-service-total'}" ClipText="True" StyleClasses="CrtHeadingSmall"/>
+            <Label Name="Overall" ClipText="True" StyleClasses="CmuLobbyCode"/>
+        </BoxContainer>
+        <BoxContainer Name="Daily" Orientation="Vertical" VerticalAlignment="Center" HorizontalExpand="True">
+            <Label Text="{Loc 'cmu-service-today'}" ClipText="True" StyleClasses="CrtHeadingSmall"/>
+            <Label Name="Today" ClipText="True" StyleClasses="CmuLobbyCode"/>
+        </BoxContainer>
+    </BoxContainer>
+    <PanelContainer StyleClasses="CrtDivider"/>
+    <BoxContainer Orientation="Horizontal" SeparationOverride="5">
+        <Button Name="TimePage" Text="{Loc 'cmu-service-roles'}" ToggleMode="True" HorizontalExpand="True" ClipText="True" MinHeight="32" StyleClasses="CrtCommandCell"/>
+        <Button Name="CertPage" Text="{Loc 'cmu-service-cert'}" ToggleMode="True" HorizontalExpand="True" ClipText="True" MinHeight="32" StyleClasses="CrtCommandCell"/>
+        <Button Name="InPage" Text="{Loc 'cmu-os-awards-received'}" ToggleMode="True" HorizontalExpand="True" ClipText="True" MinHeight="32" StyleClasses="CrtCommandCell"/>
+        <Button Name="OutPage" Text="{Loc 'cmu-os-awards-given'}" ToggleMode="True" HorizontalExpand="True" ClipText="True" MinHeight="32" StyleClasses="CrtCommandCell"/>
+    </BoxContainer>
+    <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+        <LineEdit Name="IndexSearch" HorizontalExpand="True" PlaceHolder="{Loc 'cmu-service-find'}" StyleClasses="CrtLineEdit" MinHeight="31"/>
+        <Label Name="Matches" StyleClasses="CmuLobbyCode" VAlign="Center"/>
+        <Button Name="ClearSearch" Text="{Loc 'cmu-service-reset'}" StyleClasses="CrtCommandCell" MinHeight="31"/>
+    </BoxContainer>
+    <Label Name="RecordHint" StyleClasses="CmuLobbyBody" ClipText="True"/>
+    <PanelContainer VerticalExpand="True" StyleClasses="CrtInsetPanel">
+        <ScrollContainer Name="Paper" VerticalExpand="True" HScrollEnabled="False">
+            <BoxContainer Name="Entries" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="3" Margin="4 4 6 4"/>
+        </ScrollContainer>
+    </PanelContainer>
+    <BoxContainer Name="Actions" Orientation="Horizontal" SeparationOverride="6">
+        <Button Name="Details" HorizontalExpand="True" ClipText="True" MinHeight="36" StyleClasses="CrtCommandCell"/>
+        <Button Name="Account" HorizontalExpand="True" ClipText="True" MinHeight="36" StyleClasses="CrtCommandCell"/>
+    </BoxContainer>
+</BoxContainer>

@@ -126,6 +126,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
         {
             // CMU14: leave the world visible behind alert icons and cooldowns.
             // HudSurface.Draw(handle, UIBox2.FromDimensions(Vector2.Zero, PixelSize), UIScale);
+            CmuHudReadout.Alert(this, handle); // CMU14: mark the hit area below the original icon.
             base.Draw(handle);
         }
 

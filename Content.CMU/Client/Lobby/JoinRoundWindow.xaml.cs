@@ -68,7 +68,11 @@ public sealed partial class JoinRoundWindow : DefaultWindow
     private readonly CmuChoiceCard _other;
     private readonly CmuChoiceCard _hunt;
     public Button JoinHuntButton => _hunt.Button;
-    public void SetHuntVisible(bool visible) => _hunt.Visible = visible;
+    public void SetHuntVisible(bool visible)
+    {
+        _hunt.Visible = visible;
+        RefreshChannels();
+    }
 
     public JoinRoundWindow()
     {
@@ -86,9 +90,20 @@ public sealed partial class JoinRoundWindow : DefaultWindow
 
         _hunt = AddCard("rmc-lobby-join-hunt", "cmu-lobby-join-hunt-desc", GovforPalette, buttonOnLeft: true);
         _hunt.Visible = false;
+        AddChannels();
+    }
 
+    public void SetLateJoinClosed(bool closed)
+    {
+        LateJoinNotice.Visible = closed;
+        RefreshChannels();
+    }
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
         ApplyCrtPalette();
-
+        SubscribeChannels();
         _cfg.OnValueChanged(CCVars.CrtUiEnabled, OnCrtUiEnabledChanged);
         _cfg.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
     }
@@ -105,13 +120,12 @@ public sealed partial class JoinRoundWindow : DefaultWindow
         return card;
     }
 
-    [Obsolete("Controls should only be removed from UI tree instead of being disposed")]
-    protected override void Dispose(bool disposing)
+    protected override void ExitedTree()
     {
-        base.Dispose(disposing);
-
+        UnsubscribeChannels();
         _cfg.UnsubValueChanged(CCVars.CrtUiEnabled, OnCrtUiEnabledChanged);
         _cfg.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
+        base.ExitedTree();
     }
 
     private void OnCrtUiEnabledChanged(bool _)
@@ -136,5 +150,6 @@ public sealed partial class JoinRoundWindow : DefaultWindow
         _opfor.ApplyPalette();
         _other.ApplyPalette();
         _hunt.ApplyPalette();
+        ShowChannels();
     }
 }

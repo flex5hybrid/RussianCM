@@ -1,0 +1,11 @@
+cmu-orbit-rescan = Scan
+cmu-orbit-tooltip = Repeat target acquisition and survey
+cmu-orbit-track = TRACKING
+cmu-orbit-break = CONTACT LOST
+cmu-orbit-search = ACQUIRING
+cmu-orbit-survey = SCANNING
+cmu-orbit-lock = TARGET LOCKED
+cmu-orbit-relay = RELAY
+cmu-orbit-sim = CALIBRATION  /  SIMULATION
+cmu-orbit-stop = LMB  /  RETURN TO MONITOR
+cmu-orbit-training = Right-click to calibrate the orbital display

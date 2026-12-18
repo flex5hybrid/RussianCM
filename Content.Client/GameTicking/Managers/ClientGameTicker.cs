@@ -35,6 +35,7 @@ namespace Content.Client.GameTicking.Managers
         [ViewVariables] public ProtoId<LobbyBackgroundPrototype>? LobbyBackground { get; private set; }
         [ViewVariables] public bool DisallowedLateJoin { get; private set; }
         [ViewVariables] public string? ServerInfoBlob { get; private set; }
+        public Content.Shared.CMU14.Lobby.LobbyOrbitInfo LobbyOrbit { get; private set; } = new(); // CMU14
         public IReadOnlyList<Content.Shared.CMU14.Lobby.LobbyLineupEntry> LobbyLineup { get; private set; } = Array.Empty<Content.Shared.CMU14.Lobby.LobbyLineupEntry>();
         [ViewVariables] public IReadOnlyList<LobbyRoundInfoField> ServerRoundInfo { get; private set; } = Array.Empty<LobbyRoundInfoField>();
         [ViewVariables] public TimeSpan StartTime { get; private set; }
@@ -133,6 +134,7 @@ namespace Content.Client.GameTicking.Managers
 
         private void JoinLobby(TickerJoinLobbyEvent message)
         {
+            LobbyOrbit = new(); // CMU14: the new lobby snapshot follows the join event.
             _stateManager.RequestStateChange<LobbyState>();
         }
 
@@ -161,6 +163,7 @@ namespace Content.Client.GameTicking.Managers
             ServerInfoBlob = message.TextBlob;
             ServerRoundInfo = message.RoundInfo;
             LobbyLineup = message.Lineup;
+            LobbyOrbit = message.Orbit; // CMU14: refresh both panels before InfoBlobUpdated.
 
             InfoBlobUpdated?.Invoke();
         }

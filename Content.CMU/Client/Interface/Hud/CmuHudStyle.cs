@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.Administration.UI.CustomControls;
+using Content.Client.CMU14.Lobby;
 using Content.Client.MainMenu.UI;
 using Content.Client.Resources;
 using Content.Client.Stylesheets;
@@ -32,21 +33,11 @@ public static partial class CmuHudStyle
 
     // Read the existing UI setup palette at use time, including its unsaved preview.
     // Static slot styleboxes must not retain the colour selected when they were constructed.
-    public static Color SurfaceColor => StyleNano.CrtUiEnabled
-        ? Color.InterpolateBetween(Color.FromHex("#050C10"), CrtTerminalPalette.Surface0, 0.35f)
-        : CrtTerminalPalette.Surface0;
-    public static Color InsetColor => StyleNano.CrtUiEnabled
-        ? Color.InterpolateBetween(Color.FromHex("#03070A"), CrtTerminalPalette.Void, 0.25f)
-        : CrtTerminalPalette.Void;
-    public static Color HeaderColor => StyleNano.CrtUiEnabled
-        ? Color.InterpolateBetween(SurfaceColor, CrtTerminalPalette.Accent, 0.075f)
-        : CrtTerminalPalette.Surface3;
-    public static Color HoverColor => StyleNano.CrtUiEnabled
-        ? Color.InterpolateBetween(SurfaceColor, CrtTerminalPalette.Accent, 0.14f)
-        : CrtTerminalPalette.Surface2;
-    public static Color EdgeColor => StyleNano.CrtUiEnabled
-        ? Color.InterpolateBetween(SurfaceColor, CrtTerminalPalette.Text, 0.42f)
-        : CrtTerminalPalette.Line;
+    public static Color SurfaceColor => CrtTerminalPalette.Surface0;
+    public static Color InsetColor => CrtTerminalPalette.Void;
+    public static Color HeaderColor => CrtTerminalPalette.Surface3;
+    public static Color HoverColor => CrtTerminalPalette.Surface4;
+    public static Color EdgeColor => CrtTerminalPalette.Line;
     public static Color TextColor => CrtTerminalPalette.TextBright;
     public static Color MutedColor => CrtTerminalPalette.TextDim;
     public static Color SelectionColor => CrtTerminalPalette.Accent;
@@ -73,18 +64,18 @@ public static partial class CmuHudStyle
         var hover = Box(CmuHudTone.Hover, padding: 7);
         var selected = Box(CmuHudTone.Selected, selected: true, padding: 7);
         var disabled = Box(CmuHudTone.Inset, padding: 7);
-        var menu = Box(padding: 3);
-        menu.OutlineOnly = true;
+        var menu = Box(CmuHudTone.Inset, padding: 3);
+        menu.Opacity = 0.82f;
         var menuHover = Box(CmuHudTone.Hover, padding: 3);
-        menuHover.Opacity = 0.15f;
+        menuHover.Opacity = 0.95f;
         var menuSelected = Box(CmuHudTone.Selected, selected: true, padding: 3);
         var selection = new CmuHudStyleBox { Selected = true, OutlineOnly = true };
-        var headingFont = StyleNano.CrtUiEnabled ? StyleNano.GetCrtFont(cache, 8) : cache.NotoStack("Bold", 12);
-        var bodyFont = StyleNano.CrtUiEnabled ? StyleNano.GetCrtFont(cache, 8) : cache.NotoStack(size: 12);
+        var headingFont = CmuLobbyFonts.Title(cache, 9);
+        var bodyFont = CmuLobbyFonts.Strong(cache, 12);
         var command = Box(CmuHudTone.Inset, padding: 7);
         var commandHover = Box(CmuHudTone.Hover, padding: 7);
         var commandSelected = Box(CmuHudTone.Selected, selected: true, padding: 7);
-        return BuildWindowRules(cache).Concat(BuildContextMenuRules(cache)).Concat(BuildExamineRules(cache))
+        var rules = BuildWindowRules(cache).Concat(BuildContextMenuRules(cache)).Concat(BuildExamineRules(cache))
             .Concat(new StyleRule[]
         {
             Element<PanelContainer>().Class(Surface).Prop(PanelContainer.StylePropertyPanel, Box()),
@@ -124,7 +115,32 @@ public static partial class CmuHudStyle
                 .Child(Element<Label>()).Prop(Label.StylePropertyFontColor, InverseTextColor),
             Child().Parent(Element<Button>().Class(ButtonClass).Pseudo(ContainerButton.StylePseudoClassPressed))
                 .Child(Element<Label>()).Prop(Label.StylePropertyFontColor, InverseTextColor),
-        }).ToArray();
+        }).ToList();
+
+        var title = CmuLobbyFonts.Title(cache);
+        CmuLobbyFonts.AddRules(rules, cache, title);
+        CmuLobbyDialogStyles.AddFields(rules);
+        CmuLobbyDialogStyles.AddTitleBars(rules, title);
+        // Menu glyphs supply their own modulate and must not be tinted twice.
+        rules.Add(Element<Label>().Class(MenuButton.StyleClassLabelTopButton)
+            .Prop(Label.StylePropertyFont, CmuLobbyFonts.Code(cache, 10))
+            .Prop(Label.StylePropertyFontColor, Color.White));
+        rules.Add(Child().Parent(Element<ActionButton>()).Child(Element<Label>())
+            .Prop(Label.StylePropertyFont, CmuLobbyFonts.Code(cache, 9)));
+        // A vote or a floating panel can share the stock close-button class.
+        // Restrict inverse ink to actual title rows.
+        foreach (var mode in new[] { ContainerButton.StylePseudoClassNormal,
+                     ContainerButton.StylePseudoClassHover, ContainerButton.StylePseudoClassPressed })
+        {
+            var tint = mode == ContainerButton.StylePseudoClassNormal ? InverseTextColor : HoverColor;
+            rules.Add(Child().Parent(Child().Parent(Element<PanelContainer>().Class(DefaultWindow.StyleClassWindowHeader))
+                    .Child(Element<BoxContainer>()))
+                .Child(Element<TextureButton>().Class(DefaultWindow.StyleClassWindowCloseButton).Pseudo(mode))
+                .Prop(Control.StylePropertyModulateSelf, tint));
+            rules.Add(Child().Parent(Element<BoxContainer>().Class("CmuTitleActions"))
+                .Child(Element<TextureButton>().Pseudo(mode)).Prop(Control.StylePropertyModulateSelf, tint));
+        }
+        return rules.ToArray();
     }
 
     // Native menus must participate in UI setup too. Class-based rules also cover controls
@@ -134,7 +150,7 @@ public static partial class CmuHudStyle
         if (!StyleNano.CrtUiEnabled)
             yield break;
 
-        var font = StyleNano.GetCrtFont(cache, 8);
+        var font = CmuLobbyFonts.Strong(cache, 12);
         // FancyWindow, changelog and many embedded menus use these native backing classes.
         // Their opaque fills must carry the material themselves, rather than hide a parent pass.
         yield return Element<PanelContainer>().Class(StyleClass.BackgroundPanel)
@@ -145,14 +161,6 @@ public static partial class CmuHudStyle
             {
                 BackgroundColor = SurfaceColor, BorderColor = EdgeColor, BorderThickness = new Thickness(2),
             }).Prop(Control.StylePropertyModulateSelf, Color.White);
-        foreach (var heading in new[] { "WindowHeadingBackground", "WindowHeadingBackgroundLight" })
-        {
-            yield return Element<PanelContainer>().Class(heading)
-                .Prop(PanelContainer.StylePropertyPanel, new CmuCrtFillStyleBox { BackgroundColor = HeaderColor })
-                .Prop(Control.StylePropertyModulateSelf, Color.White);
-        }
-        yield return Element<Label>().Class("FancyWindowTitle")
-            .Prop(Label.StylePropertyFont, font).Prop(Label.StylePropertyFontColor, TextColor);
         yield return Element<PanelContainer>().Class(StyleClass.BackgroundPanel).Class(MainMenuPanel)
             .Prop(PanelContainer.StylePropertyPanel, Box(padding: 12))
             .Prop(Control.StylePropertyModulateSelf, Color.White);
@@ -163,11 +171,6 @@ public static partial class CmuHudStyle
             .Parent(Element<Button>().Identifier(MainMenuControl.StyleIdentifierMainMenu).Class(ContainerButton.StyleClassButton))
             .Child(Element<Label>())
             .Prop(Label.StylePropertyFont, StyleNano.GetCrtFont(cache, 10));
-        yield return Element<TabContainer>()
-            .Prop(TabContainer.stylePropertyTabFontColor, TextColor)
-            .Prop(TabContainer.StylePropertyTabFontColorInactive, MutedColor)
-            .Prop("font", font);
-
         yield return Element<HSeparator>().Prop(HSeparator.StylePropertyColor, EdgeColor);
         foreach (var state in new[]
         {
@@ -186,9 +189,6 @@ public static partial class CmuHudStyle
             .Parent(Child().Parent(Element<Button>().Class(Command).Pseudo(ContainerButton.StylePseudoClassPressed))
                 .Child(Element<BoxContainer>()))
             .Child(Element<RichTextLabel>().Class(Body)).Prop(Label.StylePropertyFontColor, InverseTextColor);
-        yield return Element<LineEdit>()
-            .Prop(LineEdit.StylePropertyStyleBox, Box(CmuHudTone.Inset, padding: 4))
-            .Prop("font", font).Prop("font-color", TextColor);
         yield return Element<LineEdit>().Pseudo(LineEdit.StylePseudoClassPlaceholder)
             .Prop("font-color", MutedColor);
         yield return Element<ScrollBar>()
@@ -202,14 +202,18 @@ public static partial class CmuHudStyle
             .Prop(Control.StylePropertyModulateSelf, Color.White);
         yield return Element<PanelContainer>().Class(DefaultWindow.StyleClassWindowPanel)
             .Prop(PanelContainer.StylePropertyPanel, Box(padding: 1));
-        yield return Element<PanelContainer>().Class(DefaultWindow.StyleClassWindowHeader)
-            .Prop(PanelContainer.StylePropertyPanel, Box(CmuHudTone.Header, padding: 4));
-        yield return Element<Label>().Class(DefaultWindow.StyleClassWindowTitle)
-            .Prop(Label.StylePropertyFont, font).Prop(Label.StylePropertyFontColor, TextColor);
         yield return Element<TextureButton>().Class(DefaultWindow.StyleClassWindowCloseButton)
             .Prop(Control.StylePropertyModulateSelf, MutedColor);
         yield return Child().Parent(Element<Button>()).Child(Element<Label>())
             .Prop(Label.StylePropertyFont, font).Prop(Label.StylePropertyFontColor, TextColor);
+    }
+
+    // Install the generic button family before the CRT classes. Otherwise a
+    // generic hover selector can replace a command cell's resting padding.
+    public static IEnumerable<StyleRule> BuildButtonRules()
+    {
+        if (!StyleNano.CrtUiEnabled)
+            yield break;
 
         foreach (var shape in new[] { "", StyleNano.ButtonOpenLeft, StyleNano.ButtonOpenRight, StyleNano.ButtonOpenBoth, StyleClass.ButtonSquare })
         foreach (var semantic in new[] { "", StyleNano.ButtonCaution, "positive" })
@@ -232,7 +236,8 @@ public static partial class CmuHudStyle
                 pressed = pressed.Class(shape);
                 disabled = disabled.Class(shape);
             }
-            yield return normal.Prop(ContainerButton.StylePropertyStyleBox, Box(padding: 7))
+            yield return normal.Pseudo(ContainerButton.StylePseudoClassNormal)
+                .Prop(ContainerButton.StylePropertyStyleBox, Box(padding: 7))
                 .Prop(Control.StylePropertyModulateSelf, Color.White);
             yield return hover.Pseudo(ContainerButton.StylePseudoClassHover)
                 .Prop(ContainerButton.StylePropertyStyleBox, Box(CmuHudTone.Hover, padding: 7))

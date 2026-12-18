@@ -154,7 +154,14 @@ public sealed class ChatLogPanel : PanelContainer
         // Keep the player's requested offset during wheel/drag input; use a message anchor only
         // for passive reflow (resizing, font changes and incoming messages).
         var anchored = Math.Clamp(_scrollInputPending ? input : _rows.AnchoredScroll, 0, maximum);
-        _scrollInputPending = false;
+        // CMU14: a second batch of wrapped rows may still move the anchor by a whole
+        // wheel step. Do not reapply this stale anchor on the next layout pass.
+        // Once it agrees with the requested position, passive resizing can anchor again.
+        _scrollInputPending = _scrollInputPending && !_followingBottom && maximum > 0
+            && MathF.Abs(_rows.AnchoredScroll - anchored) > 0.01f;
+        if (_scrollInputPending)
+            _rows.InvalidateMeasure();
+        // CMU14 end
         var target = _scrollBar.ValueTarget;
         _updatingGeometry = true;
         try

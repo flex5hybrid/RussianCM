@@ -39,6 +39,7 @@ public sealed partial class CommendationsManager : IPostInjectInit
 
         _commendationsGiven.Clear();
         _commendationsGiven.AddRange(message.CommendationsGiven.OrderByDescending(c => c.Round));
+        ArchiveUpdated?.Invoke(); // CMU14: refresh the local service index after both lists are complete.
     }
 
     private void BuildMedalsInfo()

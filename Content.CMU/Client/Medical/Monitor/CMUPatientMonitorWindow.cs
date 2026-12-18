@@ -1,3 +1,4 @@
+using Content.Client.Stylesheets;
 using System.Numerics;
 using Content.Shared.CMU14.Medical.Anatomy.Organs;
 using Content.Client.CMU14.Temperature;
@@ -7,6 +8,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
+using Ink = Content.Client.CMU14.Interface.CrtTerminalPalette;
 
 namespace Content.Client.CMU14.Medical.Monitor;
 
@@ -16,9 +18,9 @@ namespace Content.Client.CMU14.Medical.Monitor;
 /// </summary>
 public sealed class CMUPatientMonitorWindow : DefaultWindow
 {
-    private static readonly Color Casing = Color.FromHex("#35383B");
-    private static readonly Color CasingDark = Color.FromHex("#232527");
-    private static readonly Color Screen = Color.FromHex("#050807");
+    private static Color Casing => StyleNano.CrtUiEnabled ? Ink.Surface2 : Color.FromHex("#35383B");
+    private static Color CasingDark => StyleNano.CrtUiEnabled ? Ink.Surface0 : Color.FromHex("#232527");
+    private static Color Screen => StyleNano.CrtUiEnabled ? Ink.Void : Color.FromHex("#050807");
     private static readonly Color EcgColor = Color.FromHex("#3CFF6B");
     private static readonly Color SpO2Color = Color.FromHex("#3CD8FF");
     private static readonly Color Co2Color = Color.FromHex("#FFE14A");
@@ -26,7 +28,7 @@ public sealed class CMUPatientMonitorWindow : DefaultWindow
     private static readonly Color TempColor = Color.FromHex("#FF9FE5");
     private static readonly Color AlarmRed = Color.FromHex("#FF3B30");
     private static readonly Color AlarmYellow = Color.FromHex("#FFC300");
-    private static readonly Color Dim = Color.FromHex("#8A9A90");
+    private static Color Dim => StyleNano.CrtUiEnabled ? Ink.TextDim : Color.FromHex("#8A9A90");
     private static readonly Color ShockOrange = Color.FromHex("#FF8A3D");
 
     public event Action<bool>? OnEnergy;

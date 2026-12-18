@@ -282,6 +282,7 @@ namespace Content.Server.CMU14.Round
             _selectedPreset = null;
             _selectedPlanet = null;
             _selectedPlanetId = null;
+            _entityManager.System<PlatoonSpawnRuleSystem>().ClearLobbyPlatoons();
             _state.SelectedThreat = null;
             _state.ResetDistressSignalThirdPartyLock();
             _selectedThirdParties.Clear();
@@ -1286,7 +1287,11 @@ namespace Content.Server.CMU14.Round
 
         public void StartVoteSequence(Action? onFinished = null)
         {
+            var previousPlanet = _selectedPlanet;
             StartKabanVoteSequence(onFinished); // CMU14
+            // Publish an empty planet during a new ballot even if the old lobby stays open.
+            if (previousPlanet != null && _selectedPlanet == null)
+                _gameTicker.UpdateInfoText();
         }
 
         /// <summary>
@@ -1351,15 +1356,9 @@ namespace Content.Server.CMU14.Round
                 _entityManager.AddComponent<TacticalMapComponent>(map);
         }
 
-        public void SetOpfor(string opfor)
-        {
-            _selectedOpforShip = opfor;
-        }
+        public void SetOpfor(string opfor) => SetOpforShip(opfor);
 
-        public void SetGovfor(string govfor)
-        {
-            _selectedGovforShip = govfor;
-        }
+        public void SetGovfor(string govfor) => SetGovforShip(govfor);
 
         public bool SetPlanet(string planetId)
         {

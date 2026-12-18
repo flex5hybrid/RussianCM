@@ -5,7 +5,7 @@ cmu-job-title-upp-kommissar-guard = Kommissar Guard
 cmu-upp-kommissar-guard-name = UPP Kommissar Guard
 cmu-upp-kommissar-guard-supervisors = the kommissar you are guarding
 cmu-upp-kommissar-guard-description = You are a UPP line infantryman assigned to guard a kommissar. Keep them alive, enforce their orders and carry out the sentences they hand down.
-cmu-upp-kommissar-guard-rules = You are a member of the UPP. You are ALLIED to the UPP, NEUTRAL to civilians and HOSTILE to the enemies of the Union. Protect your kommissar and follow their orders; any execution must be ordered by them.
+cmu-upp-kommissar-guard-rules = You are a member of the UPP. You are friendly to the UPP, neutral to civilians. You have poor or tense relations with the enemies of the Union. Protect your kommissar and follow their orders; any execution must be ordered by them.
 
 ## UPP naval infantry sniper pair
 cmu-job-title-uppline-sniper = Sniper
@@ -38,7 +38,7 @@ cmu-ghost-name-upptd-patrol-squadleader = Territorial Defense Squad Leader
 cmu-ghost-name-upptd-patrol-rifleman = Territorial Defense Rifleman
 cmu-ghost-name-upptd-patrol-loader = Territorial Defense Loader
 cmu-upptd-patrol-description = Your UPP Territorial Defense patrol has been sent in to support the UPP forces in the area. Link up with them and follow their orders.
-cmu-upptd-patrol-rules = You are a member of the UPP Territorial Defense. You are ALLIED to the UPP, NEUTRAL to civilians and HOSTILE to the UPP's enemies.
+cmu-upptd-patrol-rules = You are a member of the UPP Territorial Defense. You are friendly to the UPP, neutral to civilians. You have poor or tense relations with the UPP's enemies.
 
 # UPP Ministry of Space Security Team
 au14-mssthirdparty-greeting = You are an informal collaborator of the UPP Ministry of Space Security.

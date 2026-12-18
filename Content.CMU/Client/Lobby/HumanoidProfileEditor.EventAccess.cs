@@ -15,6 +15,7 @@ public sealed partial class HumanoidProfileEditor
     private void RefreshRoleRequirements()
     {
         RefreshYautjaTab();
+        RefreshPersonnelPages();
         RefreshJobs();
         RefreshAntags();
         MarkPreviewJobsDirty();

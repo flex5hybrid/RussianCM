@@ -1,46 +1,26 @@
+<!-- CMU14 Personnel Begin: keep a complete identity and the deletion confirmation inside a compact file card. -->
 <ContainerButton xmlns="https://spacestation14.io"
-         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-         xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
-         xmlns:style="clr-namespace:Content.Client.Stylesheets">
-    <BoxContainer Orientation="Horizontal"
-                  HorizontalExpand="True"
-                  SeparationOverride="0"
-                  Name="InternalHBox">
-        <profile:ProfilePreviewSpriteView Scale="2 2"
-                                          Margin="0 4 4 4"
-                                          OverrideDirection="South"
-                                          Name="View"
-                                          SetSize="64 64"/>
-        <BoxContainer Orientation="Vertical"
-                      HorizontalExpand="True"
-                      VerticalAlignment="Center"
-                      MinWidth="145"
-                      MaxWidth="145">
-            <Label Name="NameLabel"
-                   StyleClasses="CharacterName"
-                   ClipText="True"
-                   MinWidth="145"
-                   MaxWidth="145"
-                   HorizontalExpand="True"/>
-            <Label Name="JobLabel"
-                   ClipText="True"
-                   MinWidth="145"
-                   MaxWidth="145"
-                   HorizontalExpand="True"
-                   StyleClasses="CrtDimText"/>
+                 xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
+                 MuteSounds="True">
+    <BoxContainer Orientation="Vertical" Margin="9 5 6 6" SeparationOverride="3">
+        <Label Name="NameLabel" StyleClasses="CmuLobbyStrong" ClipText="True"/>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="7">
+            <profile:ProfilePreviewSpriteView Name="View" Scale="1.5 1.5" SetSize="48 48"
+                                              VerticalAlignment="Center" OverrideDirection="South"/>
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center" SeparationOverride="0">
+                <Label Name="SlotLabel" ClipText="True" StyleClasses="CmuLobbyCode"/>
+                <Label Name="AgeLabel" ClipText="True" StyleClasses="CmuLobbyBody"/>
+                <Label Name="JobLabel" ClipText="True" StyleClasses="CmuLobbyBody"/>
+            </BoxContainer>
         </BoxContainer>
-        <Button Name="DeleteButton"
-                MinWidth="88"
-                MaxWidth="88"
-                VerticalAlignment="Center"
-                Text="{Loc 'character-setup-gui-character-picker-button-delete-button'}"/>
-        <Button Name="ConfirmDeleteButton"
-                MinWidth="88"
-                MaxWidth="88"
-                VerticalAlignment="Center"
-                Text="{Loc 'character-setup-gui-character-picker-button-confirm-delete-button'}"
-                Visible="False"
-                StyleClasses="negative"/>
-
+        <Label Name="CardState" StyleClasses="CmuLobbyCode" ClipText="True" Align="Center" MinHeight="26"/>
+        <Button Name="DeleteButton" ClipText="True" MinHeight="26" Text="{Loc 'cmu-files-delete'}"/>
+        <BoxContainer Name="DeleteConfirmRow" Visible="False" MinHeight="26" SeparationOverride="2">
+            <Button Name="ConfirmDeleteButton" Text="{Loc 'cmu-files-confirm'}" StyleClasses="CrtCommandCell"
+                    ClipText="True" HorizontalExpand="True" SizeFlagsStretchRatio="1.6"/>
+            <Button Name="CancelDeleteButton" Text="{Loc 'cmu-files-cancel-delete'}" StyleClasses="CrtCommandCell"
+                    ClipText="True" HorizontalExpand="True"/>
+        </BoxContainer>
     </BoxContainer>
 </ContainerButton>
+<!-- CMU14 End -->

@@ -33,6 +33,12 @@ public sealed partial class AdminLogsEui : BaseEui
         LogsWindow = new AdminLogsWindow();
         LogsWindow.OnClose += OnCloseWindow;
         LogsControl = LogsWindow.Logs;
+        // CMU14: time navigation, player tabs and staff-only follow.
+        LogsControl.CMURequest += RequestLogs;
+        LogsControl.CMUFollow += request => SendMessage(request);
+        LogsControl.CMURequestReplay += request => SendMessage(request);
+        LogsControl.CMURequestScene += request => SendMessage(request);
+        LogsControl.CMUPlayerChanged += CMUOnPlayersSelected;
 
         LogsControl.LogSearch.OnTextEntered += _ => RequestLogs();
         LogsControl.RefreshButton.OnPressed += _ => RequestLogs();
@@ -66,18 +72,21 @@ public sealed partial class AdminLogsEui : BaseEui
 
     private void RequestLogs()
     {
+        LogsControl.NextButton.Disabled = true; // CMU14
         var request = new LogsRequest(
             LogsControl.SelectedRoundId,
             LogsControl.Search,
             LogsControl.SelectedTypes.ToHashSet(),
-            null,
-            null,
-            null,
-            LogsControl.SelectedPlayers.Count != 0,
-            LogsControl.SelectedPlayers.ToArray(),
+            // CMU14: null, null, null, LogsControl.SelectedPlayers.Count != 0, LogsControl.SelectedPlayers.ToArray(),
+            LogsControl.SelectedImpacts.ToHashSet(),
+            LogsControl.CMUBefore,
+            LogsControl.CMUAfter,
+            LogsControl.CMUAllPlayers || LogsControl.SelectedPlayers.Count != 0,
+            LogsControl.CMUAllPlayers ? null : LogsControl.SelectedPlayers.ToArray(),
             null,
             LogsControl.IncludeNonPlayerLogs,
-            DateOrder.Descending);
+            // CMU14: DateOrder.Descending);
+            LogsControl.CMUOrder);
 
         SendMessage(request);
     }
@@ -169,7 +178,8 @@ public sealed partial class AdminLogsEui : BaseEui
             Title = Loc.GetString("admin-logs-title"),
             Monitor = monitor,
             Width = 1100,
-            Height = 400
+            // CMU14: Height = 400
+            Height = 650
         });
 
         LogsControl.Orphan();
@@ -196,8 +206,10 @@ public sealed partial class AdminLogsEui : BaseEui
             return;
         }
 
+        LogsControl.CMURoundStart = s.CMURoundStart; // CMU14
         LogsControl.SetCurrentRound(s.RoundId);
-        LogsControl.SetPlayers(s.Players);
+        // CMU14: LogsControl.SetPlayers(s.Players);
+        LogsControl.SetPlayers(new(s.Players));
         CMUOnPlayerNames(s.Players); // CMU14: per-player log window title
         LogsControl.UpdateCount(round: s.RoundLogs);
 
@@ -217,6 +229,12 @@ public sealed partial class AdminLogsEui : BaseEui
 
         switch (msg)
         {
+            case CMUReplayReply replay: // CMU14: the server chooses the time, location and related events.
+                LogsControl.CMUReceiveReplay(replay);
+                break;
+            case CMUSceneReply scene: // CMU14: details for the currently selected entry only.
+                LogsControl.CMUReceiveScene(scene);
+                break;
             case NewLogs newLogs:
                 if (newLogs.Replace)
                 {
@@ -232,17 +250,27 @@ public sealed partial class AdminLogsEui : BaseEui
 
             case SetLogFilter setLogFilter:
                 if (setLogFilter.Search != null)
+                { // CMU14: include low-level search hits.
+                    LogsControl.CMUShowAllLevels();
                     LogsControl.LogSearch.SetText(setLogFilter.Search);
+                }
 
                 if (setLogFilter.Players != null)
                 {
                     LogsControl.SelectPlayers(setLogFilter.Players);
+                    LogsControl.CMUSeedTabs(setLogFilter.Players); // CMU14
                     CMUOnPlayersSelected(setLogFilter.Players); // CMU14: per-player log window title
                 }
 
                 if (setLogFilter.Types != null)
+                { // CMU14
+                    LogsControl.CMUShowAllLevels();
                     LogsControl.SetTypesSelection(setLogFilter.Types, setLogFilter.InvertTypes);
+                }
 
+                // CMU14: a preselection can also arrive after the first page.
+                if (!FirstState)
+                    RequestLogs();
                 break;
         }
     }
@@ -259,6 +287,7 @@ public sealed partial class AdminLogsEui : BaseEui
     {
         base.Closed();
         CMUOnClosed(); // CMU14: cascade log windows
+        LogsControl.CMUReplacingLogs(); // CMU14: dismiss any popup on the modal root.
 
         if (ClydeWindow != null)
         {

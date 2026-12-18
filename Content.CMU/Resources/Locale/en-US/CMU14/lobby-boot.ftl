@@ -1,0 +1,9 @@
+cmu-boot-system = RuCM   //   MILITARY OPERATIONS SYSTEM
+cmu-boot-revision = SHIPBOARD TERMINAL   //   BIOS REV. 4.18
+cmu-boot-display = DISPLAY ..................... CRT
+cmu-boot-orbit = ORBITAL TELEMETRY ........... NAV
+cmu-boot-records = PERSONNEL RECORDS ........... PERS
+cmu-boot-comms = COMMUNICATIONS .............. OOC
+cmu-boot-desktop = > STARTING RuCM OS
+cmu-boot-welcome = > WELCOME ABOARD
+cmu-boot-skip = [ PRESS ANY KEY OR CLICK TO SKIP ]

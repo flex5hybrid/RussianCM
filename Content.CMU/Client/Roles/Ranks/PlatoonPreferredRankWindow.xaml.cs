@@ -10,6 +10,7 @@ using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Client.Lobby.UI;
+using Ink = Content.Client.CMU14.Interface.CrtTerminalPalette;
 
 namespace Content.Client.CMU14.Roles.Ranks;
 
@@ -19,6 +20,8 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
     [Dependency] private IResourceCache _resourceCache = default!;
 
     private readonly TabContainer _tabs;
+    private readonly OptionButton _platoon = new() { HorizontalExpand = true };
+    private readonly CmuPersonnelCue _cue = new() { MouseFilter = MouseFilterMode.Ignore, RectClipContent = true };
     private readonly Dictionary<string, string?> _selections = new();
 
     public event Action<Dictionary<string, string?>>? OnSave;
@@ -28,7 +31,7 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
         IoCManager.InjectDependencies(this);
 
         Title = Loc.GetString("cmu14-rank-preference-window-title");
-        MinSize = new Vector2(920, 660);
+        MinSize = new Vector2(390, 280);
         SetSize = new Vector2(920, 660);
 
         var root = new BoxContainer
@@ -44,11 +47,36 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
             HorizontalExpand = true,
             VerticalExpand = true,
         };
-        root.AddChild(_tabs);
+        var selector = new BoxContainer
+        {
+            HorizontalExpand = true, SeparationOverride = 10,
+            Children =
+            {
+                new Label
+                {
+                    Text = Loc.GetString("cmu-detail-insignia"),
+                    HorizontalExpand = true, ClipText = true, VerticalAlignment = VAlignment.Center,
+                    StyleClasses = { "CmuFileHeading" },
+                },
+                _platoon,
+            },
+        };
+        root.AddChild(new PanelContainer { StyleClasses = { "CmuFileBand" }, Children = { selector } });
+        root.AddChild(new Control { VerticalExpand = true, Children = { _tabs, _cue } });
+        _platoon.ToolTip = Loc.GetString("cmu-detail-platoon");
+        _platoon.OnItemSelected += args => _tabs.CurrentTab = args.Id;
+        _tabs.OnTabChanged += index =>
+        {
+            _platoon.TrySelectId(index);
+            if (VisibleInTree && UserInterfaceManager.ActiveScreen is LobbyGui lobby)
+                _cue.Reveal(lobby.PersonnelScanStrength);
+        };
+        OnResized += FitPlatoons;
 
         var saveButton = new Button
         {
             Text = Loc.GetString("cmu14-rank-preference-save"),
+            StyleClasses = { "CmuFileCommit" },
             HorizontalAlignment = HAlignment.Right,
             Margin = new Thickness(0, 6, 0, 0)
         };
@@ -65,6 +93,8 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
     /// </summary>
     public void PopulateSingleJob(PlatoonRankPreferenceJobEntry job, Dictionary<string, string?> currentPreferences)
     {
+        _platoon.Clear();
+        _platoon.Visible = false;
         _tabs.RemoveAllChildren();
         _selections.Clear();
         Title = job.JobName;
@@ -91,8 +121,17 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
         foreach (var platoonOptions in job.Platoons)
         {
             currentPreferences.TryGetValue(platoonOptions.PlatoonId, out var currentPreference);
+            _platoon.AddItem(platoonOptions.PlatoonName, _tabs.ChildCount);
             AddPlatoonTab(platoonOptions, currentPreference);
         }
+        _platoon.TrySelectId(_tabs.CurrentTab);
+        FitPlatoons();
+    }
+
+    private void FitPlatoons()
+    {
+        _platoon.Visible = _tabs.ChildCount > 1 && Width < _tabs.ChildCount * 215 + 48;
+        _tabs.TabsVisible = !_platoon.Visible && _tabs.ChildCount > 1;
     }
 
     private void AddPlatoonTab(PlatoonRankOptions platoonOptions, string? currentPreference)
@@ -142,22 +181,19 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
         {
             Text = platoonOptions.PlatoonName,
             VerticalAlignment = VAlignment.Center,
-            StyleClasses = { "LabelHeading" },
-        });
-
-        vbox.AddChild(header);
-
-        vbox.AddChild(new PanelContainer
-        {
             HorizontalExpand = true,
-            Margin = new Thickness(0, 0, 0, 6),
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.FromHex("#444444"),
-                ContentMarginTopOverride = 1,
-                ContentMarginBottomOverride = 1,
-            },
+            ClipText = true, ToolTip = platoonOptions.PlatoonName,
+            StyleClasses = { "CmuFileHeading" },
         });
+
+        header.AddChild(new Label
+        {
+            Text = $"{platoonOptions.Ranks.Count(r => r.Unlocked)} / {platoonOptions.Ranks.Count}",
+            ToolTip = Loc.GetString("cmu-detail-eligible"),
+            StyleClasses = { "CmuLobbyCode" },
+            VerticalAlignment = VAlignment.Center,
+        });
+        vbox.AddChild(header);
 
         var toggles = new List<(string? RankId, Button Button)>();
 
@@ -165,7 +201,11 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
         {
             _selections[platoonOptions.PlatoonId] = rankId;
             foreach (var (id, button) in toggles)
+            {
                 button.Pressed = id == rankId;
+                button.Text = Loc.GetString(button.Disabled ? "cmu-detail-locked" :
+                    button.Pressed ? "cmu-detail-issued" : "cmu14-rank-preference-select");
+            }
         }
 
         var autoButton = MakeSelectButton();
@@ -179,7 +219,7 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
             if (!rank.Unlocked)
             {
                 button.Disabled = true;
-                button.Modulate = Color.FromHex("#888888");
+                button.ToolTip = rank.RequirementsText;
             }
             else
             {
@@ -204,7 +244,7 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
         _tabs.SetTabTitle(_tabs.ChildCount - 1, platoonOptions.PlatoonName);
     }
 
-    private BoxContainer BuildRow(
+    private PanelContainer BuildRow(
         EntProtoId? chevron,
         string rankName,
         string? paygrade,
@@ -234,22 +274,47 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
         row.AddChild(new Label
         {
             Text = rankName,
+            ToolTip = rankName,
+            ClipText = true,
+            StyleClasses = { "CmuLobbyStrong" },
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
-            FontColorOverride = unlocked ? null : Color.Gray
+            FontColorOverride = unlocked ? Ink.TextBright : Ink.Caution
         });
 
         row.AddChild(new Label
         {
             Text = paygrade ?? string.Empty,
+            StyleClasses = { "CmuLobbyCode" },
             MinWidth = 60,
             VerticalAlignment = VAlignment.Center,
-            FontColorOverride = unlocked ? null : Color.Gray
+            FontColorOverride = unlocked ? Ink.TextBright : Ink.Caution
         });
 
         row.AddChild(selectButton);
-
-        return row;
+        var record = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            Children = { row },
+        };
+        if (!unlocked && !string.IsNullOrWhiteSpace(requirementsText))
+        {
+            var reason = new RichTextLabel
+            {
+                HorizontalExpand = true,
+                Margin = new Thickness(6, 0, 6, 4),
+                StyleClasses = { "CmuLobbyProse" },
+            };
+            reason.SetMessage(requirementsText);
+            record.AddChild(reason);
+        }
+        return new PanelContainer
+        {
+            HorizontalExpand = true,
+            StyleClasses = { unlocked ? "CmuFileEntry" : "CmuFileHold" },
+            Children = { record },
+        };
     }
 
     private Button MakeSelectButton()
@@ -258,7 +323,8 @@ public sealed partial class PlatoonRankPreferenceWindow : DefaultWindow
         {
             Text = Loc.GetString("cmu14-rank-preference-select"),
             ToggleMode = true,
-            MinWidth = 70,
+            MinWidth = 100, MinHeight = 31,
+            StyleClasses = { "CmuFileSelect" },
             VerticalAlignment = VAlignment.Center
         };
     }

@@ -1,4 +1,5 @@
 using Content.Client.Resources;
+using Content.Client.Stylesheets;
 using Content.Shared.CMU14.ColonyEconomy;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -34,10 +35,11 @@ public sealed class CrtConsoleKit
     public CrtConsoleKit(bool neutral = false)
     {
         var cache = IoCManager.Resolve<IResourceCache>();
-        Small = cache.GetFont(MonoRegular, 10);
-        Body = cache.GetFont(MonoRegular, 12);
-        Bold = cache.GetFont(MonoBold, 12);
-        Title = cache.GetFont(MonoBold, 15);
+        var crt = StyleNano.CrtUiEnabled && !neutral;
+        Small = crt ? CmuLobbyFonts.Code(cache, 10) : cache.GetFont(MonoRegular, 10);
+        Body = crt ? CmuLobbyFonts.Body(cache) : cache.GetFont(MonoRegular, 12);
+        Bold = crt ? CmuLobbyFonts.Strong(cache) : cache.GetFont(MonoBold, 12);
+        Title = crt ? CmuLobbyFonts.Title(cache, 11) : cache.GetFont(MonoBold, 15);
         Huge = cache.GetFont(MonoBold, 24);
 
         var screen = new PanelContainer
@@ -135,6 +137,8 @@ public sealed class CrtConsoleKit
             PanelOverride = new StyleBoxFlat
             {
                 BackgroundColor = CrtTerminalPalette.Surface1,
+                BorderColor = accent ?? CrtTerminalPalette.Line,
+                BorderThickness = StyleNano.CrtUiEnabled ? new Thickness(3, 1, 1, 1) : default,
                 ContentMarginLeftOverride = 10,
                 ContentMarginRightOverride = 10,
                 ContentMarginTopOverride = 6,
@@ -187,6 +191,8 @@ public sealed class CrtConsoleKit
             PanelOverride = new StyleBoxFlat
             {
                 BackgroundColor = color,
+                BorderColor = CrtTerminalPalette.Line,
+                BorderThickness = StyleNano.CrtUiEnabled ? new Thickness(3, 0, 0, 1) : default,
                 ContentMarginLeftOverride = 10,
                 ContentMarginRightOverride = 10,
                 ContentMarginTopOverride = 6,

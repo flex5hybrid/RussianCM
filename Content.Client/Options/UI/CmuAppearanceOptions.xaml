@@ -9,6 +9,9 @@
     <ui:OptionDropDown Name="UiFontDropDown" Title="{Loc 'cmu-ui-options-font'}"
                        ToolTip="{Loc 'cmu-ui-options-font-tooltip'}" />
     <CheckBox Name="CrtMenuEffectCheckBox" Text="{Loc 'cmu-ui-options-menu-crt-effect'}" />
+    <!-- CMU14: personal lobby settings never change the global shader or chat intensity. -->
+    <CheckBox Name="LobbyTerminalCheckBox" Text="{Loc 'cmu-os-option'}" />
+    <ui:OptionDropDown Name="LobbySignalDropDown" Title="{Loc 'cmu-os-preset'}" />
     <ui:OptionSlider Name="CrtIntensitySlider" Title="{Loc 'cmu-ui-options-crt-intensity'}" />
     <!-- CMU14: display effects share the appearance options used by UI Setup. -->
     <CheckBox Name="CrtDisplayEffectCheckBox" Text="{Loc 'cmu-ui-options-crt-display'}" ToolTip="{Loc 'cmu-ui-options-crt-display-tooltip'}" />

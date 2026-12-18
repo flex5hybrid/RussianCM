@@ -25,6 +25,15 @@ public sealed partial class CMUSurgeryWindow : FancyWindow
     public CMUSurgeryWindow()
     {
         RobustXamlLoader.Load(this);
+        if (Content.Client.Stylesheets.StyleNano.CrtUiEnabled)
+        {
+            // Only the neutral surfaces. Preserve the patient, procedure and warning colours.
+            ScaleRoot.PanelOverride = CMUMedicalMachineStyle.Flat(CMUMedicalMachineStyle.Surface, CMUMedicalMachineStyle.Border);
+            foreach (var card in new[] { WorkflowCard, PartPanel, ProcedurePanel })
+                card.PanelOverride = CMUMedicalMachineStyle.Flat(CMUMedicalMachineStyle.CardBg, CMUMedicalMachineStyle.Border);
+            foreach (var rail in new[] { HintPanel, InProgressActionRailPanel })
+                rail.PanelOverride = CMUMedicalMachineStyle.Flat(CMUMedicalMachineStyle.RowBg, CMUMedicalMachineStyle.MutedBorder);
+        }
         IoCManager.InjectDependencies(this);
         AllowDraggingOutsideParentBounds = true;
         SetSize = CMUMedicalWindowSizing.GetInitialSize(RememberedSizeKey, PreferredWindowSize);

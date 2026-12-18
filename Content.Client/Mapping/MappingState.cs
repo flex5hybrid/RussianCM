@@ -47,7 +47,9 @@ public sealed partial class MappingState : GameplayStateBase
     [Dependency] private ILogManager _log = default!;
     [Dependency] private MappingManager _mapping = default!;
     [Dependency] private IOverlayManager _overlays = default!;
-    [Dependency] private IPlacementManager _placement = default!;
+    // CMU14
+    // [Dependency] private IPlacementManager _placement = default!;
+    private PlacementSystem _placement => _entityManager.System<PlacementSystem>();
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private IGameTiming _timing = default!;

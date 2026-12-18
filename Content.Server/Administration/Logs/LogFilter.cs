@@ -28,7 +28,10 @@ public sealed class LogFilter
 
     public bool IncludeNonPlayers { get; set; }
 
+    public bool CMURequirePlayer { get; set; } // CMU14: do not fill a page with hidden events.
+
     public int? LastLogId { get; set; }
+    public int? CMUExactId { get; set; } // CMU14: retrieve one stored scene.
 
     public bool OrderByLogId { get; set; } // RuCM changes: round-scoped Nexus pagination uses the cursor order.
 

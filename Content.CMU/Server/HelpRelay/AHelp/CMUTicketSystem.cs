@@ -61,6 +61,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
         base.Initialize();
 
         SubscribeNetworkEvent<CMUTicketSnapshotRequestEvent>(OnSnapshotRequest);
+        InitializeStaffTools();
         SubscribeNetworkEvent<CMUTicketAcknowledgeRequestEvent>(OnAcknowledgeRequest);
         SubscribeNetworkEvent<CMUTicketClaimRequestEvent>(OnClaimRequest);
         SubscribeNetworkEvent<CMUTicketUnclaimRequestEvent>(OnUnclaimRequest);
@@ -76,6 +77,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
         base.Shutdown();
 
         _adminManager.OnPermsChanged -= OnPermsChanged;
+        ShutdownStaffTools();
         _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
     }
 
@@ -171,6 +173,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
 
         if (claims)
         {
+            CountClaim(ticket, admin, adminName);
             AdminEcho(ticket.Player,
                 Loc.GetString("cmu-ahelp-ticket-admin-claimed-reply", ("id", ticket.Id), ("admin", adminName)),
                 adminName);
@@ -228,6 +231,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
         };
         _tickets[player] = ticket;
 
+        CountClaim(ticket, admin, adminName);
         SendAcknowledgeLine(player, admin, adminName);
         AdminEcho(player, Loc.GetString("cmu-ahelp-ticket-admin-acknowledged", ("id", ticket.Id), ("admin", adminName)), adminName);
         _adminLog.Add(LogType.AdminMessage, LogImpact.Low,
@@ -261,6 +265,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
         };
         _tickets[player] = ticket;
 
+        CountClaim(ticket, admin, adminName);
         var plain = previous == null
             ? Loc.GetString("cmu-ahelp-ticket-admin-claimed", ("id", ticket.Id), ("admin", adminName))
             : Loc.GetString("cmu-ahelp-ticket-admin-takeover", ("id", ticket.Id), ("admin", adminName), ("previous", previous));
@@ -332,6 +337,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
         AdminEcho(player,
             Loc.GetString("cmu-ahelp-ticket-admin-closed", ("id", ticket.Id), ("admin", adminName), ("reason", reason)),
             adminName);
+        CountResolution(admin, adminName);
         SendToPlayer(player, Loc.GetString("cmu-ahelp-ticket-player-closed", ("reason", reason)));
 
         _adminLog.Add(LogType.AdminMessage, LogImpact.Low,
@@ -363,6 +369,8 @@ public sealed partial class CMUTicketSystem : EntitySystem
     public void Reset()
     {
         _tickets.Clear();
+        _scores.Clear();
+        _countedClaims.Clear();
         _history.Clear();
         _nextId = 1;
 
@@ -580,7 +588,10 @@ public sealed partial class CMUTicketSystem : EntitySystem
     }
 
     private void SendSnapshot(ICommonSession admin)
-        => RaiseNetworkEvent(BuildSnapshot(), admin.Channel);
+    {
+        RaiseNetworkEvent(BuildSnapshot(), admin.Channel);
+        RaiseNetworkEvent(StaffData(), admin.Channel);
+    }
 
     private void OnSnapshotRequest(CMUTicketSnapshotRequestEvent ev, EntitySessionEventArgs args)
     {
@@ -643,6 +654,9 @@ public sealed partial class CMUTicketSystem : EntitySystem
 
     private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
     {
+        if (args.NewStatus == SessionStatus.Connected)
+            RefreshWatchlist(args.Session.UserId);
+
         switch (args.NewStatus)
         {
             case SessionStatus.InGame when IsTicketAdmin(args.Session):

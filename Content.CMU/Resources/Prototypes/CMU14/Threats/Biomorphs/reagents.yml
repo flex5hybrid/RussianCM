@@ -1,40 +1,14 @@
-# Abomination venom — bloodstream metabolism applies the abomination
-# infection. Same end state as a mimic-melee infection.
-- type: reagent
-  id: BiomorphVenom
-  name: reagent-name-biomorph-venom
-  group: Biological
-  desc: reagent-desc-biomorph-venom
-  physicalDesc: reagent-physical-desc-viscous
-  flavor: bitter
-  color: "#56213a"
-  metabolisms:
-    Bloodstream:
-      cmuToxicity: [ Poison ]
-      effects:
-      - !type:CauseBiomorphInfection
-        probability: 1.0
-      - !type:HealthChange
-        damage:
-          types:
-            Poison: 0.5
-
-# Pre-filled syringe used by mimics / admins / Weyland-Yutani researchers
-# to inject the venom directly. Player-facing name is "clotted syringe"
-# so it doesn't telegraph what it actually is on examine.
 - type: entity
-  parent: BaseSyringe
+  parent: CMUSealedExperiment
   id: AU14BiomorphVenomSyringe
-  name: clotted syringe
-  description: A syringe filled with a viscous, dark fluid that smells like rotted flesh.
   components:
-  - type: Solution
-    solution:
-      maxVol: 15
-      reagents:
-      - ReagentId: BiomorphVenom
-        Quantity: 15
-  - type: Injector
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/syringe.rsi
+    state: syringe_base0
+  - type: Item
+    sprite: Objects/Specific/Chemistry/syringe.rsi
+  - type: CMUExperiment
+    effect: Biomorph
 
 # WeYu counteragent: the cure the company keeps for its own experiments.
 # Metabolising it purges the abomination infection outright, at any stage.
@@ -59,8 +33,11 @@
   parent: BaseSyringe
   id: AU14BiomorphCounteragentSyringe
   name: experimental counteragent syringe
-  description: A syringe of pale, opaque fluid. The label just reads 'COUNTERAGENT - TEST BATCH'.
+  description: A Weyland-Yutani counteragent. Injecting a living patient clears biomorph infection. It does not treat ordinary wounds.
   components:
+  - type: CMUExperiment
+  - type: Contraband
+    severity: GrandTheft
   - type: Solution
     solution:
         maxVol: 15

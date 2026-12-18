@@ -62,11 +62,12 @@ namespace Content.Client.Lobby
         // The faction choices, opened from JoinRoundButton. Held so a second press re-focuses the
         // one window rather than stacking another copy on top of it.
         private JoinRoundWindow? _joinRoundWindow;
+        private readonly List<LateJoinGui> _lateJoinWindows = new(); // CMU14: selections belong to the current round.
         private CmuUiSetupWindow? _uiSetupWindow;
         // CMU14: whitelisted players ready up for the hunt from the lobby instead of late joining
         private Button? _huntReadyButton;
         private YautjaHuntLobbySystem _huntLobby = default!;
-        private bool _clockPlaced;
+        private Vector2 _clockRoom; // CMU14: reapply saved fractions when the usable area changes.
 
         protected override Type? LinkedScreenType { get; } = typeof(LobbyGui);
         public LobbyGui? Lobby;
@@ -97,12 +98,18 @@ namespace Content.Client.Lobby
                 ? Loc.GetString("ui-lobby-title", ("serverName", serverName))
                 : lobbyNameCvar;
 
-            var width = _cfg.GetCVar(CCVars.ServerLobbyRightPanelWidth);
-            Lobby.RightSide.SetWidth = width;
+            // CMU14: FitDesktop applies the configured width in both layouts.
+            // var width = _cfg.GetCVar(CCVars.ServerLobbyRightPanelWidth);
+            // Lobby.RightSide.SetWidth = width;
+            Lobby.FitDesktop();
 
             UpdateLobbyUi();
 
             Lobby.CharacterPreview.CharacterSetupButton.OnPressed += OnSetupPressed;
+            // CMU14: the desktop uses the same personnel and ready handlers as the lobby buttons.
+            Lobby.OpenPersonnel += OpenPersonnel;
+            Lobby.RequestBriefReady += SetReady;
+            Lobby.RequestBriefJoin += ShowJoinRound;
             Lobby.CharacterPreview.PatronPerks.OnPressed += OnPatronPerksPressed;
             Lobby.CharacterPreview.PrevCharacterButton.OnPressed += OnPrevCharPressed;
             Lobby.CharacterPreview.NextCharacterButton.OnPressed += OnNextCharPressed;
@@ -122,8 +129,7 @@ namespace Content.Client.Lobby
                 Visible = false,
             };
             _huntReadyButton.OnToggled += OnHuntReadyToggled;
-            Lobby.ReadyButton.Parent?.AddChild(_huntReadyButton);
-            _huntReadyButton.SetPositionInParent(Lobby.ReadyButton.GetPositionInParent() + 1);
+            Lobby.HuntSlot.AddChild(_huntReadyButton); // CMU14: Ready moves between the sidebar and the dock.
             // CMU14 end
             Lobby.RoundClock.PositionChanged += OnRoundClockMoved;
             Lobby.ClockMinimizeButton.OnPressed += OnClockMinimizePressed;
@@ -161,6 +167,10 @@ namespace Content.Client.Lobby
             _voteManager.ClearPopupContainer();
 
             Lobby!.CharacterPreview.CharacterSetupButton.OnPressed -= OnSetupPressed;
+            // CMU14: release desktop handlers before leaving the lobby.
+            Lobby.OpenPersonnel -= OpenPersonnel;
+            Lobby.RequestBriefReady -= SetReady;
+            Lobby.RequestBriefJoin -= ShowJoinRound;
             Lobby.CharacterPreview.PatronPerks.OnPressed -= OnPatronPerksPressed;
             Lobby.CharacterPreview.PrevCharacterButton.OnPressed -= OnPrevCharPressed;
             Lobby.CharacterPreview.NextCharacterButton.OnPressed -= OnNextCharPressed;
@@ -182,6 +192,7 @@ namespace Content.Client.Lobby
 
             // Unhook RMC14 buttons
             Lobby.JoinRoundButton.OnPressed -= OnJoinRoundPressed;
+            CloseLateJoinWindows(); // CMU14
             _joinRoundWindow?.Close();
             _joinRoundWindow = null;
             _uiSetupWindow?.Close();
@@ -196,7 +207,10 @@ namespace Content.Client.Lobby
             Lobby?.SwitchState(state);
         }
 
-        private void OnSetupPressed(BaseButton.ButtonEventArgs args)
+        private void OnSetupPressed(BaseButton.ButtonEventArgs args) => OpenPersonnel(); // CMU14
+
+        // CMU14 method
+        private void OpenPersonnel()
         {
             SetReady(false);
             Lobby?.SwitchState(LobbyGui.LobbyGuiState.CharacterSetup);
@@ -215,16 +229,16 @@ namespace Content.Client.Lobby
             }
 
             // Second-stage ready action: open colonists-filtered late-join UI
-            new LateJoinGui("colonists").OpenCentered();
+            OpenLateJoin("colonists"); // CMU14: track this faction window for round cleanup.
         }
 
         private void OnReadyToggled(BaseButton.ButtonToggledEventArgs args)
         {
             SetReady(args.Pressed);
 
-            // CMU14: dropping ready drops the hunt too, it'd look armed while you're out of the pool
-            if (!args.Pressed && _huntLobby.HuntReady)
-                _consoleHost.ExecuteCommand("yautjahuntready false");
+            // CMU14: SetReady now also covers opening the personnel editor.
+            // if (!args.Pressed && _huntLobby.HuntReady)
+            //     _consoleHost.ExecuteCommand("yautjahuntready false");
 
             // Immediately, not on the server's echo. UpdateLobbyUi is what normally repaints this,
             // and it runs on a lobby status update - so without this the mark and the colour lag the
@@ -393,12 +407,10 @@ namespace Content.Client.Lobby
 
             if (savedX >= 0f && savedY >= 0f)
             {
-                // A position the player chose. Apply it once and then leave it alone - re-applying
-                // every frame would fight the drag that is setting it.
-                if (_clockPlaced)
-                    return;
-
-                _clockPlaced = clock.TryPlaceAtFraction(new Vector2(savedX, savedY));
+                // CMU14 Clock placement Begin: reapply the saved anchor only when the usable area changes.
+                if (_clockRoom != room && clock.TryPlaceAtFraction(new Vector2(savedX, savedY)))
+                    _clockRoom = room;
+                // CMU14 End
                 return;
             }
 
@@ -409,6 +421,14 @@ namespace Content.Client.Lobby
             // non-zero size is not the frame the layout has settled on, and latching there put the
             // clock up beside the action panel instead of in the gap. Recomputing also means the
             // default follows a window resize and the right-hand panel being collapsed.
+            // CMU14: keep the default timer in the footer, leaving the orbit unobstructed.
+            if (Lobby.ClockBerth.VisibleInTree)
+            {
+                var berth = Lobby.ClockBerth;
+                var anchor = berth.GlobalPosition - layer.GlobalPosition + (berth.Size - clock.Size) / 2;
+                LayoutContainer.SetPosition(clock, Vector2.Clamp(anchor, Vector2.Zero, room));
+                return;
+            }
             var left = CmuPanelMetrics.LobbyActionColumnWidth;
 
             // The right-hand screen's own edge, so the clock centres in the space actually left
@@ -427,7 +447,7 @@ namespace Content.Client.Lobby
         {
             // Set before the cvars, not after: the moment a saved position exists, PlaceRoundClock
             // would start applying it, and applying a position mid-drag fights the drag.
-            _clockPlaced = true;
+            _clockRoom = Lobby!.ClockLayer.Size - Lobby.RoundClock.Size; // CMU14: keep the active drag authoritative.
 
             _cfg.SetCVar(CCVars.CMULobbyClockX, fraction.X);
             _cfg.SetCVar(CCVars.CMULobbyClockY, fraction.Y);
@@ -462,7 +482,8 @@ namespace Content.Client.Lobby
 
         private void LobbyLateJoinStatusUpdated()
         {
-            Lobby!.ReadyButton.Disabled = _gameTicker.DisallowedLateJoin;
+            // CMU14: the availability of late jobs must never disable pre-round readiness.
+            _joinRoundWindow?.SetLateJoinClosed(_gameTicker.DisallowedLateJoin);
         }
 
         private void UpdateLobbyUi()
@@ -495,6 +516,7 @@ namespace Content.Client.Lobby
                 // RMC14/CMU
                 Lobby!.ReadyButton.Visible = true;
                 Lobby!.JoinRoundButton.Visible = false;
+                CloseLateJoinWindows(); // CMU14
                 _joinRoundWindow?.Close();
                 UpdateHuntReadyButton(); // CMU14
 
@@ -532,7 +554,8 @@ namespace Content.Client.Lobby
         {
             if (ev.SoundtrackFilename == null)
             {
-                Lobby!.LobbySong.SetMarkup(Loc.GetString("lobby-state-song-no-song-text"));
+                Lobby!.SetRadioTrack(string.Empty, string.Empty); // CMU14
+                Lobby.LobbySong.SetMarkup(Loc.GetString("lobby-state-song-no-song-text"));
             }
             else if (
                 ev.SoundtrackFilename != null
@@ -553,7 +576,8 @@ namespace Content.Client.Lobby
                     ("songTitle", title),
                     ("songArtist", artist));
 
-                Lobby!.LobbySong.SetMarkup(markup);
+                Lobby!.SetRadioTrack(title, artist); // CMU14
+                Lobby.LobbySong.SetMarkup(markup);
             }
         }
 
@@ -585,10 +609,20 @@ namespace Content.Client.Lobby
             }
 
             _consoleHost.ExecuteCommand($"toggleready {newReady}");
+
+            // CMU14: both the ready toggle and opening personnel leave the hunt pool.
+            if (!newReady && _huntLobby.HuntReady)
+                _consoleHost.ExecuteCommand("yautjahuntready false");
         }
 
-        private void OnJoinRoundPressed(BaseButton.ButtonEventArgs args)
+        // CMU14 Begin: share the live faction chooser with the briefing and the journal.
+        private void OnJoinRoundPressed(BaseButton.ButtonEventArgs args) => ShowJoinRound();
+
+        private void ShowJoinRound()
         {
+            if (!_gameTicker.IsGameStarted || Lobby == null || !Lobby.JoinRoundButton.Visible || Lobby.JoinRoundButton.Disabled)
+                return;
+            // CMU14 End
             if (_joinRoundWindow is { Disposed: false })
             {
                 _joinRoundWindow.MoveToFront();
@@ -597,6 +631,7 @@ namespace Content.Client.Lobby
 
             var window = new JoinRoundWindow();
             _joinRoundWindow = window;
+            window.SetLateJoinClosed(_gameTicker.DisallowedLateJoin); // CMU14
 
             // Each choice is terminal - it opens a late-join or ghost-roles window on top - so close
             // this one first rather than leaving it stranded behind whatever the choice opened.
@@ -615,14 +650,34 @@ namespace Content.Client.Lobby
             window.OpenCentered();
         }
 
+        // CMU14 method: release all faction windows when the player leaves or the round ends.
+        private void CloseLateJoinWindows()
+        {
+            foreach (var window in _lateJoinWindows.ToArray())
+                window.Close();
+        }
+
+        // CMU14 method: the manifest remains available when the server closes job selection.
+        private void OpenLateJoin(string faction)
+        {
+            if (!_gameTicker.IsGameStarted)
+                return;
+
+            var window = new LateJoinGui(faction);
+            window.FactionsRequested += ShowJoinRound; // CMU14: return to the existing faction chooser.
+            _lateJoinWindows.Add(window);
+            window.OnClose += () => _lateJoinWindows.Remove(window);
+            window.OpenCentered();
+        }
+
         private void OnJoinGovforPressed(BaseButton.ButtonEventArgs args)
         {
-            new LateJoinGui("govfor").OpenCentered();
+            OpenLateJoin("govfor"); // CMU14: track this faction window for round cleanup.
         }
 
         private void OnJoinOpforPressed(BaseButton.ButtonEventArgs args)
         {
-            new LateJoinGui("opfor").OpenCentered();
+            OpenLateJoin("opfor"); // CMU14: track this faction window for round cleanup.
         }
 
         private void OnJoinOtherPressed(BaseButton.ButtonEventArgs args)
@@ -633,7 +688,7 @@ namespace Content.Client.Lobby
 
         private void OnJoinHuntPressed(BaseButton.ButtonEventArgs args)
         {
-            new LateJoinGui("hunt").OpenCentered();
+            OpenLateJoin("hunt"); // CMU14: track this faction window for round cleanup.
         }
 
         private void JobRequirementsUpdated()

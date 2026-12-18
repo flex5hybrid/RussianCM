@@ -49,6 +49,8 @@ namespace Content.Client.LateJoin
         private readonly List<ScrollContainer> _jobLists = new();
 
         private readonly Control _base;
+        private readonly Dictionary<NetEntity, HashSet<ProtoId<JobPrototype>>> _listedJobs = new(); // CMU14
+        private readonly Label _closed = new() { Name = "LateJoinNotice", Text = Loc.GetString("cmu-os-jobs-closed") }; // CMU14
 
 
         public LateJoinGui(string? factionFilter = null)
@@ -79,22 +81,41 @@ namespace Content.Client.LateJoin
                 StyleClasses = { StyleNano.StyleClassCrtPanel },
                 Children = { _base }
             });
+            InitializeDeparture(); // CMU14: persistent controls survive roster updates.
             ApplyCrtPalette();
 
-            _jobRequirements.Updated += RebuildUI;
-            RebuildUI();
+            // CMU14: subscribe and populate only after the window enters the UI tree.
+            // _jobRequirements.Updated += RebuildUI;
+            // RebuildUI();
 
             SelectedId += x =>
             {
+                // CMU14: a status event can arrive between press and release.
+                if (!IsOpen || !_gameTicker.IsGameStarted || _gameTicker.DisallowedLateJoin)
+                    return;
+
                 var (station, jobId) = x;
                 _sawmill.Info($"Late joining as ID: {jobId}");
                 _consoleHost.ExecuteCommand($"joingame {CommandParsing.Escape(jobId)} {station}");
                 Close();
             };
-
-            _gameTicker.LobbyJobsAvailableUpdated += JobsAvailableUpdated;
-            _configManager.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
         }
+
+        // CMU14 Lifecycle Begin: subscribe once per opening and rebuild from the current snapshot.
+        protected override void EnteredTree()
+        {
+            base.EnteredTree();
+            // CMU14: hunters and terminal preferences can change with the screen open.
+            Hunt.Updated += RebuildUI;
+            _configManager.OnValueChanged(CCVars.CMULobbyTerminal, OnDepartureMode);
+            _configManager.OnValueChanged(CCVars.CrtUiEnabled, OnDepartureMode);
+            _jobRequirements.Updated += RebuildUI;
+            _gameTicker.LobbyJobsAvailableUpdated += JobsAvailableUpdated;
+            _gameTicker.LobbyLateJoinStatusUpdated += RefreshAvailability;
+            _configManager.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
+            RebuildUI();
+        }
+        // CMU14 End
 
         private void OnCrtUiColorChanged(string _)
         {
@@ -155,9 +176,13 @@ namespace Content.Client.LateJoin
         private void RebuildUI()
         {
             _base.RemoveAllChildren();
+            _base.AddChild(_closed); // CMU14
             _jobLists.Clear();
             _jobButtons.Clear();
+            _listedJobs.Clear(); // CMU14: capacity updates must target only the current rows.
             _jobCategories.Clear();
+            if (BuildDeparture()) // CMU14: same ticker and selection, single scroll area for the CRT layout.
+                return;
 
             if (!_gameTicker.DisallowedLateJoin && _gameTicker.StationNames.Count == 0)
                 _sawmill.Warning("No stations exist, nothing to display in late-join GUI");
@@ -241,6 +266,10 @@ namespace Content.Client.LateJoin
                 var departments = _prototypeManager.EnumerateCM<DepartmentPrototype>().ToArray();
                 Array.Sort(departments, DepartmentUIComparer.Instance);
 
+                // CMU14: a station can disappear while late joining is locked.
+                if (!_gameTicker.JobsAvailable.TryGetValue(id, out var stationAvailable))
+                    continue;
+                _listedJobs[id] = stationAvailable.Keys.ToHashSet();
                 _jobButtons[id] = new Dictionary<string, List<JobButton>>();
 
                 var stationHasDepartments = false;
@@ -252,7 +281,8 @@ namespace Content.Client.LateJoin
 
                     var departmentName = Loc.GetString(department.Name);
                     _jobCategories[id] = new Dictionary<string, BoxContainer>();
-                    var stationAvailable = _gameTicker.JobsAvailable[id];
+                    // var stationAvailable = _gameTicker.JobsAvailable[id]; // CMU14: checked once per station above.
+
                     var jobsAvailable = new List<JobPrototype>();
 
                     foreach (var jobId in department.Roles)
@@ -352,11 +382,16 @@ namespace Content.Client.LateJoin
                         jobButton.AddChild(jobSelector);
                         category.AddChild(jobButton);
 
-                        jobButton.OnPressed += _ => SelectedId.Invoke((id, jobButton.JobId));
+                        // CMU14: a removed row must not submit a stale job selection.
+                        jobButton.OnPressed += _ =>
+                        {
+                            if (jobButton.VisibleInTree && !jobButton.Disabled)
+                                SelectedId.Invoke((id, jobButton.JobId));
+                        };
 
                         if (!_jobRequirements.IsAllowed(prototype, (HumanoidCharacterProfile?)_preferencesManager.Preferences?.SelectedCharacter, out var reason))
                         {
-                            jobButton.Disabled = true;
+                            jobButton.RequirementsDenied = true; // CMU14
 
                             if (!reason.IsEmpty)
                             {
@@ -374,10 +409,12 @@ namespace Content.Client.LateJoin
                                 HorizontalAlignment = HAlignment.Right,
                             });
                         }
-                        else if (value == 0 && !CmuJobOpenAtZero(prototype.ID)) // CMU14: leaders skip the hunter cap
-                        {
-                            jobButton.Disabled = true;
-                        }
+
+                        // CMU14: RefreshAvailability re-evaluates slot limits when the server reopens jobs.
+                        // else if (value == 0 && !CmuJobOpenAtZero(prototype.ID)) // CMU14: leaders skip the hunter cap
+                        // {
+                        //     jobButton.Disabled = true;
+                        // }
 
                         if (!_jobButtons[id].ContainsKey(prototype.ID))
                         {
@@ -395,6 +432,7 @@ namespace Content.Client.LateJoin
                 }
             }
 
+            RefreshAvailability(); // CMU14
             CrtLobbyTheme.Apply(_base);
         }
 
@@ -403,52 +441,64 @@ namespace Content.Client.LateJoin
             return factionFilter is not ("hunt" or "hunters") || jobId is "CMUYautjaHunter" or "CMUYautjaAncient" or "CMUYautjaStranded"; // CMU14
         }
 
+        // CMU14 Availability Begin: keep role restrictions independent from temporary locks.
         private void JobsAvailableUpdated(IReadOnlyDictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> updatedJobs)
         {
-            foreach (var stationEntries in updatedJobs)
+            // The server sends an empty station table while locked. Recreate rows when it returns.
+            // CMU14: a station can be renamed or receive new sort weights without changing its roles.
+            // if (updatedJobs.Count != _listedJobs.Count || updatedJobs.Any(pair =>
+            if (RosterChanged() || updatedJobs.Count != _listedJobs.Count || updatedJobs.Any(pair =>
+                    !_listedJobs.TryGetValue(pair.Key, out var listed) || !listed.SetEquals(pair.Value.Keys)))
             {
-                if (_jobButtons.ContainsKey(stationEntries.Key))
-                {
-                    var jobsAvailable = stationEntries.Value;
+                RebuildUI();
+                return;
+            }
+            RefreshAvailability();
+        }
 
-                    var existingJobEntries = _jobButtons[stationEntries.Key];
-                    foreach (var existingJobEntry in existingJobEntries)
+        // CMU14 method
+        private void RefreshAvailability()
+        {
+            _closed.Visible = _gameTicker.DisallowedLateJoin;
+            foreach (var (station, rows) in _jobButtons)
+            {
+                _gameTicker.JobsAvailable.TryGetValue(station, out var jobs);
+                foreach (var (id, buttons) in rows)
+                {
+                    int? slots = 0;
+                    var listed = jobs != null && jobs.TryGetValue(id, out slots);
+                    var blocked = _closed.Visible || !listed || (slots == 0 && !CmuJobOpenAtZero(id));
+                    foreach (var button in buttons)
                     {
-                        if (jobsAvailable.ContainsKey(existingJobEntry.Key))
-                        {
-                            var updatedJobValue = jobsAvailable[existingJobEntry.Key];
-                            foreach (var matchingJobButton in existingJobEntry.Value)
-                            {
-                                if (matchingJobButton.Amount != updatedJobValue)
-                                {
-                                    matchingJobButton.RefreshLabel(updatedJobValue);
-                                    matchingJobButton.Disabled |= matchingJobButton.Amount == 0 && !CmuJobOpenAtZero(existingJobEntry.Key); // CMU14: leaders skip the hunter cap
-                                }
-                            }
-                        }
+                        button.RefreshLabel(listed ? slots : 0);
+                        button.Disabled = blocked || button.RequirementsDenied;
                     }
                 }
             }
+            FilterAssignments(); // CMU14: update counts and visibility in place.
         }
 
-        [Obsolete("Retained for CMUControlLifetime.Release cleanup.")]
-        protected override void Dispose(bool disposing)
+        // CMU14 End
+
+        // CMU14 Lifecycle Begin: replace disposal-only cleanup with the counterpart to EnteredTree.
+        protected override void ExitedTree()
         {
-            base.Dispose(disposing);
-
-            if (disposing)
-            {
-                _jobRequirements.Updated -= RebuildUI;
-                _gameTicker.LobbyJobsAvailableUpdated -= JobsAvailableUpdated;
-                _configManager.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
-                _jobButtons.Clear();
-                _jobCategories.Clear();
-            }
+            // CMU14: pair with EnteredTree.
+            Hunt.Updated -= RebuildUI;
+            _configManager.UnsubValueChanged(CCVars.CMULobbyTerminal, OnDepartureMode);
+            _configManager.UnsubValueChanged(CCVars.CrtUiEnabled, OnDepartureMode);
+            _jobRequirements.Updated -= RebuildUI;
+            _gameTicker.LobbyJobsAvailableUpdated -= JobsAvailableUpdated;
+            _gameTicker.LobbyLateJoinStatusUpdated -= RefreshAvailability;
+            _configManager.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
+            base.ExitedTree();
         }
+        // CMU14 End
     }
 
     sealed class JobButton : ContainerButton
     {
+        public bool RequirementsDenied { get; set; } // CMU14
         public Label JobLabel { get; }
         public string JobId { get; }
         public string JobLocalisedName { get; }
