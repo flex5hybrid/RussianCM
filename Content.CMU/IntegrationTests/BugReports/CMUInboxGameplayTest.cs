@@ -308,8 +308,13 @@ public sealed class CMUInboxGameplayTest : GameTest
             var provider = SEntMan.GetComponent<BallisticAmmoProviderComponent>(launcher);
             var whitelist = Server.System<EntityWhitelistSystem>();
             var construction = Server.System<ConstructionSystem>();
-            var service = SEntMan.SpawnEntity("RMCGrenadeCustomMetalFoam", map.GridCoords); // RuCM changes — CFB-06: utility ammunition remains compatible.
-            Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, service), Is.True); // RuCM changes — CFB-06
+            foreach (var prototype in new[] { "RMCGrenadeCustomMetalFoam", "RMCGrenadeCustomWeedkiller", "RMCGrenadeMFHS", // RuCM changes
+                         "CMUBosenmoriExact1e98e9912db920c6", "CMUBosenmoriFunctional1e98e9912db920c6", // RuCM changes
+                         "CMUBosenmoriExact59c8c1df0cd831df", "CMUBosenmoriFunctional59c8c1df0cd831df" }) // RuCM changes
+            { // RuCM changes
+                var service = SEntMan.SpawnEntity(prototype, map.GridCoords); // RuCM changes
+                Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, service), Is.True, prototype); // RuCM changes
+            } // RuCM changes
             Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, casing), Is.False);
             foreach (var node in new[] { "caseWithPayload", "grenade", "caseWithTrigger", "grenade", "start" })
             {

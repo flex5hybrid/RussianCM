@@ -1,4 +1,5 @@
 using Content.Shared.Construction;
+using Content.Shared.Containers; // RuCM changes — CFB-06
 using Content.Shared.Tag;
 using Robust.Shared.Containers; // RuCM changes — CFB-06: check the installed gameplay payload.
 using Robust.Shared.Prototypes;
@@ -24,7 +25,9 @@ public sealed partial class CMUSetGrenadeLauncherCompatibility : IGraphAction
         var metadata = entityManager.GetComponent<MetaDataComponent>(uid); // RuCM changes — CFB-06
         // RuCM changes — CFB-06: the factory round already carries its authored tags. ContainerFill runs after construction startup.
         if (Assembled && metadata.EntityLifeStage < EntityLifeStage.MapInitialized && // RuCM changes — CFB-06
-            metadata.EntityPrototype?.ID is ("RMCGrenadeCustomMetalFoam" or "RMCGrenadeCustomWeedkiller")) // RuCM changes — CFB-06
+            entityManager.TryGetComponent<ContainerFillComponent>(uid, out var fill) && // RuCM changes
+            fill.Containers.TryGetValue("payload", out var planned) && // RuCM changes
+            planned.Count == 1 && LauncherPayloads.Contains(planned[0])) // RuCM changes
             return; // RuCM changes — CFB-06
 
         if (Assembled && containers.TryGetContainer(uid, "payload", out var payload) && // RuCM changes — CFB-06
