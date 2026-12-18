@@ -695,6 +695,8 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
 
     private void OnUserUpdateCanvasMsg(Entity<TacticalMapUserComponent> ent, ref TacticalMapUpdateCanvasMsg args)
     {
+        if (ent.Comp.Clf && EntityManager.System<Content.Server._RuMC14.Insurgency.InsurgentBoardSystem>().Active) // RuCM changes — CFB-08
+            return; // RuCM changes — CFB-08: personal maps only read the cell marks.
         if (!ValidReconstructionCanvas(args)) return; // CMU14: validate the shared drawing payload.
         var user = args.Actor;
         if (!ent.Comp.CanDraw)
@@ -811,6 +813,10 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
         Entity<TacticalMapComputerComponent> computer, EntityUid user)
     {
         var faction = NormalizeMapFaction(computer.Comp.Faction);
+        if (faction == ClfFaction && EntityManager.System<Content.Server._RuMC14.Insurgency.InsurgentBoardSystem>() is { Active: true } board && // RuCM changes — CFB-08
+            (!board.CanWrite(computer, user) || !_ui.IsUiOpen(computer.Owner, TacticalMapComputerUi.Key, user))) // RuCM changes — CFB-08: require the actual local open board.
+            return default; // RuCM changes — CFB-08
+
         if (faction != null)
         {
             return (faction == MarinesFaction,
@@ -853,6 +859,9 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
             }
         }
 
+        if (assign == ClfFaction && EntityManager.System<Content.Server._RuMC14.Insurgency.InsurgentBoardSystem>().Active) // RuCM changes — CFB-08
+            return default; // RuCM changes — CFB-08: an unassigned terminal cannot become a cell editor.
+
         if (assign != null)
         {
             computer.Comp.Faction = assign;
@@ -864,6 +873,8 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
 
     private void OnUserCreateLabelMsg(Entity<TacticalMapUserComponent> ent, ref TacticalMapCreateLabelMsg args)
     {
+        if (ent.Comp.Clf && EntityManager.System<Content.Server._RuMC14.Insurgency.InsurgentBoardSystem>().Active) // RuCM changes — CFB-08
+            return; // RuCM changes — CFB-08: keep the personal map read-only.
         var user = args.Actor;
         if (!ent.Comp.CanDraw)
             return;
@@ -890,6 +901,8 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
 
     private void OnUserEditLabelMsg(Entity<TacticalMapUserComponent> ent, ref TacticalMapEditLabelMsg args)
     {
+        if (ent.Comp.Clf && EntityManager.System<Content.Server._RuMC14.Insurgency.InsurgentBoardSystem>().Active) // RuCM changes — CFB-08
+            return; // RuCM changes — CFB-08: keep the personal map read-only.
         var user = args.Actor;
         if (!ent.Comp.CanDraw)
             return;
@@ -916,6 +929,8 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
 
     private void OnUserDeleteLabelMsg(Entity<TacticalMapUserComponent> ent, ref TacticalMapDeleteLabelMsg args)
     {
+        if (ent.Comp.Clf && EntityManager.System<Content.Server._RuMC14.Insurgency.InsurgentBoardSystem>().Active) // RuCM changes — CFB-08
+            return; // RuCM changes — CFB-08: keep the personal map read-only.
         var user = args.Actor;
         if (!ent.Comp.CanDraw)
             return;
@@ -942,6 +957,8 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
 
     private void OnUserMoveLabelMsg(Entity<TacticalMapUserComponent> ent, ref TacticalMapMoveLabelMsg args)
     {
+        if (ent.Comp.Clf && EntityManager.System<Content.Server._RuMC14.Insurgency.InsurgentBoardSystem>().Active) // RuCM changes — CFB-08
+            return; // RuCM changes — CFB-08: keep the personal map read-only.
         var user = args.Actor;
         if (!ent.Comp.CanDraw)
             return;
@@ -1879,6 +1896,9 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
             lines.ClfLines = map.ClfLines;
             labels.ClfLabels = map.ClfLabels;
             ApplyEnemySpritesToUser("CLF", user.Comp.ClfBlips, playerId);
+            if (HasComp<Content.Shared.CMU14.Threats.Mobs.CLF.CLFMemberComponent>(user) && // RuCM changes — CFB-08
+                EntityManager.System<Content.Server._RuMC14.Insurgency.InsurgentBoardSystem>().Active) // RuCM changes — CFB-08
+                user.Comp.ClfBlips.Clear(); // RuCM changes — CFB-08: manual marks only for the insurgency cell.
         }
 
         if (user.Comp.Yautja)
@@ -2279,10 +2299,20 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
     }
 
     // Use the shared implementation (it knows about faction filtering)
-    private new void UpdateMapData(Entity<TacticalMapComputerComponent> computer, TacticalMapComponent map)
+    protected override bool CanShowClfCanvas(Entity<TacticalMapComputerComponent> computer) => // RuCM changes — CFB-08
+        !EntityManager.System<Content.Server._RuMC14.Insurgency.InsurgentBoardSystem>().Active || // RuCM changes — CFB-08
+        HasComp<Content.Shared._RuMC14.Insurgency.InsurgentBoardComponent>(computer); // RuCM changes — CFB-08
+
+    protected override void UpdateMapData(Entity<TacticalMapComputerComponent> computer, TacticalMapComponent map) // RuCM changes — CFB-08
     {
         // First let shared logic populate computer.Blips
         base.UpdateMapData(computer, map);
+        if (HasComp<Content.Shared._RuMC14.Insurgency.InsurgentBoardComponent>(computer)) // RuCM changes — CFB-08
+        { // RuCM changes — CFB-08
+            computer.Comp.Blips.Clear(); // RuCM changes — CFB-08: the board has no automatic tracking.
+            Dirty(computer); // RuCM changes — CFB-08
+            return; // RuCM changes — CFB-08
+        } // RuCM changes — CFB-08
 
         // If this computer's faction controls any active sensor towers, then on that computer
         // we should show other human factions only as reduced blips (background only), but

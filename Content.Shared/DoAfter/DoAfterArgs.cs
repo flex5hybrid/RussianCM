@@ -160,6 +160,10 @@ public sealed partial class DoAfterArgs
     [DataField]
     public bool BreakOnDamage;
 
+    // RuCM changes — CFB-03: positive minimum enables the field-treatment movement policy.
+    [DataField] // RuCM changes
+    public float RuMCFieldMinimumDelay; // RuCM changes
+
     /// <summary>
     ///     Threshold for user damage. This damage has to be dealt in a single event, not over time.
     /// </summary>
@@ -309,6 +313,7 @@ public sealed partial class DoAfterArgs
         MovementThreshold = other.MovementThreshold;
         DistanceThreshold = other.DistanceThreshold;
         BreakOnDamage = other.BreakOnDamage;
+        RuMCFieldMinimumDelay = other.RuMCFieldMinimumDelay; // RuCM changes — CFB-03
         DamageThreshold = other.DamageThreshold;
         RequireCanInteract = other.RequireCanInteract;
         AttemptFrequency = other.AttemptFrequency;

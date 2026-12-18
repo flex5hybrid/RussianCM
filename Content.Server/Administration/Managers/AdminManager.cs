@@ -470,25 +470,7 @@ namespace Content.Server.Administration.Managers
                     return null;
                 }
 
-                var flags = AdminFlags.None;
-
-                if (dbData.AdminRank != null)
-                {
-                    flags = AdminFlagsHelper.NamesToFlags(dbData.AdminRank.Flags.Select(p => p.Flag));
-                }
-
-                foreach (var dbFlag in dbData.Flags)
-                {
-                    var flag = AdminFlagsHelper.NameToFlag(dbFlag.Flag);
-                    if (dbFlag.Negative)
-                    {
-                        flags &= ~flag;
-                    }
-                    else
-                    {
-                        flags |= flag;
-                    }
-                }
+                var flags = GetStoredAdminFlags(dbData); // RuCM changes: share persisted flag resolution with Nexus.
 
                 var data = new AdminData
                 {
@@ -508,6 +490,25 @@ namespace Content.Server.Administration.Managers
                 return (data, dbData.AdminRankId, false);
             }
         }
+
+        internal static AdminFlags GetStoredAdminFlags(Content.Server.Database.Admin admin) // RuCM changes
+        { // RuCM changes
+            var flags = admin.AdminRank == null // RuCM changes
+                ? AdminFlags.None // RuCM changes
+                : AdminFlagsHelper.NamesToFlags(admin.AdminRank.Flags.Select(flag => flag.Flag)); // RuCM changes
+
+            var denied = AdminFlags.None; // RuCM changes
+            foreach (var entry in admin.Flags) // RuCM changes
+            { // RuCM changes
+                var flag = AdminFlagsHelper.NameToFlag(entry.Flag); // RuCM changes
+                if (entry.Negative) // RuCM changes
+                    denied |= flag; // RuCM changes
+                else // RuCM changes
+                    flags |= flag; // RuCM changes
+            } // RuCM changes
+
+            return flags & ~denied; // RuCM changes
+        } // RuCM changes
 
         private static bool IsLocal(ICommonSession player)
         {

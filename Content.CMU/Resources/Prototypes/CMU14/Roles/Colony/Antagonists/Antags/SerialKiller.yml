@@ -9,7 +9,7 @@
 # - AllColonyDepartmentHeadJobs
   - AllSynthJobs
   briefing:
-    text: serialkiller-role-greeting
+    text: rucm-serial-killer-greeting # RuCM changes — CFB-13
     color: DarkRed
     sound: "/Audio/Ambience/Antag/headrev_start.ogg"
   startingGear: AU14GearSerialKiller
@@ -66,13 +66,13 @@
   setPreference: true
   blacklistedGamemodes:
   - DistressSignal
-  objective: roles-antag-serialkiller-objective
+  objective: rucm-serial-killer-objective # RuCM changes — CFB-13
 
 - type: startingGear
   id: AU14GearSerialKiller
   storage:
     back:
-    - AUPaperSerialKiller
+    # RuCM changes — CFB-13: investigators get the case fax, and the antagonist gets a private briefing.
     - RMCLighter
 
 - type: entity

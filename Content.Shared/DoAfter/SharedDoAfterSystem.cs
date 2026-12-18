@@ -41,6 +41,7 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<DoAfterComponent, DamageChangedEvent>(OnDamage);
+        SubscribeLocalEvent<Content.Shared.CMU14.Hearing.CMUGunFiredEvent>(OnFieldTreatmentGunfire); // RuCM changes — CFB-03
         SubscribeLocalEvent<DoAfterComponent, EntityUnpausedEvent>(OnUnpaused);
         SubscribeLocalEvent<DoAfterComponent, ComponentGetState>(OnDoAfterGetState);
         SubscribeLocalEvent<DoAfterComponent, ComponentHandleState>(OnDoAfterHandleState);
@@ -277,6 +278,12 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
             return false;
         }
 
+        if (args.RuMCFieldMinimumDelay > 0 && !PrepareFieldTreatment(args)) // RuCM changes — CFB-03
+        { // RuCM changes
+            id = null; // RuCM changes
+            return false; // RuCM changes
+        } // RuCM changes
+
         // Duplicate blocking & cancellation.
         if (!ProcessDuplicates(args, comp))
         {
@@ -326,7 +333,9 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
         doAfter.NetInitialItem = GetNetEntity(doAfter.InitialItem);
 
         // Initial checks
-        if (ShouldCancel(doAfter))
+        var fieldTimingChanged = false; // RuCM changes — CFB-03
+        if ((args.RuMCFieldMinimumDelay > 0 && !UpdateFieldTreatment(doAfter, ref fieldTimingChanged)) || // RuCM changes
+            ShouldCancel(doAfter)) // RuCM changes
             return false;
 
         if (args.AttemptFrequency == AttemptFrequency.StartAndEnd && !TryAttemptEvent(doAfter))

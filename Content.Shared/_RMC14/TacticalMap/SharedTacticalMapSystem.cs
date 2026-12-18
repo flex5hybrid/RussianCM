@@ -214,7 +214,9 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem // CMU14 Cl
         UpdateMapData(computer, map);
     }
 
-    protected void UpdateMapData(Entity<TacticalMapComputerComponent> computer, TacticalMapComponent map)
+    protected virtual bool CanShowClfCanvas(Entity<TacticalMapComputerComponent> computer) => true; // RuCM changes — CFB-08
+
+    protected virtual void UpdateMapData(Entity<TacticalMapComputerComponent> computer, TacticalMapComponent map) // RuCM changes — CFB-08
     {
         // If the computer is tied to a faction, filter what we send accordingly.
         var faction = NormalizeMapFaction(computer.Comp.Faction);
@@ -224,7 +226,7 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem // CMU14 Cl
         bool WantsXenos() => faction == null || faction == XenosFaction;
         bool WantsOpfor() => faction == null || faction == OpforFaction;
         bool WantsGovfor() => faction == null || faction == GovforFaction;
-        bool WantsClf() => faction == null || faction == ClfFaction;
+        bool WantsClf() => (faction == null || faction == ClfFaction) && CanShowClfCanvas(computer); // RuCM changes — CFB-08
         bool WantsYautja() => faction == null || faction is "YAUTJA" or "PREDATOR";
         bool WantsWeYu() => faction == null || faction == WeYuFaction;
 

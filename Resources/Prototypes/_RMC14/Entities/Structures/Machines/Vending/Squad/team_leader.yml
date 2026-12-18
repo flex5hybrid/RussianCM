@@ -141,6 +141,9 @@
         points: 15
     - name: Helmet Optics
       entries:
+      - id: RuMCLegacyNightVisionShell # RuCM changes — CFB-16
+        points: 1 # RuCM changes
+        maxPerUser: 1 # RuCM changes
       - id: RMCVisorNightVision
         points: 30
         recommended: true

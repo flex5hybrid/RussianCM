@@ -78,6 +78,8 @@
   components:
   - type: SpawnPoint
     job_id: AU14JobCivilianAmbassadorCCA
+  - type: CMUSpawnPointExtraJobs # RuCM changes — CFB-10: staff share the embassy marker.
+    jobs: [RuCMJobEmbassyIntelligenceCCA] # RuCM changes — CFB-10
   - type: Sprite
     state: syn_spawn
 
@@ -184,6 +186,8 @@
   components:
   - type: SpawnPoint
     job_id: AU14JobCivilianAmbassadorICSC
+  - type: CMUSpawnPointExtraJobs # RuCM changes — CFB-10: staff share the embassy marker.
+    jobs: [RuCMJobEmbassyIntelligenceICSC] # RuCM changes — CFB-10
   - type: Sprite
     state: syn_spawn
 
@@ -291,6 +295,8 @@
   components:
   - type: SpawnPoint
     job_id: AU14JobCivilianAmbassadorTWE
+  - type: CMUSpawnPointExtraJobs # RuCM changes — CFB-10: staff share the embassy marker.
+    jobs: [RuCMJobEmbassyIntelligenceTWE] # RuCM changes — CFB-10
   - type: Sprite
     state: syn_spawn
 
@@ -397,6 +403,8 @@
   components:
   - type: SpawnPoint
     job_id: AU14JobCivilianAmbassadorUA
+  - type: CMUSpawnPointExtraJobs # RuCM changes — CFB-10: staff share the embassy marker.
+    jobs: [RuCMJobEmbassyIntelligenceUA] # RuCM changes — CFB-10
   - type: Sprite
     state: syn_spawn
 
@@ -503,6 +511,8 @@
   components:
   - type: SpawnPoint
     job_id: AU14JobCivilianAmbassadorUPP
+  - type: CMUSpawnPointExtraJobs # RuCM changes — CFB-10: staff share the embassy marker.
+    jobs: [RuCMJobEmbassyIntelligenceUPP] # RuCM changes — CFB-10
   - type: Sprite
     state: syn_spawn
 

@@ -44,6 +44,9 @@ public sealed partial class CMUPepperSprayComponent : Component
     [DataField]
     public float Pain = 35f;
 
+    [DataField] // RuCM changes — CFB-02
+    public float AirwayStaminaDamage = 8f; // RuCM changes — CFB-02
+
     [DataField]
     public int PainTicks = 5;
 

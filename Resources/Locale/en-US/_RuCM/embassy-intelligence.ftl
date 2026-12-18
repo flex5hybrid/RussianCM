@@ -1,0 +1,12 @@
+rumc-embassy-intel-supervisors = the ambassador of your delegation
+rumc-embassy-intel-description = Report to the ambassador. Maintain civilian cover, meet sources and record in-character agreements on paper.
+rumc-embassy-intel-cca = CCA Embassy Intelligence Officer
+rumc-embassy-intel-radio-cca = CCA Embassy Intel
+rumc-embassy-intel-icsc = ICSC Embassy Intelligence Officer
+rumc-embassy-intel-radio-icsc = ICSC Embassy Intel
+rumc-embassy-intel-twe = TWE Embassy Intelligence Officer
+rumc-embassy-intel-radio-twe = TWE Embassy Intel
+rumc-embassy-intel-ua = UA Embassy Intelligence Officer
+rumc-embassy-intel-radio-ua = UA Embassy Intel
+rumc-embassy-intel-upp = UPP Embassy Intelligence Officer
+rumc-embassy-intel-radio-upp = UPP Embassy Intel

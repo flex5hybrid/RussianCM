@@ -8,6 +8,9 @@
     categories:
     - name: Research
       entries:
+      - cost: 400 # RuCM changes — CFB-09: civilian access without modifying maps.
+        crate: RuCMBroadcastEquipmentCrate # RuCM changes — CFB-09
+        roundLimit: 2 # RuCM changes — CFB-09
       - cost: 300
         crate: CMUChemistryHotplateFlatpack
       - cost: 1000
@@ -54,7 +57,7 @@
       entries:
       - cost: 350
         crate: AU14CrateHydroponicsEquipment
-      - cost: 600
+      - cost: 450 # RuCM changes — CFB-07: preserve a bulk order option.
         crate: AU14CrateHydroSeeds
       - cost: 340
         crate: CMUHydroponicsTrayPortable

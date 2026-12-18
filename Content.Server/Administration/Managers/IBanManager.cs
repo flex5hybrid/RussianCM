@@ -104,6 +104,8 @@ public interface IBanManager
     /// Creates a role ban, preventing matching players from playing said roles.
     /// </summary>
     public void CreateRoleBan(CreateRoleBanInfo banInfo);
+    Task CreateRoleBanAsync(CreateRoleBanInfo banInfo); // RuCM changes — CFB-18
+    Task RefreshRoleBanAsync(NetUserId user, int banId); // RuCM changes — CFB-18: sync one edited role ban for an online player.
 
     /// <summary>
     /// Pardons a role ban by its ID.

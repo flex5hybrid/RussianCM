@@ -298,7 +298,7 @@ public sealed class CMUInboxGameplayTest : GameTest
     }
 
     [Test]
-    public async Task ThirtyMillimeterLauncherAcceptsOnlyTheAssembledCasing()
+    public async Task ThirtyMillimeterLauncherRejectsImprovisedPayloads() // RuCM changes — CFB-06
     {
         var map = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
@@ -308,11 +308,18 @@ public sealed class CMUInboxGameplayTest : GameTest
             var provider = SEntMan.GetComponent<BallisticAmmoProviderComponent>(launcher);
             var whitelist = Server.System<EntityWhitelistSystem>();
             var construction = Server.System<ConstructionSystem>();
+            foreach (var prototype in new[] { "RMCGrenadeCustomMetalFoam", "RMCGrenadeCustomWeedkiller", "RMCGrenadeMFHS", // RuCM changes
+                         "CMUBosenmoriExact1e98e9912db920c6", "CMUBosenmoriFunctional1e98e9912db920c6", // RuCM changes
+                         "CMUBosenmoriExact59c8c1df0cd831df", "CMUBosenmoriFunctional59c8c1df0cd831df" }) // RuCM changes
+            { // RuCM changes
+                var service = SEntMan.SpawnEntity(prototype, map.GridCoords); // RuCM changes
+                Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, service), Is.True, prototype); // RuCM changes
+            } // RuCM changes
             Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, casing), Is.False);
             foreach (var node in new[] { "caseWithPayload", "grenade", "caseWithTrigger", "grenade", "start" })
             {
                 Assert.That(construction.ChangeNode(casing, null, node), Is.True);
-                Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, casing), Is.EqualTo(node == "grenade"), node);
+                Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, casing), Is.False, node); // RuCM changes — CFB-06
             }
         });
     }

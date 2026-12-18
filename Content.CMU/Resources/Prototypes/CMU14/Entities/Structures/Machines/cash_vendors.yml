@@ -919,10 +919,10 @@
     # Custom chemical grenade parts (casing + two-beaker payload + timer)
     - id: RMCCustomGrenade
       name: Custom Grenade Casing
-      price: 15
+      price: 24 # RuCM changes — CFB-06: component cost
     - id: ChemicalPayload
       name: Chemical Payload
-      price: 12
+      price: 20 # RuCM changes — CFB-06
     - id: RMCTimerTrigger
       name: Timer Trigger
       price: 8

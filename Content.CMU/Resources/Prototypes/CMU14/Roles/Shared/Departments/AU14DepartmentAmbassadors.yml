@@ -10,6 +10,11 @@
     - AU14JobCivilianAmbassadorTWE
     - AU14JobCivilianAmbassadorICSC
     - AU14JobCivilianAmbassadorCCA
+    - RuCMJobEmbassyIntelligenceCCA # RuCM changes — CFB-10
+    - RuCMJobEmbassyIntelligenceICSC # RuCM changes — CFB-10
+    - RuCMJobEmbassyIntelligenceTWE # RuCM changes — CFB-10
+    - RuCMJobEmbassyIntelligenceUA # RuCM changes — CFB-10
+    - RuCMJobEmbassyIntelligenceUPP # RuCM changes — CFB-10
   departmentRadio: null
   headOfDepartment: null
   faction: colonist

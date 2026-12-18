@@ -1,0 +1,14 @@
+rumc-insfor-create = Create squad
+rumc-insfor-disband = Disband squad
+rumc-insfor-rename = Rename squad
+rumc-insfor-assign = Assign member
+rumc-insfor-appoint = Appoint squad leader
+rumc-insfor-orders = Issue squad order
+rumc-insfor-squad = Squad name
+rumc-insfor-person = Exact name of cell member
+rumc-insfor-orders-input = Order (up to 240 characters)
+rumc-insfor-saved = The planning board was updated.
+rumc-insfor-invalid = The entry is invalid, ambiguous, or the squad limit has been reached.
+rumc-insfor-blocked = The cell leader can deploy one planning board on a floor.
+rumc-insfor-roster = { $squad } | Leader: { $leader } | Members: { $members } | Order: { $orders }
+rumc-insfor-orders-received = Order for { $squad }: { $orders }

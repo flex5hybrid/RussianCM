@@ -1,0 +1,21 @@
+- type: entity
+  parent: BaseObjective
+  id: RuCMObjectiveExpeditionRescue
+  name: Evacuate colony survivors
+  description: Establish contact, help the survivors reach a safe pickup point and take them aboard the expedition ship alive.
+  components:
+  - type: Objective
+    issuer: Unknown
+    difficulty: 0
+  - type: RuCMExpeditionRescueCondition
+
+- type: entity
+  parent: BaseObjective
+  id: RuCMObjectiveSurvivorEvacuation
+  name: Coordinate the colony evacuation
+  description: Organize the survivors, restore usable local infrastructure, make contact with the expedition and board its ship alive.
+  components:
+  - type: Objective
+    issuer: Unknown
+    difficulty: 0
+  - type: RuCMExpeditionRescueCondition

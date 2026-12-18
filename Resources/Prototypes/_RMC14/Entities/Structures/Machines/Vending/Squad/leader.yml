@@ -73,6 +73,9 @@
       - id: RMCVisorMedical
         points: 4
         recommended: true
+      - id: RuMCLegacyNightVisionShell # RuCM changes — CFB-16
+        points: 1 # RuCM changes
+        maxPerUser: 1 # RuCM changes
       - id: RMCVisorNightVision
         points: 25
         recommended: true

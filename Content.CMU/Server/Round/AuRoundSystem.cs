@@ -360,6 +360,11 @@ namespace Content.Server.CMU14.Round
                     return;
                 }
 
+                // RuCM changes — CFB-14: forced Kaban choices have already been handled above.
+                planetProtos = EntityManager.System<Content.Server._RuMC14.Maps.RuMCMapRotationSystem>() // RuCM changes
+                    .FilterVote(planetProtos, p => p.Planet.MapId, p => // RuCM changes
+                        string.IsNullOrWhiteSpace(p.Planet.VoteName) ? p.Planet.MapId : p.Planet.VoteName); // RuCM changes
+
                 AuRoundSelectionRules.ExcludePrevious(planetProtos, _lastPlanet, p => p.Planet.MapId);
                 var planets = planetProtos
                     .Select(planet => planet.Planet)

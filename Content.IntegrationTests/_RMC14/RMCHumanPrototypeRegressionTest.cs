@@ -133,7 +133,10 @@ public sealed class RMCHumanPrototypeRegressionTest
             });
         });
 
-        await pair.RunSeconds(0.3f);
+        await pair.RunSeconds(0.28f); // RuCM changes
+        await server.WaitAssertion(() => // RuCM changes
+            Assert.That(server.EntMan.GetComponent<StackComponent>(treater).Count, Is.EqualTo(10))); // RuCM changes
+        await pair.RunSeconds(0.15f); // RuCM changes
 
         await server.WaitAssertion(() =>
         {
@@ -336,10 +339,11 @@ public sealed class RMCHumanPrototypeRegressionTest
     [TestCase("CMTraumaKit10", WoundType.Brute, true)]
     [TestCase("CMBurnKit10", WoundType.Burn, false)]
     [TestCase("CMBurnKit10", WoundType.Burn, true)]
+    [TestCase("CMTraumaKit10", WoundType.Brute, true, true)] // RuCM changes
     public async Task CmuAutoReapplyInstantKitTreatsRemainingWounds(
         string kitId,
         WoundType woundType,
-        bool selfTreatment)
+        bool selfTreatment, bool walking = false) // RuCM changes
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
         {
@@ -376,6 +380,9 @@ public sealed class RMCHumanPrototypeRegressionTest
             AddBodyPartWound(entMan, chest, woundType, size: WoundSize.CutSmall);
             AddBodyPartWound(entMan, head, woundType, size: WoundSize.CutSmall);
 
+            if (walking) // RuCM changes
+                entMan.GetComponent<Content.Shared.Movement.Components.InputMoverComponent>(medic).HeldMoveButtons = // RuCM changes
+                    Content.Shared.Movement.Systems.MoveButtons.Up | Content.Shared.Movement.Systems.MoveButtons.Walk; // RuCM changes
             var interact = new AfterInteractEvent(medic, kit, patient, default, true);
             entMan.EventBus.RaiseLocalEvent(kit, interact);
 
@@ -391,7 +398,10 @@ public sealed class RMCHumanPrototypeRegressionTest
             });
         });
 
-        await pair.RunSeconds(0.3f);
+        await pair.RunSeconds(walking ? 0.45f : 0.28f); // RuCM changes
+        await server.WaitAssertion(() => // RuCM changes
+            Assert.That(server.EntMan.GetComponent<StackComponent>(kit).Count, Is.EqualTo(10))); // RuCM changes
+        await pair.RunSeconds(0.15f); // RuCM changes
 
         await server.WaitAssertion(() =>
         {
@@ -408,7 +418,10 @@ public sealed class RMCHumanPrototypeRegressionTest
             });
         });
 
-        await pair.RunSeconds(0.3f);
+        await pair.RunSeconds(walking ? 0.39f : 0.2f); // RuCM changes
+        await server.WaitAssertion(() => // RuCM changes
+            Assert.That(server.EntMan.GetComponent<StackComponent>(kit).Count, Is.EqualTo(9))); // RuCM changes
+        await pair.RunSeconds(0.15f); // RuCM changes
 
         await server.WaitAssertion(() =>
         {
@@ -431,8 +444,9 @@ public sealed class RMCHumanPrototypeRegressionTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task CmuAutoReapplyInstantKitCanBeDisabled()
+    [TestCase(false)] // RuCM changes
+    [TestCase(true)] // RuCM changes
+    public async Task CmuAutoReapplyInstantKitCanBeDisabled(bool cancel) // RuCM changes
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
         {
@@ -447,45 +461,58 @@ public sealed class RMCHumanPrototypeRegressionTest
             client.CfgMan.SetCVar(CMUMedicalCCVars.AutoReapplyKitsEnabled, false));
         await pair.RunTicksSync(2);
 
-        await server.WaitAssertion(() =>
-        {
-            var entMan = server.EntMan;
-            var ledger = entMan.System<CMUWoundLedgerSystem>();
-            var skills = entMan.System<SkillsSystem>();
-            var targeting = entMan.System<SharedBodyZoneTargetingSystem>();
-            var medic = entMan.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace);
-            var kit = entMan.SpawnEntity("CMTraumaKit10", MapCoordinates.Nullspace);
-
-            try
-            {
+        var map = await pair.CreateTestMap(); // RuCM changes
+        EntityUid medic = default, kit = default, chest = default, head = default; // RuCM changes
+        try // RuCM changes
+        { // RuCM changes
+            await server.WaitAssertion(() => // RuCM changes
+            { // RuCM changes
+                var entMan = server.EntMan; // RuCM changes
+                var skills = entMan.System<SkillsSystem>(); // RuCM changes
+                var targeting = entMan.System<SharedBodyZoneTargetingSystem>(); // RuCM changes
+                medic = entMan.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace); // RuCM changes
+                kit = entMan.SpawnEntity("CMTraumaKit10", MapCoordinates.Nullspace); // RuCM changes
                 var player = server.PlayerMan.Sessions[0];
                 originalAttached = player.AttachedEntity;
                 server.PlayerMan.SetAttachedEntity(player, medic);
                 skills.SetSkill(medic, "RMCSkillMedical", 2);
                 targeting.SelectZone((medic, null), TargetBodyZone.Chest);
 
-                var chest = GetBodyPart(entMan, medic, BodyPartType.Torso, BodyPartSymmetry.None);
-                var head = GetBodyPart(entMan, medic, BodyPartType.Head, BodyPartSymmetry.None);
+                chest = GetBodyPart(entMan, medic, BodyPartType.Torso, BodyPartSymmetry.None); // RuCM changes
+                head = GetBodyPart(entMan, medic, BodyPartType.Head, BodyPartSymmetry.None); // RuCM changes
                 AddBodyPartWound(entMan, chest, WoundType.Brute, size: WoundSize.CutSmall);
                 AddBodyPartWound(entMan, head, WoundType.Brute, size: WoundSize.CutSmall);
 
                 var interact = new AfterInteractEvent(medic, kit, medic, default, true);
                 entMan.EventBus.RaiseLocalEvent(kit, interact);
 
-                Assert.Multiple(() =>
-                {
-                    Assert.That(interact.Handled, Is.True);
-                    Assert.That(ledger.GetEntries(entMan.GetComponent<BodyPartWoundComponent>(chest))[0].Wound.Treated, Is.True);
+                Assert.That(interact.Handled, Is.True); // RuCM changes
+                Assert.That(entMan.GetComponent<StackComponent>(kit).Count, Is.EqualTo(10)); // RuCM changes
+                if (cancel) // RuCM changes
+                { // RuCM changes
+                    var shot = new Content.Shared.CMU14.Hearing.CMUGunFiredEvent(medic, medic, map.GridCoords, map.GridCoords); // RuCM changes
+                    entMan.EventBus.RaiseEvent(EventSource.Local, ref shot); // RuCM changes
+                } // RuCM changes
+            }); // RuCM changes
+            await pair.RunSeconds(0.45f); // RuCM changes
+            await server.WaitAssertion(() => // RuCM changes
+            { // RuCM changes
+                var entMan = server.EntMan; // RuCM changes
+                var ledger = entMan.System<CMUWoundLedgerSystem>(); // RuCM changes
+                Assert.Multiple(() => // RuCM changes
+                { // RuCM changes
+                    Assert.That(ledger.GetEntries(entMan.GetComponent<BodyPartWoundComponent>(chest))[0].Wound.Treated, Is.EqualTo(!cancel)); // RuCM changes
                     Assert.That(ledger.GetEntries(entMan.GetComponent<BodyPartWoundComponent>(head))[0].Wound.Treated, Is.False);
                     Assert.That(entMan.HasComponent<CMUBandagePendingComponent>(medic), Is.False);
-                    Assert.That(entMan.GetComponent<StackComponent>(kit).Count, Is.EqualTo(9));
+                    Assert.That(entMan.GetComponent<StackComponent>(kit).Count, Is.EqualTo(cancel ? 10 : 9)); // RuCM changes
                 });
-            }
-            finally
-            {
-                server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions[0], originalAttached);
-            }
-        });
+            }); // RuCM changes
+        } // RuCM changes
+        finally // RuCM changes
+        { // RuCM changes
+            await server.WaitPost(() => // RuCM changes
+                server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions[0], originalAttached)); // RuCM changes
+        } // RuCM changes
 
         await pair.CleanReturnAsync();
     }
@@ -618,7 +645,7 @@ public sealed class RMCHumanPrototypeRegressionTest
     }
 
     [Test]
-    public async Task CmuPreparedTraumaDressingsAreInstantAfterSearchForCorpsmenOnly()
+    public async Task CmuPreparedTraumaDressingsRespectFieldMinimumForCorpsmen() // RuCM changes
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -673,7 +700,10 @@ public sealed class RMCHumanPrototypeRegressionTest
             });
         });
 
-        await pair.RunSeconds(0.3f);
+        await pair.RunSeconds(0.28f); // RuCM changes
+        await server.WaitAssertion(() => // RuCM changes
+            Assert.That(server.EntMan.GetComponent<StackComponent>(corpsmanTreater).Count, Is.EqualTo(6))); // RuCM changes
+        await pair.RunSeconds(0.15f); // RuCM changes
 
         await server.WaitAssertion(() =>
         {

@@ -48,6 +48,7 @@ public sealed partial class AttachableHolderSystem : EntitySystem
 
     public override void Initialize()
     {
+        InitializeAttachmentExamine(); // RuCM changes — CFB-15: prototype-driven compatibility.
         SubscribeLocalEvent<AttachableHolderComponent, AttachableAttachDoAfterEvent>(OnAttachDoAfter);
         SubscribeLocalEvent<AttachableHolderComponent, AttachableDetachDoAfterEvent>(OnDetachDoAfter);
         SubscribeLocalEvent<AttachableHolderComponent, AttachableHolderAttachToSlotMessage>(OnAttachableHolderAttachToSlotMessage);
@@ -201,6 +202,9 @@ public sealed partial class AttachableHolderSystem : EntitySystem
             StartAttach(holder, args.Used, args.User);
             args.Handled = true;
         }
+
+        if (!args.Handled && HasComp<AttachableComponent>(args.Used)) // RuCM changes — CFB-15: explain failed direct attempts.
+            ReportAttachmentFailure(holder, args.Used, args.User, string.Empty); // RuCM changes — CFB-15
 
         if (holder.Comp.SupercedingAttachable == null)
             return;
@@ -358,8 +362,11 @@ public sealed partial class AttachableHolderSystem : EntitySystem
 
         var validSlots = GetValidSlots(holder, attachableUid);
 
-        if (validSlots.Count == 0)
-            return;
+        if (validSlots.Count == 0 || (!string.IsNullOrEmpty(slotId) && !validSlots.Contains(slotId))) // RuCM changes — CFB-15: reject an invalid selected slot before the timer.
+        { // RuCM changes — CFB-15
+            ReportAttachmentFailure(holder, attachableUid, userUid, slotId); // RuCM changes — CFB-15
+            return; // RuCM changes — CFB-15
+        } // RuCM changes — CFB-15
 
         if (string.IsNullOrEmpty(slotId))
         {

@@ -1,0 +1,16 @@
+rumc-insfor-create = Создать отряд
+rumc-insfor-disband = Расформировать отряд
+rumc-insfor-rename = Переименовать отряд
+rumc-insfor-assign = Перевести бойца
+rumc-insfor-appoint = Назначить командира отряда
+rumc-insfor-orders = Отдать приказ отряду
+rumc-insfor-squad = Название отряда
+rumc-insfor-person = Точное имя бойца
+rumc-insfor-orders-input = Приказ (до 240 символов)
+rumc-insfor-saved = Записи на планшете обновлены.
+rumc-insfor-invalid = Запись неверна или неоднозначна, либо достигнут предел числа отрядов.
+rumc-insfor-blocked = Лидер ячейки может разместить один планшет на полу.
+rumc-insfor-roster = { $squad } | Командир: { $leader } | Состав: { $members } | Приказ: { $orders }
+rumc-insfor-orders-received = Приказ для отряда «{ $squad }»: { $orders }
+ent-RuCMInsurgentBoard = планшет ИНСФОР
+    .desc = Стационарная карта ячейки с тактическими отметками, списком отрядов и приказами.

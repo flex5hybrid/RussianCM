@@ -1763,15 +1763,19 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 };
             }
 
-            query = filter.DateOrder switch
+            // CMU14 Begin: Nexus pages by ID. The log viewer breaks timestamp ties in the same direction.
+            query = (filter.OrderByLogId, filter.DateOrder) switch
             {
+                (true, DateOrder.Ascending) => query.OrderBy(log => log.Id),
+                (true, DateOrder.Descending) => query.OrderByDescending(log => log.Id),
                 // CMU14: DateOrder.Ascending => query.OrderBy(log => log.Date),
                 // CMU14: DateOrder.Descending => query.OrderByDescending(log => log.Date),
-                DateOrder.Ascending => query.OrderBy(log => log.Date).ThenBy(log => log.Id),
-                DateOrder.Descending => query.OrderByDescending(log => log.Date).ThenByDescending(log => log.Id),
+                (false, DateOrder.Ascending) => query.OrderBy(log => log.Date).ThenBy(log => log.Id),
+                (false, DateOrder.Descending) => query.OrderByDescending(log => log.Date).ThenByDescending(log => log.Id),
                 _ => throw new ArgumentOutOfRangeException(nameof(filter),
                     $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
             };
+            // CMU14 End
 
             const int hardLogLimit = 500_000;
             if (filter.Limit != null)
@@ -1799,11 +1803,12 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
         public async IAsyncEnumerable<SharedAdminLog> GetAdminLogs(LogFilter? filter = null)
         {
-            await using var db = await GetDb();
+            var cancel = filter?.CancellationToken ?? default; // RuCM changes
+            await using var db = await GetDb(cancel); // RuCM changes
             var query = GetAdminLogsQuery(db.DbContext, filter);
             query = query.Include(log => log.Players);
 
-            await foreach (var log in query.AsAsyncEnumerable())
+            await foreach (var log in query.AsAsyncEnumerable().WithCancellation(cancel)) // RuCM changes
             {
                 var players = new Guid[log.Players.Count];
                 for (var i = 0; i < log.Players.Count; i++)

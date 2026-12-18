@@ -284,6 +284,8 @@ namespace Content.Shared.GameTicking
         /// </summary>
         public ResolvedSoundSpecifier? RestartSound;
 
+        public ResolvedSoundSpecifier? VictoryTrack; // RuCM changes — CFB-17
+
         public RoundEndMessageEvent(
             string gamemodeTitle,
             string roundEndText,

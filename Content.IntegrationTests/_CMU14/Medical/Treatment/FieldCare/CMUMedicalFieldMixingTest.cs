@@ -552,18 +552,18 @@ public sealed class CMUMedicalFieldMixingTest
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
 
-        await server.WaitAssertion(() =>
-        {
-            var entMan = server.EntMan;
-            var ledger = entMan.System<CMUWoundLedgerSystem>();
-            var partHealth = entMan.System<SharedBodyPartHealthSystem>();
-            var targeting = entMan.System<SharedBodyZoneTargetingSystem>();
-            var user = entMan.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace);
-            var patient = entMan.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace);
-            var gauze = entMan.SpawnEntity("CMUSealingGauze6", MapCoordinates.Nullspace);
-
-            try
-            {
+        EntityUid user = default, patient = default, gauze = default; // RuCM changes
+        var entMan = server.EntMan; // RuCM changes
+        try // RuCM changes
+        { // RuCM changes
+            await server.WaitAssertion(() => // RuCM changes
+            { // RuCM changes
+                var ledger = entMan.System<CMUWoundLedgerSystem>(); // RuCM changes
+                var partHealth = entMan.System<SharedBodyPartHealthSystem>(); // RuCM changes
+                var targeting = entMan.System<SharedBodyZoneTargetingSystem>(); // RuCM changes
+                user = entMan.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace); // RuCM changes
+                patient = entMan.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace); // RuCM changes
+                gauze = entMan.SpawnEntity("CMUSealingGauze6", MapCoordinates.Nullspace); // RuCM changes
                 targeting.SelectZone((user, null), TargetBodyZone.Chest);
                 var torso = GetBodyPart(entMan, patient, BodyPartType.Torso);
                 Assert.That(partHealth.TryApplyPartDamage(
@@ -578,24 +578,35 @@ public sealed class CMUMedicalFieldMixingTest
 
                 var interact = new AfterInteractEvent(user, gauze, patient, default, true);
                 entMan.EventBus.RaiseLocalEvent(gauze, interact);
-
-                Assert.Multiple(() =>
-                {
-                    Assert.That(interact.Handled, Is.True);
+                Assert.That(interact.Handled, Is.True); // RuCM changes
+                Assert.That(entries[0].Wound.Treated, Is.False); // RuCM changes
+                Assert.That(entMan.GetComponent<StackComponent>(gauze).Count, Is.EqualTo(10)); // RuCM changes
+            }); // RuCM changes
+            await pair.RunSeconds(0.45f); // RuCM changes
+            await server.WaitAssertion(() => // RuCM changes
+            { // RuCM changes
+                var torso = GetBodyPart(entMan, patient, BodyPartType.Torso); // RuCM changes
+                var wounds = entMan.GetComponent<BodyPartWoundComponent>(torso); // RuCM changes
+                var entries = entMan.System<CMUWoundLedgerSystem>().GetEntries(wounds); // RuCM changes
+                Assert.Multiple(() => // RuCM changes
+                { // RuCM changes
                     Assert.That(wounds.ExternalBleeding, Is.EqualTo(ExternalBleedTier.None));
                     Assert.That(entries[0].Wound.Treated, Is.True);
                     Assert.That(entries[0].TreatmentQuality, Is.EqualTo(WoundTreatmentQuality.Adequate));
                     Assert.That(entries[0].Cleanup, Is.EqualTo(WoundCleanupFlags.None));
                     Assert.That(entMan.GetComponent<StackComponent>(gauze).Count, Is.EqualTo(9));
                 });
-            }
-            finally
-            {
+            }); // RuCM changes
+        } // RuCM changes
+        finally // RuCM changes
+        { // RuCM changes
+            await server.WaitPost(() => // RuCM changes
+            { // RuCM changes
                 entMan.DeleteEntity(gauze);
                 entMan.DeleteEntity(patient);
                 entMan.DeleteEntity(user);
-            }
-        });
+            }); // RuCM changes
+        } // RuCM changes
 
         await pair.CleanReturnAsync();
     }
@@ -660,18 +671,18 @@ public sealed class CMUMedicalFieldMixingTest
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
 
-        await server.WaitAssertion(() =>
-        {
-            var entMan = server.EntMan;
-            var ledger = entMan.System<CMUWoundLedgerSystem>();
-            var partHealth = entMan.System<SharedBodyPartHealthSystem>();
-            var targeting = entMan.System<SharedBodyZoneTargetingSystem>();
-            var user = entMan.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace);
-            var patient = entMan.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace);
-            var gauze = entMan.SpawnEntity("CMUSealingGauze6", MapCoordinates.Nullspace);
-
-            try
-            {
+        EntityUid user = default, patient = default, gauze = default; // RuCM changes
+        var entMan = server.EntMan; // RuCM changes
+        try // RuCM changes
+        { // RuCM changes
+            await server.WaitAssertion(() => // RuCM changes
+            { // RuCM changes
+                var ledger = entMan.System<CMUWoundLedgerSystem>(); // RuCM changes
+                var partHealth = entMan.System<SharedBodyPartHealthSystem>(); // RuCM changes
+                var targeting = entMan.System<SharedBodyZoneTargetingSystem>(); // RuCM changes
+                user = entMan.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace); // RuCM changes
+                patient = entMan.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace); // RuCM changes
+                gauze = entMan.SpawnEntity("CMUSealingGauze6", MapCoordinates.Nullspace); // RuCM changes
                 targeting.SelectZone((user, null), TargetBodyZone.Chest);
                 var torso = GetBodyPart(entMan, patient, BodyPartType.Torso);
                 Assert.That(partHealth.TryApplyPartDamage(
@@ -686,24 +697,35 @@ public sealed class CMUMedicalFieldMixingTest
 
                 var interact = new AfterInteractEvent(user, gauze, patient, default, true);
                 entMan.EventBus.RaiseLocalEvent(gauze, interact);
-
-                Assert.Multiple(() =>
-                {
-                    Assert.That(interact.Handled, Is.True);
+                Assert.That(interact.Handled, Is.True); // RuCM changes
+                Assert.That(entries[0].Wound.Treated, Is.False); // RuCM changes
+                Assert.That(entMan.GetComponent<StackComponent>(gauze).Count, Is.EqualTo(10)); // RuCM changes
+            }); // RuCM changes
+            await pair.RunSeconds(0.45f); // RuCM changes
+            await server.WaitAssertion(() => // RuCM changes
+            { // RuCM changes
+                var torso = GetBodyPart(entMan, patient, BodyPartType.Torso); // RuCM changes
+                var wounds = entMan.GetComponent<BodyPartWoundComponent>(torso); // RuCM changes
+                var entries = entMan.System<CMUWoundLedgerSystem>().GetEntries(wounds); // RuCM changes
+                Assert.Multiple(() => // RuCM changes
+                { // RuCM changes
                     Assert.That(wounds.ExternalBleeding, Is.EqualTo(ExternalBleedTier.Arterial));
                     Assert.That(entries[0].Wound.Treated, Is.True);
                     Assert.That(entries[0].TreatmentQuality, Is.EqualTo(WoundTreatmentQuality.Adequate));
                     Assert.That(entries[0].Cleanup, Is.EqualTo(WoundCleanupFlags.None));
                     Assert.That(entMan.GetComponent<StackComponent>(gauze).Count, Is.EqualTo(9));
                 });
-            }
-            finally
-            {
+            }); // RuCM changes
+        } // RuCM changes
+        finally // RuCM changes
+        { // RuCM changes
+            await server.WaitPost(() => // RuCM changes
+            { // RuCM changes
                 entMan.DeleteEntity(gauze);
                 entMan.DeleteEntity(patient);
                 entMan.DeleteEntity(user);
-            }
-        });
+            }); // RuCM changes
+        } // RuCM changes
 
         await pair.CleanReturnAsync();
     }

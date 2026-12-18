@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._RuMC14.Insurgency; // RuCM changes — CFB-08
 using Content.Shared.CMU14.Insurgency;
 using Content.Shared.CMU14.Insurgency.CellKit;
 using Content.Shared.DoAfter;
@@ -19,6 +20,7 @@ namespace Content.Server.CMU14.Insurgency.CellKit;
 public sealed partial class InsurgencyCellKitSystem : EntitySystem
 {
     [Dependency] private InsurgencyFactionApplySystem _apply = default!;
+    [Dependency] private InsurgentBoardSystem _insurgentBoard = default!; // RuCM changes — CFB-08
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
@@ -71,6 +73,7 @@ public sealed partial class InsurgencyCellKitSystem : EntitySystem
         if (faction == null)
             return;
 
+        ent.Comp.Remaining.Add(new CellKitDeployable { Proto = InsurgentBoardSystem.BoardPrototype }); // RuCM changes — CFB-08
         foreach (var placeable in faction.CellKit.PlaceableEntities)
         {
             if (!_protoMan.HasIndex<EntityPrototype>(placeable.Id))
@@ -142,6 +145,13 @@ public sealed partial class InsurgencyCellKitSystem : EntitySystem
         var deployable = ent.Comp.Remaining[args.Index];
         var coords = Transform(user).Coordinates;
 
+        var board = deployable.Proto == InsurgentBoardSystem.BoardPrototype; // RuCM changes — CFB-08
+        if (board && !_insurgentBoard.CanDeploy(user)) // RuCM changes — CFB-08
+        { // RuCM changes — CFB-08
+            _popup.PopupEntity(Loc.GetString("rumc-insfor-blocked"), ent, user, PopupType.SmallCaution); // RuCM changes — CFB-08
+            return; // RuCM changes — CFB-08
+        } // RuCM changes — CFB-08
+
         var spawned = Spawn(deployable.Proto, coords);
         if (deployable.IsVendor)
         {
@@ -155,7 +165,8 @@ public sealed partial class InsurgencyCellKitSystem : EntitySystem
             // Machines like the analyzer pick up the faction's submittable-for-points table when placed.
             _apply.ConfigureFactionAnalyzer(spawned);
 
-        ent.Comp.Remaining.RemoveAt(args.Index);
+        if (!board) // RuCM changes — CFB-08: a destroyed board can be replaced from the same kit.
+            ent.Comp.Remaining.RemoveAt(args.Index); // RuCM changes — CFB-08
 
         var remaining = ent.Comp.Remaining.Count;
         _popup.PopupEntity(Loc.GetString("insfor-cell-kit-deployed", ("remaining", remaining)), ent, user, PopupType.Small);

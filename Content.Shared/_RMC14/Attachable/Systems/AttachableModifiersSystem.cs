@@ -39,6 +39,8 @@ public sealed partial class AttachableModifiersSystem : EntitySystem
         if (!args.CanInteract || !args.CanAccess)
             return;
 
+        _attachableHolderSystem.AddAttachableCompatibilityVerb(attachable, ref args); // RuCM changes — CFB-15: extend the existing examine subscription.
+
         var ev = new AttachableGetExamineDataEvent(new Dictionary<byte, (AttachableModifierConditions? conditions, List<string> effectStrings)>());
         RaiseLocalEvent(attachable.Owner, ref ev);
 

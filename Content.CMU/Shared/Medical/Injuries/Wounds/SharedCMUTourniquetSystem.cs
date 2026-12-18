@@ -129,6 +129,7 @@ public abstract partial class SharedCMUTourniquetSystem : EntitySystem
         var applyDo = new DoAfterArgs(EntityManager, args.User, ent.Comp.ApplyDelay,
             applyEv, ent.Owner, target: target, used: ent.Owner)
         {
+            RuMCFieldMinimumDelay = 0.5f, // RuCM changes — CFB-03
             BlockDuplicate = true,
             NeedHand = true,
             BreakOnHandChange = true,

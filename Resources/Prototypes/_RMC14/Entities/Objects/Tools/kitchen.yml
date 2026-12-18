@@ -27,6 +27,10 @@
   components:
   - type: Sprite
     state: plastic
+  - type: MeleeWeapon # RuCM changes — CFB-01
+    damage: # RuCM changes
+      types: # RuCM changes
+        Piercing: 1 # RuCM changes
 
 - type: entity
   parent: Spoon

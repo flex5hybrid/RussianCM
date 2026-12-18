@@ -223,6 +223,7 @@ public abstract partial class RMCSharedHypospraySystem : EntitySystem
             var doAfter = new HyposprayDoAfterEvent();
             var argsu = new DoAfterArgs(EntityManager, args.User, attemptEv.DoAfter, doAfter, ent, args.Target, ent)
             {
+                RuMCFieldMinimumDelay = HasComp<MobStateComponent>(args.Target) ? 0.2f : 0f, // RuCM changes — CFB-03
                 BreakOnMove = true,
                 BreakOnHandChange = true,
                 NeedHand = true,
@@ -448,6 +449,7 @@ public abstract partial class RMCSharedHypospraySystem : EntitySystem
         var doAfter = new HyposprayDoAfterEvent();
         var args = new DoAfterArgs(EntityManager, user, attemptEv.DoAfter, doAfter, entity, target, entity)
         {
+            RuMCFieldMinimumDelay = HasComp<MobStateComponent>(target) ? 0.2f : 0f, // RuCM changes — CFB-03
             BreakOnMove = true,
             BreakOnHandChange = true,
             NeedHand = true

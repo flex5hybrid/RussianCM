@@ -14,6 +14,13 @@
     CMUJobLasalleSurvXenofloraSpecialist: 1
     CMUJobLasalleSurvIndustrialTechnician: 1
     CMUJobLasalleSurvSynthetic: 1
+  scaling: # RuCM changes — CFB-12: limit the starting roster until the expedition grows.
+    CMUJobLasalleSurvSecurity: { benchmark: 1, whenToBeginScaling: 50, scale: 0.05, maximum: 2 } # RuCM changes — CFB-12
+    CMUJobLasalleSurvColonist: { benchmark: 1, whenToBeginScaling: 30, scale: 0.05, maximum: 2 } # RuCM changes — CFB-12
+    CMUJobLasalleSurvXenoarchaeologist: { benchmark: 0, whenToBeginScaling: 40, scale: 0.05, maximum: 1 } # RuCM changes — CFB-12
+    CMUJobLasalleSurvXenobiologist: { benchmark: 0, whenToBeginScaling: 50, scale: 0.05, maximum: 1 } # RuCM changes — CFB-12
+    CMUJobLasalleSurvXenofloraSpecialist: { benchmark: 0, whenToBeginScaling: 60, scale: 0.05, maximum: 1 } # RuCM changes — CFB-12
+    CMUJobLasalleSurvSynthetic: { benchmark: 0, whenToBeginScaling: 70, scale: 0.05, maximum: 1 } # RuCM changes — CFB-12
   scalewithpop: false
   spawnTogether: true
 

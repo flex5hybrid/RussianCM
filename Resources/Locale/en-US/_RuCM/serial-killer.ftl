@@ -1,0 +1,9 @@
+rucm-serial-killer-objective = Pursue the motive in your private briefing and let the investigation develop through roleplay.
+rucm-serial-killer-greeting = Your past has followed you to this colony. Your private briefing describes your reason for being here and the story you can pursue.
+rucm-serial-killer-case-title = Marshals Bureau cold case lead
+rucm-serial-killer-motive-hearing = A shelved tribunal transcript could establish what really happened in the old case. Find out who on the colony can restore the record, choose whom to trust, and decide whether you want a public hearing.
+rucm-serial-killer-lead-hearing = Regional headquarters has reopened a cold case. A shelved tribunal transcript may have reached this colony. Ask the courts and records office to establish its provenance. The file identifies no suspect on the colony.
+rucm-serial-killer-motive-ledger = A debt ledger connects your past to someone doing business on the colony. Find out who owns the record, seek corroboration from workers or merchants, and decide who should hear your side of the story.
+rucm-serial-killer-lead-ledger = A recovered debt ledger mentions a business operating on the colony. Interview people familiar with the business and compare the record with their accounts. The ledger alone does not establish anyone's involvement.
+rucm-serial-killer-motive-inheritance = A disputed inheritance has surfaced on the colony. Find the people who can establish the claim and decide whether to pursue it through a settlement, confront a rival claimant, or let the truth become public.
+rucm-serial-killer-lead-inheritance = Regional headquarters is following an inheritance dispute linked to a cold case. Establish which claimants and witnesses can account for the disputed documents. The file does not identify a local suspect.

@@ -33,6 +33,8 @@ public sealed class LogFilter
     public int? LastLogId { get; set; }
     public int? CMUExactId { get; set; } // CMU14: retrieve one stored scene.
 
+    public bool OrderByLogId { get; set; } // RuCM changes: round-scoped Nexus pagination uses the cursor order.
+
     public int LogsSent { get; set; }
 
     public int? Limit { get; set; }

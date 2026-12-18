@@ -53,8 +53,12 @@ public static class SnowLayers
         5 => 0.60f,
         6 => 0.45f,
         7 => 0.28f,
-        _ => 0f,
+        _ => 0.18f, // RuCM changes — CFB-04: deep drifts remain passable.
     };
+
+    // RuCM changes — CFB-04: interpolate between normal travel and the depth penalty.
+    public static float Speed(int depth, float resistance) =>
+        1f - (1f - Speed(depth)) * (1f - Math.Clamp(resistance, 0f, 1f));
 
     public const int FillMinutes = 30;
 

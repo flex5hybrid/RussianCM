@@ -15,7 +15,7 @@ public sealed partial class CMUCorporateRelationsSystem
     ///     WY resells work order deliveries off-world for this share of their value. It is above
     ///     <see cref="MaxPremiumPercent"/>, so every order leaves WY some profit.
     /// </summary>
-    public const float ResaleMargin = 0.5f;
+    public const float ResaleMargin = 0.55f; // RuCM changes — CFB-07: fulfilled export orders gain value relative to simulator income.
 
     private readonly List<WorkOrder> _workOrders = new();
     private int _nextWorkOrderId;
@@ -67,19 +67,23 @@ public sealed partial class CMUCorporateRelationsSystem
         if (_withdrawn || units <= 0)
             return;
 
-        foreach (var order in _workOrders)
+        var remaining = units; // RuCM changes — CFB-07: allocate a stack across contracts once.
+        var filledAny = false; // RuCM changes — CFB-07
+        foreach (var order in _workOrders.ToArray()) // RuCM changes — CFB-07: completed orders can be removed during allocation.
         {
             var good = _prototypes.Index(order.Good);
             if (!_tag.HasTag(item, good.Tag))
                 continue;
 
-            var filled = Math.Min(units, order.Quantity - order.Delivered);
+            var filled = Math.Min(remaining, order.Quantity - order.Delivered); // RuCM changes — CFB-07
             if (filled <= 0)
                 continue;
 
             var premium = Math.Min(order.Escrow, filled * good.UnitValue * order.PremiumPercent / 100f);
             order.Escrow -= premium;
             order.Delivered += filled;
+            remaining -= filled; // RuCM changes — CFB-07
+            filledAny = true; // RuCM changes — CFB-07
             _colonyBudget.AddToBudget(premium);
             _corporate.AddToCorporateBudget(value / units * filled * ResaleMargin);
 
@@ -89,9 +93,12 @@ public sealed partial class CMUCorporateRelationsSystem
                 Announce("cmu-contracts-announce-order-filled", ("good", Loc.GetString(good.Name)), ("quantity", order.Quantity));
             }
 
-            UpdateAllUi();
-            return;
+            if (remaining == 0) // RuCM changes — CFB-07
+                break; // RuCM changes — CFB-07
         }
+
+        if (filledAny) // RuCM changes — CFB-07
+            UpdateAllUi(); // RuCM changes — CFB-07
     }
 
     private void OnPostWorkOrder(Entity<CMUContractsConsoleComponent> ent, ref CMUContractsPostWorkOrderBuiMsg args)

@@ -643,7 +643,7 @@ namespace Content.Server.Administration.Systems
             }
         }
 
-        private string FormatName(AdminData? senderAdmin, ICommonSession senderSession, string prefix, string name)
+        private string FormatName(AdminData? senderAdmin, string senderName, string prefix, string name) // RuCM changes
         {
             if (senderAdmin is not null &&
                 senderAdmin.Flags ==
@@ -657,15 +657,23 @@ namespace Content.Server.Administration.Systems
             }
             else
             {
-                return $"{senderSession.Name}"; // Not an admin, name is not overridden.
+                return senderName; // RuCM changes: the name of a player without staff privileges is preserved.
             }
         }
 
-        private async Task<BwoinkTextMessage> FormatFullMessageForRecipient(
+        private Task<BwoinkTextMessage> FormatFullMessageForRecipient( // RuCM changes
             bool forAdmin,
             AdminData? senderAdmin,
             ICommonSession senderSession,
-            BwoinkTextMessage input)
+            BwoinkTextMessage input) => // RuCM changes
+            FormatFullMessageForRecipient(forAdmin, senderAdmin, senderSession.UserId, senderSession.Name, input); // RuCM changes
+
+        private async Task<BwoinkTextMessage> FormatFullMessageForRecipient( // RuCM changes
+            bool forAdmin, // RuCM changes
+            AdminData? senderAdmin, // RuCM changes
+            NetUserId sender, // RuCM changes
+            string senderName, // RuCM changes
+            BwoinkTextMessage input) // RuCM changes
         {
             var senderAHelpAdmin = senderAdmin?.HasFlag(AdminFlags.Adminhelp) ?? false;
             string messageText;
@@ -685,9 +693,9 @@ namespace Content.Server.Administration.Systems
 
             var bwoinkText = FormatName(
                 senderAdmin,
-                senderSession,
+                senderName, // RuCM changes
                 adminPrefix,
-                forAdmin || _overrideClientName == string.Empty ? senderSession.Name : _overrideClientName);
+                forAdmin || _overrideClientName == string.Empty ? senderName : _overrideClientName); // RuCM changes
 
             var statusPrefix = "";
             if (input.AdminOnly)
@@ -701,7 +709,7 @@ namespace Content.Server.Administration.Systems
             var playSound = (!senderAHelpAdmin || input.PlaySound) && !input.AdminOnly;
             return new BwoinkTextMessage(
                 input.UserId,
-                senderSession.UserId,
+                sender, // RuCM changes
                 bwoinkText,
                 playSound: playSound,
                 adminOnly: input.AdminOnly);
@@ -735,7 +743,7 @@ namespace Content.Server.Administration.Systems
 
             var admins = GetTargetAdmins();
             var adminMsg = await FormatFullMessageForRecipient(forAdmin: true, senderAdmin, senderSession, message);
-            _cmuTickets.OnMessageAccepted(message.UserId, senderSession, adminMsg); // CMU14: AHelp tickets open/record before admins see the line
+            _cmuTickets.OnMessageAccepted(message.UserId, senderSession, adminMsg, message.Text); // RuCM changes — CFB-18: keep the player-facing body separately from the staff rendering.
 
             // Notify all admins
             foreach (var channel in admins)

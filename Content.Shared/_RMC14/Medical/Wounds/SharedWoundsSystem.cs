@@ -451,6 +451,7 @@ public abstract partial class SharedWoundsSystem : EntitySystem
         var ev = new TreatWoundDoAfterEvent();
         var doAfter = new DoAfterArgs(EntityManager, user, delay, ev, treater, target, treater)
         {
+            RuMCFieldMinimumDelay = 0.35f, // RuCM changes — CFB-03
             BreakOnMove = true,
             BreakOnHandChange = true,
             NeedHand = true,
