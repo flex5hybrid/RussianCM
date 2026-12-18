@@ -22,13 +22,23 @@ public sealed partial class CmuDesktopGlass : Control
     [Dependency] private IGameTiming _timing = default!;
 
     private ShaderInstance? _glass;
+    private Control? _front;
+    private Vector4 _lastBounds;
+    private TimeSpan? _switch;
+    private TimeSpan _lastSample;
+    private readonly Trail[] _trails = new Trail[3];
+    private int _nextTrail;
+
+    private readonly record struct Trail(Vector4 Bounds, TimeSpan Created);
 
     public float Strength { get; set; }
     public bool Motion { get; set; }
 
     // These two areas already own their raster. Use their actual bounds, including after a split resize.
+    public CmuDesktopBoot? Boot { get; set; }
     public Control? ChatSurface { get; set; }
     public Control? DisplaySurface { get; set; }
+    public CmuDesktopWorkspace? Workspace { get; set; }
 
     public CmuDesktopGlass()
     {
@@ -46,9 +56,71 @@ public sealed partial class CmuDesktopGlass : Control
 
     protected override void ExitedTree()
     {
+        ClearSignal();
         _glass?.Dispose();
         _glass = null;
         base.ExitedTree();
+    }
+
+    protected override void VisibilityChanged(bool newVisible)
+    {
+        base.VisibilityChanged(newVisible);
+        if (!newVisible)
+            ClearSignal();
+    }
+
+    /// <summary>Brief loss of line synchronisation when the active terminal surface changes.</summary>
+    internal void SwitchSignal()
+    {
+        if (Motion && VisibleInTree && Strength > 0)
+            _switch = _timing.RealTime;
+    }
+
+    private void ClearSignal()
+    {
+        _front = null;
+        _switch = null;
+        _lastBounds = Vector4.Zero;
+        Array.Clear(_trails);
+    }
+
+    // Persist a few outlines of a moving bezel. Never retain a frame of chat, a
+    // personnel record, or other live content, and never translate its hit targets.
+    private void TraceWindow(DrawingHandleScreen handle, Control? front, Vector4 bounds, TimeSpan now)
+    {
+        if (front != _front)
+        {
+            _front = front;
+            _lastBounds = bounds;
+            _lastSample = now;
+            SwitchSignal();
+        }
+        else if (front != null && bounds != _lastBounds && (now - _lastSample).TotalSeconds >= 0.032)
+        {
+            // The workspace already traces expand, restore and fold animations.
+            var shift = bounds - _lastBounds;
+            if (shift.X == shift.Z && shift.Y == shift.W)
+            {
+                _trails[_nextTrail] = new Trail(_lastBounds, now);
+                _nextTrail = (_nextTrail + 1) % _trails.Length;
+            }
+            _lastSample = now;
+            _lastBounds = bounds;
+        }
+
+        foreach (var trail in _trails)
+        {
+            var r = trail.Bounds;
+            if (r.Z <= r.X || r.W <= r.Y)
+                continue;
+            var decay = 1f - (float) (now - trail.Created).TotalSeconds / 0.19f;
+            if (decay <= 0)
+                continue;
+            var opacity = Strength * decay * decay;
+            handle.DrawRect(new UIBox2(r.X, r.Y, r.Z, r.W), CrtTerminalPalette.Text.WithAlpha(0.21f * opacity), false);
+            handle.DrawRect(new UIBox2(r.X, r.Y, r.Z, r.Y + 3 * UIScale),
+                CrtTerminalPalette.Accent.WithAlpha(0.12f * opacity));
+        }
     }
 
     private static Vector4 Bounds(Control? control, Vector2i origin)
@@ -78,14 +150,34 @@ public sealed partial class CmuDesktopGlass : Control
             ? Math.Clamp(_cfg.GetCVar(CCVars.CMUChatCrtIntensity), 0f, 1f)
             : 0f;
         var tint = Color.FromSrgb(CrtTerminalPalette.Accent);
-        // Real time continues during a paused countdown. Bound the phase for low-precision GPUs.
-        var time = Motion ? (float) (_timing.RealTime.TotalSeconds % 9) : 0f;
+        var front = Workspace?.Active is { VisibleInTree: true } window ? window : null;
+        var bounds = Bounds(front, origin);
+        var now = _timing.RealTime;
+        if (Motion)
+            TraceWindow(handle, front, bounds, now);
+        else if (_front != null || _switch != null || _lastBounds != Vector4.Zero)
+            ClearSignal();
+
+        // Keep the high frequency ripple off the layout. Only the scanning spot
+        // and the glass move. Real time continues through paused countdowns.
+        var time = Motion ? (float) (now.TotalSeconds % 9) : 0f;
+        var hz = Math.Clamp(_cfg.GetCVar(CCVars.CMUCrtDisplayRefreshRate), 12, 60);
+        var frame = Motion ? (float) (Math.Floor(now.TotalSeconds * hz) % 4096) : 0f;
+        var settling = _switch is { } start ? Math.Clamp((float) (now - start).TotalSeconds / 0.28f, 0, 1) : 1f;
+        var phase = time * (MathF.Tau / 9);
+        var drift = 0.056f * MathF.Sin(phase * 3) + grain * 0.046f * MathF.Sin(phase * 71);
+        var ripple = grain * 0.012f * MathF.Sin(phase * 77);
         _glass.SetParameter("screenSize", size);
         _glass.SetParameter("raster", new Vector4(Math.Clamp(Strength, 0f, 1f), 1f / pitch, grain, curvature));
-        _glass.SetParameter("optics", new Vector4(time * (1.31f / 9f) - 0.15f, MathF.Floor(time * 24), vignette, chat));
+        _glass.SetParameter("optics", new Vector4(time * (1.31f / 9f) - 0.15f, frame, vignette, chat));
+        _glass.SetParameter("deflection", new Vector4(settling, drift, ripple, Motion ? 1f : 0f));
+        _glass.SetParameter("windowRect", bounds);
         _glass.SetParameter("phosphor", new Vector3(tint.R, tint.G, tint.B));
-        _glass.SetParameter("chatRect", Bounds(ChatSurface, origin));
-        _glass.SetParameter("displayRect", Bounds(DisplaySurface, origin));
+        // The full-screen BIOS covers both panels. Their cut-outs would punch
+        // stationary rectangles through the moving beam during power-on.
+        var booting = Boot is { Active: true };
+        _glass.SetParameter("chatRect", booting ? Vector4.Zero : Bounds(ChatSurface, origin));
+        _glass.SetParameter("displayRect", booting ? Vector4.Zero : Bounds(DisplaySurface, origin));
 
         var previous = handle.GetShader();
         try

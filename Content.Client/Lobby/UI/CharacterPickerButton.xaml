@@ -11,18 +11,20 @@
                                           OverrideDirection="South"
                                           Name="View"
                                           SetSize="64 64"/>
-        <!-- CMU14: let the character description shrink before hiding the delete action. -->
+        <!-- CMU14: let the description shrink before hiding Delete. Former MinWidth="145". -->
         <BoxContainer Orientation="Vertical"
                       HorizontalExpand="True"
                       VerticalAlignment="Center"
                       MinWidth="60"
                       MaxWidth="145">
+            <!-- CMU14: MinWidth="145" -->
             <Label Name="NameLabel"
                    StyleClasses="CharacterName"
                    ClipText="True"
                    MinWidth="60"
                    MaxWidth="145"
                    HorizontalExpand="True"/>
+            <!-- CMU14: MinWidth="145" -->
             <Label Name="JobLabel"
                    ClipText="True"
                    MinWidth="60"

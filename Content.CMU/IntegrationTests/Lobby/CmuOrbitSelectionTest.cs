@@ -15,6 +15,7 @@ namespace Content.IntegrationTests.CMU14.Lobby;
 [TestFixture, NonParallelizable]
 public sealed class CmuOrbitSelectionTest : GameTest
 {
+    // The server retains the paused countdown and overridden preset, planet, platoons and ships.
     public override PoolSettings PoolSettings => new() { InLobby = true, Fresh = true, Destructive = true };
 
     [Test]
@@ -70,6 +71,20 @@ public sealed class CmuOrbitSelectionTest : GameTest
         var round = Server.System<AuRoundSystem>();
         var ticker = Client.System<ClientGameTicker>();
         LobbyOrbitInfo? published = null;
+        string none = "", noShip = "", opShip = "", opUnit = "", mode = "", decoy = "", actual = "";
+        await Server.WaitPost(() =>
+        {
+            // Message labels are localized by the server, independently of the client locale.
+            none = Loc.GetString("lobby-info-none");
+            noShip = Loc.GetString("ui-escape-status-no-ship");
+            opShip = Loc.GetString("lobby-info-opfor-ship");
+            opUnit = Loc.GetString("lobby-info-opfor-platoon");
+            mode = Loc.GetString("lobby-info-gamemode");
+            decoy = Loc.GetString("cmu-gamemode-colonyfall-name");
+            actual = Loc.GetString("cmu-gamemode-forceonforce-name");
+        });
+
+        string Field(string name) => ticker.ServerRoundInfo.Single(field => field.Label == name).Value;
 
         void OnInfoChanged() => published = ticker.LobbyOrbit;
 
@@ -115,6 +130,9 @@ public sealed class CmuOrbitSelectionTest : GameTest
             {
                 Assert.That(orbit.Opfor.ShipId, Is.EqualTo("USSBushRedux"));
                 Assert.That(orbit.Opfor.ShipName, Is.EqualTo("USS George Bush"));
+                Assert.That(ticker.CurrentShipMapName, Is.EqualTo(orbit.Opfor.ShipName));
+                Assert.That(Field(opShip), Is.EqualTo(orbit.Opfor.ShipId));
+                Assert.That(Field(opUnit), Is.EqualTo(orbit.Opfor.PlatoonName));
             });
             await CheckChange(() => console.ExecuteCommand("setplanet AUPlanetShepherdsPride"), orbit =>
             {
@@ -139,7 +157,13 @@ public sealed class CmuOrbitSelectionTest : GameTest
             // BEAR is a real platoon with showInVote=false. The previous visible
             // platoon, its ship and even the spawn route must disappear together.
             await CheckChange(() => console.ExecuteCommand("setopfor BEAR"), orbit =>
-                Assert.That(orbit.Opfor, Is.EqualTo(new LobbyOrbitSide())));
+            {
+                Assert.That(orbit.Opfor, Is.EqualTo(new LobbyOrbitSide()));
+                Assert.That(Field(opShip), Is.EqualTo(none));
+                Assert.That(Field(opUnit), Is.EqualTo(none));
+                Assert.That(ticker.CurrentShipMapName, Is.EqualTo(noShip));
+                Assert.That(ticker.ServerInfoBlob, Does.Not.Contain("USSBushRedux"));
+            });
             await CheckChange(() => console.ExecuteCommand("setopfor UPP"), orbit =>
                 Assert.That(orbit.Opfor.PlatoonId, Is.EqualTo("UPP")));
             await CheckChange(() => console.ExecuteCommand("setgamepreset DistressSignal 1"), orbit =>
@@ -148,11 +172,22 @@ public sealed class CmuOrbitSelectionTest : GameTest
                 Assert.That(orbit.Opfor, Is.EqualTo(new LobbyOrbitSide()));
             });
             await CheckChange(() => console.ExecuteCommand("setgamepreset ForceOnForce 1 ColonyFall"), orbit =>
-                Assert.That(orbit, Is.EqualTo(new LobbyOrbitInfo())));
+            {
+                Assert.That(orbit, Is.EqualTo(new LobbyOrbitInfo()));
+                Assert.That(Field(mode), Is.EqualTo(decoy));
+                Assert.That(ticker.CurrentGamemodeTitle, Is.EqualTo(decoy));
+                Assert.That(ticker.ServerInfoBlob, Does.Not.Contain(actual));
+                Assert.That(Field(opUnit), Is.EqualTo(none));
+                Assert.That(Field(opShip), Is.EqualTo(none));
+                Assert.That(ticker.CurrentShipMapName, Is.EqualTo(noShip));
+            });
             await CheckChange(() => console.ExecuteCommand("setgamepreset ForceOnForce 1"), orbit =>
             {
                 Assert.That(orbit.MapId, Is.EqualTo("StableGarrisonRedux"));
                 Assert.That(orbit.Opfor.PlatoonId, Is.EqualTo("UPP"));
+                Assert.That(Field(mode), Is.EqualTo(actual));
+                Assert.That(ticker.CurrentGamemodeTitle, Is.EqualTo(actual));
+                Assert.That(Field(opUnit), Is.EqualTo(orbit.Opfor.PlatoonName));
             });
         }
         finally

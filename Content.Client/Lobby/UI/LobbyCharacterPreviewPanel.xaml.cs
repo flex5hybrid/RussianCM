@@ -42,6 +42,7 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
         // is the reliable way to make just this one bigger - another style class would tie with
         // that rule on specificity.
         IgnoreAllegianceButton.Label.FontOverride = StyleNano.CrtUiEnabled
+            // CMU14: ? StyleNano.GetCrtFont(_resourceCache, 10)
             ? StyleNano.GetCrtFont(_resourceCache, _compactDisplay ? 9 : 10)
             : null;
 
@@ -58,6 +59,7 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
     // CMU14: keep the full description in the tooltip on the narrow desktop rail.
     private bool _compactDisplay;
 
+    // CMU14 method
     public void SetDesktop(bool active)
     {
         if (_compactDisplay == active)
@@ -71,6 +73,7 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
 
     private void UpdateIgnoreAllegianceText(bool pressed)
     {
+        // CMU14: the desktop rail uses a shorter caption.
         if (_compactDisplay)
         {
             IgnoreAllegianceButton.Text = Loc.GetString(pressed ? "cmu-desk-unbound-on" : "cmu-desk-unbound-off");

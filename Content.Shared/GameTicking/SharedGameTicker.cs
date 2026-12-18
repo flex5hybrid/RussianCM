@@ -156,6 +156,7 @@ namespace Content.Shared.GameTicking
         public List<LobbyRoundInfoField> RoundInfo { get; }
 
         public TickerLobbyInfoEvent(string textBlob, List<LobbyRoundInfoField>? roundInfo = null,
+            // List<Content.Shared.CMU14.Lobby.LobbyLineupEntry>? lineup = null)
             List<Content.Shared.CMU14.Lobby.LobbyLineupEntry>? lineup = null,
             Content.Shared.CMU14.Lobby.LobbyOrbitInfo? orbit = null) // CMU14
         {

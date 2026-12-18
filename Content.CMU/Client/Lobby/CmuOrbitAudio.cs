@@ -36,7 +36,8 @@ public sealed partial class CmuOrbitPlot
         // of the two UI sliders so either one can silence the sweep.
         var ui = _orbitConfig.GetCVar(CCVars.InterfaceVolume);
         var lobby = _orbitConfig.GetCVar(CCVars.LobbyMusicVolume);
-        return Math.Clamp(MathF.Min(ui, lobby), 0f, 1f);
+        return Math.Clamp(MathF.Min(ui, lobby), 0f, 1f) *
+               Math.Clamp(_orbitConfig.GetCVar(CCVars.CMULobbyToneVolume), 0f, 1f);
     }
 
     private void OrbitCue(int stage)

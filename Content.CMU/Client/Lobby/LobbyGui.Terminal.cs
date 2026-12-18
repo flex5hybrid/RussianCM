@@ -1,4 +1,6 @@
 using Content.Client.Audio;
+using Content.Client.CMU14.Lobby;
+using Robust.Client.UserInterface.Controls;
 using Content.Client.CMU14.Interface;
 using Content.Client.GameTicking.Managers;
 using Content.Client.Stylesheets;
@@ -34,6 +36,7 @@ public sealed partial class LobbyGui
     private void InitializeTerminal()
     {
         InitializeDesktop();
+        SetupJournal();
         InitializeSurvey();
         Chat.RevealRequested += () =>
         {
@@ -55,6 +58,7 @@ public sealed partial class LobbyGui
         OsAudio.OnPressed += _ => _cfg.SetCVar(CCVars.LobbyMusicEnabled, !_cfg.GetCVar(CCVars.LobbyMusicEnabled));
         BridgeBrief.OnPressed += _ => OpenTool("intel");
         OsInput.OnTextEntered += args => Navigate(args.Text);
+        AttachCompletion(OsInput);
         TerminalMode.OnPressed += _ =>
         {
             _cfg.SetCVar(CCVars.CMULobbyTerminal, !_terminal);
@@ -72,11 +76,31 @@ public sealed partial class LobbyGui
         };
         OrbitSwitch.OnPressed += _ =>
         {
+            Glass.SwitchSignal();
             _showOrbit = !_showOrbit;
             _artwork = false;
             ApplyTerminal();
         };
         ResetOrbit.OnPressed += _ => Orbit.ResetView();
+    }
+
+    private void AttachCompletion(HistoryLineEdit editor)
+    {
+        string? previous = null;
+        string[] options = [];
+        var index = 0;
+        editor.OnTabComplete += args =>
+        {
+            if (previous != args.Text)
+            {
+                options = CmuDeskCommands.Complete(args.Text, ProgramIds, _survey.AvailableLevels);
+                index = 0;
+            }
+            if (options.Length == 0)
+                return;
+            previous = editor.Text = options[index++ % options.Length];
+            editor.CursorPosition = previous.Length;
+        };
     }
 
     // Navigation only. Never pass typed input through to the game's console.
@@ -90,8 +114,38 @@ public sealed partial class LobbyGui
             RunProgram(command);
             return;
         }
+        if (CmuDeskCommands.TryLevel(command, out var level))
+        {
+            OpenChart(level);
+            return;
+        }
         switch (command)
         {
+            case "status":
+            case "ship":
+            case "brief":
+                OpenTool("intel");
+                break;
+            case "crew":
+                OpenTool("manifest");
+                break;
+            case "log":
+                OpenTool("log");
+                break;
+            case "route":
+                OpenChart(route: true);
+                break;
+            case "help":
+                OpenTool("terminal");
+                OsResponse.Text = Loc.GetString("cmu-os-complete");
+                break;
+            case "reboot":
+                Home();
+                if (Glass.Visible && Glass.Motion && VoteContainer.ChildCount == 0)
+                    DesktopBoot.Begin();
+                else
+                    OsResponse.Text = Loc.GetString("cmu-os-no-boot");
+                break;
             case "profile":
                 OpenPersonnel?.Invoke();
                 break;
@@ -102,16 +156,16 @@ public sealed partial class LobbyGui
                 OpenRecords();
                 break;
             case "surface":
-                OpenSurvey();
+            case "map":
+                OpenChart();
                 break;
             case "calibrate":
             case "scan":
-            case "map":
+            case "orbit":
                 _artwork = false;
                 _showOrbit = true;
                 ApplyTerminal();
-                if (command != "map")
-                    FoldTool("terminal", false);
+                Home();
                 if (command == "calibrate")
                     Orbit.Calibrate();
                 else if (command == "scan")
@@ -120,8 +174,33 @@ public sealed partial class LobbyGui
                     Orbit.ResetView();
                 break;
             default:
-                OsResponse.Text = Loc.GetString(command == "help" ? "cmu-os-help" : "cmu-os-invalid");
+                OsResponse.Text = Loc.GetString("cmu-os-invalid");
+                PlayOsTone(OsTone.Deny);
                 break;
+        }
+    }
+
+    private void OpenChart(int? level = null, bool route = false)
+    {
+        if (_survey.Chart == null)
+        {
+            OsResponse.Text = Loc.GetString("cmu-survey-unavailable");
+            PlayOsTone(OsTone.Deny);
+            return;
+        }
+        if (level.HasValue && !System.Linq.Enumerable.Contains(_survey.AvailableLevels, level.Value))
+        {
+            OsResponse.Text = Loc.GetString("cmu-os-no-level");
+            PlayOsTone(OsTone.Deny);
+            return;
+        }
+        OpenSurvey();
+        if (!_programs.TryGetValue(SurveyId, out var view))
+            return;
+        foreach (var child in view.Window.Body.Children)
+        {
+            if (child is CmuSurveyPanel panel)
+                panel.NavigateChart(level, route);
         }
     }
 
@@ -156,6 +235,8 @@ public sealed partial class LobbyGui
         if (editing)
             _restoreSidebar = RightSide.Visible;
 
+        if (EditorHeader.Visible != editing)
+            Glass.SwitchSignal();
         EditorHeader.Visible = editing;
         FitDesktop();
         ClockLayer.Visible = !editing;
@@ -197,7 +278,11 @@ public sealed partial class LobbyGui
         Glass.Strength = strength;
         Glass.Motion = Orbit.Motion;
         Glass.Visible = _terminal && strength > 0;
+        ChatScanlines.Visible = StyleNano.CrtUiEnabled && _cfg.GetCVar(CCVars.CMUChatCrtHaze)
+            && (!_terminal || Glass.Visible && Glass.Motion);
         PaintDesktop();
+        RefreshHum();
+        UpdateDialogTheme();
     }
 
     private void OnIntensityChanged(float _) => ApplyTerminal();
@@ -253,7 +338,8 @@ public sealed partial class LobbyGui
         MissionName.Text = _ticker.CurrentGamemodeTitle;
         BridgeBrief.Text = Caption("intel") + "   /   " + _ticker.CurrentGamemodeTitle + "    >>";
         BridgeBrief.ToolTip = MapName.Text;
-        RefreshTool("intel");
+        ObserveReport();
+        RefreshBriefing();
         RefreshTool("manifest");
         UpdatePlot();
     }
@@ -284,6 +370,8 @@ public sealed partial class LobbyGui
         _music.LobbySoundtrackChanged += OnTrack;
         _cfg.OnValueChanged(CCVars.LobbyMusicEnabled, UpdateAudio, true);
         _ticker = entities.System<ClientGameTicker>();
+        BindJournal();
+        BindDeskSound(true);
         _ticker.InfoBlobUpdated += UpdateTelemetry;
         _ticker.RoundStatusUpdated += UpdateTelemetry;
         _ticker.LobbyStatusUpdated += UpdateTelemetry;
@@ -294,10 +382,14 @@ public sealed partial class LobbyGui
         UpdateTelemetry();
         if (_cfg.GetCVar(CCVars.CMULobbyTerminal) && SignalStrength() > 0 && !_cfg.GetCVar(CCVars.ReducedMotion))
             DesktopBoot.Begin();
+        BindDialogTheme();
     }
 
     private void UnbindTerminal()
     {
+        UnbindDialogTheme();
+        BindDeskSound(false);
+        UnbindJournal();
         _cfg.UnsubValueChanged(CCVars.LobbyMusicEnabled, UpdateAudio);
         if (_music != null)
         {
@@ -326,7 +418,15 @@ public sealed partial class LobbyGui
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        var oldSecond = _second;
         DesktopTick();
+        BootAudio(args.DeltaSeconds);
+        JournalTick(args.DeltaSeconds);
+        if (oldSecond != _second)
+        {
+            ShowUnread();
+            RefreshBriefing();
+        }
         Orbit.Booting = DesktopBoot.Active;
         Reacquire.Visible = Orbit.CanScan && Orbit.Width >= 424;
         if (EditorHeader.Visible)

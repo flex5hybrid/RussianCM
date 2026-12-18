@@ -97,6 +97,7 @@ namespace Content.Client.Voting
             {
                 foreach (var popup in _votePopups.Values)
                 {
+                    // popup.Orphan();
                     popup.Release(); // CMU14: release theme and scale subscriptions as well.
                 }
             }
@@ -146,7 +147,13 @@ namespace Content.Client.Voting
                 _voteSource?.Restart();
                 @new = true;
 
+                // Refresh
                 // CMU14: append only the new vote below. Existing ballots retain focus and minimized state.
+                // var container = _popupContainer;
+                // ClearPopupContainer();
+                //
+                // if (container != null)
+                //     SetPopupContainer(container);
 
                 // New vote from the server.
                 var vote = new ActiveVote(voteId)
@@ -166,7 +173,8 @@ namespace Content.Client.Voting
                 if (_votePopups.TryGetValue(voteId, out var toRemove))
                 {
 
-                    toRemove.Release(); // CMU14
+                    // toRemove.Orphan();
+                    toRemove.Release(); // CMU14: end the popup subscriptions when voting finishes.
                     _votePopups.Remove(voteId);
                 }
 

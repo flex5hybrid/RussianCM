@@ -171,9 +171,7 @@
                                     <OptionButton Name="SpawnPriorityButton" HorizontalAlignment="Right" />
                                 </BoxContainer>
                                 <!-- cmu edit start -->
-                                <!-- FOB security squad opt-in. Its own card so it reads as a choice with
-                                     consequences rather than another one-line setting. Wrap the translated
-                                     instructions without limiting the width of the interactive controls. -->
+                                <!-- CMU14: wrap translated squad instructions within the tab's available width. -->
                                 <PanelContainer StyleClasses="CrtInsetPanel" Margin="0 8 0 2">
                                     <BoxContainer Orientation="Vertical" SeparationOverride="6">
                                         <BoxContainer Orientation="Horizontal" SeparationOverride="8">
@@ -197,6 +195,11 @@
                                                     VerticalAlignment="Center"
                                                     ToolTip="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-tooltip'}" />
                                         </BoxContainer>
+                                        <!-- CMU14: single-line labels truncated longer translations.
+                                        <BoxContainer Orientation="Vertical" SeparationOverride="1">
+                                            <Label Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-roles'}" StyleClasses="CrtDimText" />
+                                            <Label Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-full'}" StyleClasses="CrtDimText" />
+                                        -->
                                         <BoxContainer Name="SquadAssignmentNotes" Orientation="Vertical" SeparationOverride="1">
                                             <RichTextLabel Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-roles'}" />
                                             <RichTextLabel Text="{Loc 'cmu-humanoid-profile-editor-foxtrot-squad-point-full'}" />
@@ -488,7 +491,8 @@
                 </BoxContainer>
             </TabContainer>
         </BoxContainer>
-        <!-- CMU14: responsive preview column -->
+        <!-- Right side -->
+        <!-- CMU14: responsive preview column, originally MinWidth="300" -->
         <BoxContainer Orientation="Vertical"
                       VerticalExpand="True"
                       VerticalAlignment="Center"

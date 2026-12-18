@@ -7,16 +7,12 @@ using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.EscapeMenu;
 using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Shared.CCVar;
-using Robust.Client.Audio;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared;
-using Robust.Shared.Audio;
-using Robust.Shared.GameObjects;
 using Robust.Shared.IoC;
 using Robust.Shared.Maths;
-using Robust.Shared.Player;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Lobby.UI;
@@ -44,8 +40,10 @@ public sealed partial class LobbyGui
         SetAnchorPreset(DesktopWindows, LayoutPreset.Wide);
         SetAnchorPreset(DesktopBoot, LayoutPreset.Wide);
         SetAnchorPreset(Glass, LayoutPreset.Wide);
+        Glass.Boot = DesktopBoot;
         Glass.ChatSurface = ChatCrtScreen;
         Glass.DisplaySurface = LobbyCrtScreen;
+        Glass.Workspace = DesktopWindows;
         OnResized += FitDesktop;
         DesktopWindows.OnResized += () =>
         {
@@ -103,13 +101,7 @@ public sealed partial class LobbyGui
         _soundKey.ToolTip = Caption(enabled ? "sound-on" : "sound-off");
     }
 
-    private void KeyTone()
-    {
-        if (_terminal && IsInsideTree && _cfg.GetCVar(CCVars.CMULobbyKeyTones))
-            IoCManager.Resolve<IEntityManager>().System<AudioSystem>().PlayGlobal(
-                new ResolvedPathSpecifier("/Audio/Machines/quickbeep.ogg"), Filter.Local(), false,
-                AudioParams.Default.WithVolume(-24));
-    }
+    private void KeyTone() => PlayOsTone(OsTone.Key);
 
     private ContainerButton MenuItem(int index)
     {
@@ -144,8 +136,8 @@ public sealed partial class LobbyGui
         button.OnMouseExited += _ => Highlight(false);
         button.OnPressed += _ =>
         {
-            KeyTone();
             RunProgram(id);
+            KeyTone();
         };
         return button;
     }
@@ -185,63 +177,66 @@ public sealed partial class LobbyGui
 
     private void FoldTool(string id, bool close)
     {
-        if (!_programs.TryGetValue(id, out var app))
+        if (!_programs.TryGetValue(id, out var app) || !close && !app.Window.Visible)
             return;
-        if (app.Window.Visible && Glass.Motion && Glass.Visible)
-            DesktopWindows.Afterglow(app.Window, Glass.Strength);
-        app.Window.Visible = false;
-        app.Tab.Pressed = false;
-        if (!close)
-            return;
-        _programs.Remove(id);
-        app.Window.Orphan();
-        app.Tab.Orphan();
+        if (app.Window.Visible && DesktopWindows.VisibleInTree)
+            PlayOsTone(close ? OsTone.Close : OsTone.Minimize);
+        DesktopWindows.Hide(app.Window, close);
+        if (close)
+            _programs.Remove(id);
     }
 
     private void CloseTools()
     {
-        foreach (var key in _programs.Keys.ToArray())
-            FoldTool(key, true);
+        DesktopWindows.EndSession();
+        _programs.Clear();
     }
 
     private void OpenTool(string id)
     {
-        if (!_terminal || EditorHeader.Visible)
+        if (!_terminal || EditorHeader.Visible || !DesktopWindows.CanShow(id))
             return;
-        if (!_programs.TryGetValue(id, out var app))
+        var existing = _programs.TryGetValue(id, out var app);
+        if (!existing)
         {
             var size = id switch
             {
                 SurveyId => new Vector2(1160, 744),
+                "intel" => new Vector2(925, 675),
+                "log" => new Vector2(720, 500),
                 "power" => new Vector2(476, 186),
-                "audio" => new Vector2(550, 340),
-                "terminal" => new Vector2(634, 336),
+                "audio" => new Vector2(550, 435),
+                "terminal" => new Vector2(710, 455),
                 "programs" => new Vector2(366, 490),
                 _ => new Vector2(640, 430),
             };
-            var pos = (DesktopWindows.Size - size) / 2 + new Vector2(28, 22) * _programs.Count;
-            var window = new CmuDesktopWindow(Caption(id), size, pos,
-                () => FoldTool(id, false), () => FoldTool(id, true), id == SurveyId);
             var tab = new Button
             {
-                Text = Caption(id), ToolTip = Caption(id), ToggleMode = true, SetWidth = 136,
-                MaxWidth = 158, ClipText = true, StyleClasses = { StyleNano.StyleClassCrtCommandCell },
+                Text = Caption(id), ToolTip = Caption(id) + "\n" + Loc.GetString("cmu-window-cycle"),
+                ToggleMode = true, SetWidth = 136, MaxWidth = 158, ClipText = true,
+                StyleClasses = { StyleNano.StyleClassCrtCommandCell },
             };
+            var window = new CmuDesktopWindow(id, Caption(id), size, tab, () => OpenTool(id),
+                () => FoldTool(id, false), () => FoldTool(id, true), id is SurveyId or "intel");
             tab.OnPressed += _ =>
             {
-                if (window.Visible && window.GetPositionInParent() == DesktopWindows.ChildCount - 1)
+                if (window.Visible && DesktopWindows.Active == window)
                     FoldTool(id, false);
                 else
                     OpenTool(id);
             };
             TaskButtons.AddChild(tab);
-            DesktopWindows.AddChild(window);
+            DesktopWindows.Attach(window);
             app = (window, tab);
             _programs.Add(id, app);
             BuildTool(id, window.Body);
         }
-        app.Tab.Pressed = true;
-        app.Window.Present(Glass.Motion && Glass.Visible);
+        if (!app.Window.Visible)
+            PlayOsTone(existing ? OsTone.Restore : OsTone.Open);
+        DesktopWindows.Show(app.Window, existing);
+        ReadProgram(id);
+        if (id == "intel")
+            RefreshBriefing();
         if (id == "terminal")
             app.Window.Body.Children.OfType<LineEdit>().FirstOrDefault()?.GrabKeyboardFocus();
     }
@@ -280,7 +275,7 @@ public sealed partial class LobbyGui
         switch (id)
         {
             case SurveyId:
-                body.AddChild(new CmuSurveyPanel(_survey, TrackPin));
+                body.AddChild(new CmuSurveyPanel(_survey, TrackPin, () => PlayOsTone(OsTone.Point)));
                 break;
             case "programs":
                 if (_survey.Chart != null)
@@ -289,26 +284,20 @@ public sealed partial class LobbyGui
                         FoldTool("programs", true);
                         OpenSurvey();
                     });
+                Choice(Caption("log"), () =>
+                {
+                    FoldTool("programs", true);
+                    OpenTool("log");
+                });
                 for (var i = 0; i < 12; i++)
                     body.AddChild(MenuItem(i));
                 Choice(Caption("audio"), () => OpenTool("audio"));
                 break;
             case "intel":
-                Line(MapName.Text ?? Caption("intel"), true);
-                if (_ticker != null)
-                {
-                    foreach (var field in _ticker.ServerRoundInfo)
-                        Line($"{field.Label}    /    {field.Value}");
-                    var detail = new RichTextLabel { HorizontalExpand = true };
-                    detail.SetMarkup(_ticker.ServerInfoBlob ?? "");
-                    body.AddChild(detail);
-                }
-                Choice(Loc.GetString(_artwork ? "cmu-os-return" : "cmu-os-media"), () =>
-                {
-                    _artwork = !_artwork;
-                    FoldTool(id, true);
-                    ApplyTerminal();
-                });
+                BuildBriefing(body);
+                break;
+            case "log":
+                BuildJournal(body);
                 break;
             case "manifest":
                 Line(ServerInfo.PlayersLabel.Text ?? "", true);
@@ -353,13 +342,18 @@ public sealed partial class LobbyGui
                     _cfg.SetCVar(CCVars.LobbyMusicVolume, args.Value);
                 };
                 body.AddChild(volume);
+                AddToneControls(body, volume);
                 break;
             case "terminal":
                 Line(Caption("revision"), true);
                 Line("home    personnel    deployment    armory    manifest");
                 Line("intel   comms    archive    directives    syslog");
                 Line("config   audio   map   scan   surface   calibrate   help");
-                var command = new LineEdit { PlaceHolder = Loc.GetString("cmu-os-prompt"), MinHeight = 35 };
+                Line("status   orbit   map z-1   route   ship   crew");
+                Line("brief    log     reboot");
+                Line(Loc.GetString("cmu-os-complete"));
+                var command = new HistoryLineEdit { PlaceHolder = Loc.GetString("cmu-os-prompt"), MinHeight = 35 };
+                AttachCompletion(command);
                 var reply = new Label { ClipText = true, StyleClasses = { StyleNano.StyleClassCrtDimText } };
                 command.OnTextEntered += args =>
                 {
@@ -505,6 +499,10 @@ public sealed partial class LobbyGui
             DesktopBoot.Skip();
             return;
         }
+        var space = Dock.Width - OsHome.Width - Launcher.Width - 43;
+        if (TerminalHint.Visible)
+            space -= TerminalHint.Width;
+        DesktopWindows.Sync(Glass.Motion && Glass.Visible ? Glass.Strength : 0, space);
         if (DesktopBoot.Active && (!Glass.Motion || !Glass.Visible || VoteContainer.ChildCount > 0))
             DesktopBoot.Skip();
         var now = DateTime.Now;
@@ -512,8 +510,9 @@ public sealed partial class LobbyGui
         {
             _second = now.Second;
             LocalTime.Text = now.ToString("HH:mm:ss");
-            ConnectionLight.FontColorOverride = Glass.Motion && Glass.Visible && now.Second % 2 == 0
-                ? CrtTerminalPalette.TextDim : CrtTerminalPalette.Text;
+            if (_lastCountdown is not (> 0 and <= 10))
+                ConnectionLight.FontColorOverride = Glass.Motion && Glass.Visible && now.Second % 2 == 0
+                    ? CrtTerminalPalette.TextDim : CrtTerminalPalette.Text;
             TerminalHint.Visible = Width >= 1450 && _programs.Count < 4;
         }
         if (BridgeName.Text != ServerName.Text)

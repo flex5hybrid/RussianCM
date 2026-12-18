@@ -117,8 +117,8 @@ namespace Content.Client.Lobby.UI
             var bottom = DesktopFrame.Visible ? (_wideDesk ? 222f : 188f) : BalanceRatingBottomMargin; // CMU14
             SetMarginTop(
                 BalanceRatingContainer,
-                -BalanceRatingContainer.DesiredSize.Y - bottom);
-            SetMarginBottom(BalanceRatingContainer, -bottom);
+                -BalanceRatingContainer.DesiredSize.Y - bottom); // CMU14
+            SetMarginBottom(BalanceRatingContainer, -bottom); // CMU14: dock height.
         }
 
         public void SwitchState(LobbyGuiState state)

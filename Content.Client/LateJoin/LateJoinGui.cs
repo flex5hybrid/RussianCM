@@ -83,6 +83,10 @@ namespace Content.Client.LateJoin
             });
             ApplyCrtPalette();
 
+            // CMU14: subscribe and populate only after the window enters the UI tree.
+            // _jobRequirements.Updated += RebuildUI;
+            // RebuildUI();
+
             SelectedId += x =>
             {
                 // CMU14: a status event can arrive between press and release.
@@ -96,7 +100,7 @@ namespace Content.Client.LateJoin
             };
         }
 
-        // CMU14: these subscriptions are only valid while the list is in the UI tree.
+        // CMU14 Lifecycle Begin: subscribe once per opening and rebuild from the current snapshot.
         protected override void EnteredTree()
         {
             base.EnteredTree();
@@ -106,6 +110,7 @@ namespace Content.Client.LateJoin
             _configManager.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
             RebuildUI();
         }
+        // CMU14 End
 
         private void OnCrtUiColorChanged(string _)
         {
@@ -169,7 +174,7 @@ namespace Content.Client.LateJoin
             _base.AddChild(_closed); // CMU14
             _jobLists.Clear();
             _jobButtons.Clear();
-            _listedJobs.Clear();
+            _listedJobs.Clear(); // CMU14: capacity updates must target only the current rows.
             _jobCategories.Clear();
 
             if (!_gameTicker.DisallowedLateJoin && _gameTicker.StationNames.Count == 0)
@@ -254,6 +259,7 @@ namespace Content.Client.LateJoin
                 var departments = _prototypeManager.EnumerateCM<DepartmentPrototype>().ToArray();
                 Array.Sort(departments, DepartmentUIComparer.Instance);
 
+                // CMU14: a station can disappear while late joining is locked.
                 if (!_gameTicker.JobsAvailable.TryGetValue(id, out var stationAvailable))
                     continue;
                 _listedJobs[id] = stationAvailable.Keys.ToHashSet();
@@ -268,6 +274,7 @@ namespace Content.Client.LateJoin
 
                     var departmentName = Loc.GetString(department.Name);
                     _jobCategories[id] = new Dictionary<string, BoxContainer>();
+                    // var stationAvailable = _gameTicker.JobsAvailable[id]; // CMU14: checked once per station above.
 
                     var jobsAvailable = new List<JobPrototype>();
 
@@ -396,6 +403,12 @@ namespace Content.Client.LateJoin
                             });
                         }
 
+                        // CMU14: RefreshAvailability re-evaluates slot limits when the server reopens jobs.
+                        // else if (value == 0 && !CmuJobOpenAtZero(prototype.ID)) // CMU14: leaders skip the hunter cap
+                        // {
+                        //     jobButton.Disabled = true;
+                        // }
+
                         if (!_jobButtons[id].ContainsKey(prototype.ID))
                         {
                             _jobButtons[id][prototype.ID] = new List<JobButton>();
@@ -421,7 +434,7 @@ namespace Content.Client.LateJoin
             return factionFilter is not ("hunt" or "hunters") || jobId is "CMUYautjaHunter" or "CMUYautjaAncient" or "CMUYautjaStranded"; // CMU14
         }
 
-        // CMU14: capacity can recover. Keep role restrictions independent from temporary locks.
+        // CMU14 Availability Begin: keep role restrictions independent from temporary locks.
         private void JobsAvailableUpdated(IReadOnlyDictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> updatedJobs)
         {
             // The server sends an empty station table while locked. Recreate rows when it returns.
@@ -434,6 +447,7 @@ namespace Content.Client.LateJoin
             RefreshAvailability();
         }
 
+        // CMU14 method
         private void RefreshAvailability()
         {
             _closed.Visible = _gameTicker.DisallowedLateJoin;
@@ -454,6 +468,9 @@ namespace Content.Client.LateJoin
             }
         }
 
+        // CMU14 End
+
+        // CMU14 Lifecycle Begin: replace disposal-only cleanup with the counterpart to EnteredTree.
         protected override void ExitedTree()
         {
             _jobRequirements.Updated -= RebuildUI;
@@ -462,6 +479,7 @@ namespace Content.Client.LateJoin
             _configManager.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
             base.ExitedTree();
         }
+        // CMU14 End
     }
 
     sealed class JobButton : ContainerButton

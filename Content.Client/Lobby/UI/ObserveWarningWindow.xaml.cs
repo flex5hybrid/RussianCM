@@ -43,7 +43,7 @@ public sealed partial class ObserveWarningWindow : DefaultWindow
         NevermindButton.OnPressed += _ => { this.Close(); };
     }
 
-    // CMU14: Close detaches the window without disposing it.
+    // CMU14 method: Close detaches the window without disposing it.
     protected override void EnteredTree()
     {
         base.EnteredTree();
@@ -52,11 +52,15 @@ public sealed partial class ObserveWarningWindow : DefaultWindow
         _cfg.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
     }
 
+    // CMU14 method: detach subscriptions on tree exit.
+    // [Obsolete("Controls should only be removed from UI tree instead of being disposed")]
+    // protected override void Dispose(bool disposing)
     protected override void ExitedTree()
     {
+        // CMU14: base.Dispose(disposing);
         _cfg.UnsubValueChanged(CCVars.CrtUiEnabled, OnCrtUiEnabledChanged);
         _cfg.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
-        base.ExitedTree();
+        base.ExitedTree(); // CMU14
     }
 
     private void OnCrtUiEnabledChanged(bool _)

@@ -120,7 +120,7 @@ namespace Content.Client.Lobby.UI
 
         private MarkingsViewModel _markingsModel = new();
 
-        // CMU14
+        // CMU14 method
         private void FitPreviewColumn()
         {
             var width = Math.Clamp(Width - 990, 160, 300);
@@ -266,7 +266,19 @@ namespace Content.Client.Lobby.UI
             #region Gender
 
             // CMU14: one loadout selection shared by every job.
-            GlobalLoadoutButton.OnPressed += _ => OpenGlobalLoadout();
+            /* CMU14: the desktop and this button now use OpenGlobalLoadout.
+            GlobalLoadoutButton.OnPressed += _ =>
+            {
+                if (Profile == null)
+                    return;
+
+                var loadout = Profile.GetLoadoutOrDefault(HumanoidCharacterProfile.GlobalLoadoutId,
+                    _playerManager.LocalSession, Profile.Species, _entManager, _prototypeManager).Clone();
+                OpenLoadout(null, loadout, _prototypeManager.Index<RoleLoadoutPrototype>(HumanoidCharacterProfile.GlobalLoadoutId),
+                    HumanoidCharacterProfile.GlobalLoadoutId, Loc.GetString("cmu-global-loadout-button"));
+            };
+            */
+            GlobalLoadoutButton.OnPressed += _ => OpenGlobalLoadout(); // CMU14
 
             PronounsButton.AddItem(Loc.GetString("humanoid-profile-editor-pronouns-male-text"), (int)Gender.Male);
             PronounsButton.AddItem(Loc.GetString("humanoid-profile-editor-pronouns-female-text"), (int)Gender.Female);
@@ -402,7 +414,7 @@ namespace Content.Client.Lobby.UI
             IsDirty = false;
         }
 
-        // CMU14: the desktop and the native editor share one global loadout entry point.
+        // CMU14 method: the desktop and the native editor share one global loadout entry point.
         internal void OpenGlobalLoadout()
         {
             if (Profile == null || !_preferencesManager.ServerDataLoaded || _playerManager.LocalSession is not { } session ||
@@ -416,7 +428,7 @@ namespace Content.Client.Lobby.UI
                 Loc.GetString("cmu-global-loadout-button"));
         }
 
-        // CMU14: the ticker supplies a localized title. Unknown presets keep the regular editor.
+        // CMU14 method: the ticker supplies a localized title. Unknown presets keep the regular editor.
         internal void SelectAssignmentTab(string? title)
         {
             if (Profile == null || !_preferencesManager.ServerDataLoaded || string.IsNullOrWhiteSpace(title))

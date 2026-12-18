@@ -147,7 +147,7 @@ public sealed class CmuDesktopBoot : Control
         var y = caret.Y + MathF.Round(3 * scale);
         var blink = (int) (_age * 6) % 2 == 0 ? 1f : 0.45f;
         handle.DrawRect(new UIBox2(x, y, x + 10 * scale, y + 21 * scale), accent.WithAlpha(blink * fade));
-        handle.DrawString(_font, new Vector2(left, top + 10 * rowHeight), _hint, scale * 0.75f,
-            CrtTerminalPalette.TextDim.WithAlpha(fade));
+        handle.DrawString(_font, new Vector2(left, caret.Y + 2 * rowHeight), _hint, scale * 0.85f,
+            ink.WithAlpha(fade));
     }
 }

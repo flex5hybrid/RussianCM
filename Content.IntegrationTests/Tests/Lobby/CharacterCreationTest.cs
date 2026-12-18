@@ -13,6 +13,7 @@ namespace Content.IntegrationTests.Tests.Lobby;
 public sealed class CharacterCreationTest : GameTest
 {
     // CMU14: the second creation leaves slot 1 selected. Pool preference reset only covers slot 0.
+    // public override PoolSettings PoolSettings => new() { InLobby = true };
     public override PoolSettings PoolSettings => new() { InLobby = true, Destructive = true };
 
     [Test]

@@ -53,6 +53,7 @@
                              a vote popup's width would put back the empty space that move removed. -->
                         <PanelContainer StyleClasses="CrtPanelTicked" HorizontalAlignment="Left" Name="LeftSideTop"
                                         VerticalAlignment="Top" SetWidth="{x:Static cmu:CmuPanelMetrics.LobbyActionColumnWidth}">
+                            <!-- CMU14 Address the original action stack while docked. -->
                             <BoxContainer Orientation="Vertical" SeparationOverride="5"
                                           Name="ActionStack" MinWidth="{x:Static cmu:CmuPanelMetrics.LobbyActionColumnWidth}">
                                 <!-- Ranked, not a grid of equals. Only one of Ready/Join is ever
@@ -80,6 +81,7 @@
                                          which of two states you are in, and the shared button box
                                          says only that it is pressable. CrtLobbyTheme withholds the
                                          standard CRT button class from anything wearing this. -->
+                                    <!-- CMU14 ReadySlot Begin -->
                                     <BoxContainer Name="ReadySlot" Orientation="Horizontal">
                                     <Button Name="ReadyButton" Access="Public" ToggleMode="True"
                                             Text="{Loc 'ui-lobby-ready-up-button'}"
@@ -92,6 +94,7 @@
                                             MinHeight="{x:Static cmu:CmuPanelMetrics.RowTall}"
                                             Visible="False" />
                                     </BoxContainer>
+                                    <!-- CMU14 End -->
                                     <BoxContainer Name="HuntSlot" Access="Public" Orientation="Vertical" />
                                     <!-- CMU14: available before readying and during late join. -->
                                     <lineup:CMUEventLobbyButtons />
@@ -99,6 +102,7 @@
                                          rather than equal, and off-theme two stacked buttons of the
                                          same fill read as one control without something between
                                          them. -->
+                                    <!-- CMU14 ObserveSlot Begin -->
                                     <PanelContainer Name="ActionRule" StyleClasses="CrtDivider" />
                                     <BoxContainer Name="ObserveSlot" Orientation="Horizontal">
                                     <cc:UICommandButton Command="observe" Name="ObserveButton" Access="Public"
@@ -107,6 +111,7 @@
                                                         MinHeight="{x:Static cmu:CmuPanelMetrics.RowCompact}"
                                                         WindowType="{x:Type lobbyUi:ObserveWarningWindow}" />
                                     </BoxContainer>
+                                <!-- CMU14 End -->
                                 </BoxContainer>
 
                                 <!-- Reference links share the action grid's metrics but sit under a
@@ -132,7 +137,7 @@
                                 <PanelContainer StyleClasses="CrtDivider" />
                                 <BoxContainer Name="InlineCommand" Orientation="Horizontal" MinHeight="32">
                                     <lineup:CmuOsIcon Symbol="11" Margin="6 0" />
-                                    <LineEdit Name="OsInput" HorizontalExpand="True" PlaceHolder="{Loc 'cmu-os-prompt'}" />
+                                    <HistoryLineEdit Name="OsInput" HorizontalExpand="True" PlaceHolder="{Loc 'cmu-os-prompt'}" />
                                 </BoxContainer>
                                 <Label Name="OsResponse" ClipText="True" Margin="6 2" />
                                 <Button Name="RadioTitle" StyleClasses="CrtCommandCell" Text="{Loc 'cmu-desk-audio'}" />
@@ -156,6 +161,7 @@
                                     Margin="0 75" StyleClasses="CrtPanel">
                         <RichTextLabel Name="LobbyMessageLabel" Access="Public" Margin="5" />
                     </PanelContainer>
+                    <!-- CMU14 Measure attribution text at the available width. -->
                     <BoxContainer Name="Credits" Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Bottom">
                         <info:DevInfoBanner Name="DevInfoBanner" VerticalExpand="false" Margin="3 3 3 3" />
                         <PanelContainer StyleClasses="CrtPanel" Margin="3 3 3 3">
@@ -223,6 +229,7 @@
                                  No HorizontalAlignment on the name: Left makes the label take its
                                  desired width, and ClipText then makes that width zero, which renders
                                  nothing at all. Stretch is what lets ClipText clip against the row. -->
+                            <!-- CMU14 Preserve the controls when the server header moves. -->
                             <BoxContainer Name="ServerLine" Orientation="Horizontal" HorizontalExpand="True"
                                           SeparationOverride="8">
                                 <Label Name="ServerName" Access="Public" StyleClasses="CrtHeadingSmall"
@@ -289,6 +296,7 @@
                                  background: the shader writes opaque, so without something solid underneath
                                  it the transparent gaps between cells would come back as black. It is the
                                  panel colour, so it is invisible against the CrtPanel behind it. -->
+                            <!-- CMU14 Bridge briefing shortcut. -->
                             <Button Name="BridgeBrief" StyleClasses="CrtCommandCell" ClipText="True" MinHeight="32" Visible="False" />
                             <Control Name="ServerInfoScreen" HorizontalExpand="True" Margin="0 0 0 3">
                                 <Control Name="ServerInfoContent" HorizontalExpand="True">
@@ -323,6 +331,7 @@
                          sidebar's edges like the block above them, and only their contents are inset.
                          With a margin here the input bar sat in from the panel edge on three sides,
                          which is the ring of ground that reads as a border round it. -->
+                    <!-- CMU14 Desktop chat header. -->
                     <PanelContainer Name="CommsBand" Visible="False" MinHeight="32">
                         <BoxContainer Orientation="Horizontal" Margin="10 3" SeparationOverride="8">
                             <lineup:CmuOsIcon Symbol="6" />
@@ -368,8 +377,9 @@
                 <lineup:CmuOsIcon Symbol="15" SetWidth="62" SetHeight="52" VerticalAlignment="Center" />
                 <Label Text="RuCM" Name="OsBrand" StyleClasses="CrtClock" VAlign="Center" />
                 <BoxContainer Orientation="Vertical" VerticalAlignment="Center" HorizontalExpand="True" SeparationOverride="1">
+                    <Button Name="AlertStrip" TextAlign="Left" Visible="False" ClipText="True" StyleClasses="CrtCommandCell" />
                     <Label Name="BridgeName" StyleClasses="CrtHeading" ClipText="True" />
-                    <Label Text="{Loc 'cmu-desk-revision'}" StyleClasses="CrtDimText" ClipText="True" />
+                    <Label Name="BridgeRevision" Text="{Loc 'cmu-desk-revision'}" StyleClasses="CrtDimText" ClipText="True" />
                 </BoxContainer>
                 <Label Name="ConnectionLight" Text="{Loc 'cmu-desk-connected'}" VAlign="Center" StyleClasses="CrtHeadingSmall" />
                 <Label Name="LocalTime" StyleClasses="CrtHeadingBig" VAlign="Center" />
@@ -445,6 +455,7 @@
                   HorizontalAlignment="Left"
                   VerticalAlignment="Bottom"
                   MouseFilter="Ignore" />
+    <!-- CMU14 Window and display layers. -->
     <lineup:CmuDesktopWorkspace Name="DesktopWindows" MouseFilter="Ignore" Visible="False" />
     <lineup:CmuDesktopBoot Name="DesktopBoot" Visible="False" />
     <lineup:CmuDesktopGlass Name="Glass" MouseFilter="Ignore" Visible="False" />

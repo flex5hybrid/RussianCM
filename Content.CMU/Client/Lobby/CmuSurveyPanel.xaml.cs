@@ -23,10 +23,14 @@ public sealed partial class CmuSurveyPanel : BoxContainer
     private readonly string _routeHint = Loc.GetString("cmu-tac-route-hint");
     private readonly string _limit = Loc.GetString("cmu-tac-limit", ("max", CmuSurveyModel.MaxRoute));
     private int _lastRevision = -1;
+    private readonly Action? _waypointCue;
+    private int _stopCount;
 
-    internal CmuSurveyPanel(CmuSurveyModel model, Action returnToOrbit)
+    internal CmuSurveyPanel(CmuSurveyModel model, Action returnToOrbit, Action? waypointCue = null)
     {
         _model = model;
+        _waypointCue = waypointCue;
+        _stopCount = model.Route.Count;
         RobustXamlLoader.Load(this);
         Planet.Text = model.Title;
         ShowGrid.Pressed = model.Grid;
@@ -140,6 +144,17 @@ public sealed partial class CmuSurveyPanel : BoxContainer
         RefreshSides();
     }
 
+    internal void NavigateChart(int? z, bool route)
+    {
+        if (z != null)
+            ChangeLevel(z.Value);
+        if (route)
+        {
+            SetRouting(true);
+            Surface.FrameRoute();
+        }
+    }
+
     private void StepLevel(int delta)
     {
         var floors = _model.AvailableLevels;
@@ -162,6 +177,7 @@ public sealed partial class CmuSurveyPanel : BoxContainer
         if (!_model.SelectLevel(z))
             return false;
         _arrival = null;
+        _stopCount = _model.Route.Count;
         if (!Surface.Load(_model))
         {
             _model.SelectLevel(old);
@@ -279,6 +295,9 @@ public sealed partial class CmuSurveyPanel : BoxContainer
 
         if (_lastRevision != _model.RouteRevision)
         {
+            if (_model.Route.Count > _stopCount)
+                _waypointCue?.Invoke();
+            _stopCount = _model.Route.Count;
             _lastRevision = _model.RouteRevision;
             if (_page == Page.Route)
                 ListSites();

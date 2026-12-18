@@ -84,6 +84,7 @@ public sealed class CmuLobbyRoundTripTest : GameTest
           roles: [CmuTerminalOpen, CmuTerminalRestricted]
         """;
 
+    // The pair retains custom station and job prototypes, whitelist changes and round state.
     public override PoolSettings PoolSettings => new() { InLobby = true, Fresh = true, Destructive = true };
 
     private int Subscribers<T>(string name)
@@ -206,7 +207,24 @@ public sealed class CmuLobbyRoundTripTest : GameTest
             Assert.That(popup.FindControl<Button>("RestoreButton").VisibleInTree, Is.True);
             Assert.That(Subscribers<VotePopup>(CCVars.CMUVoteUiLarge.Name), Is.EqualTo(2));
         });
-        await Click(popup.FindControl<Button>("RestoreButton"));
+        var other = lobby.VoteContainer.Children.OfType<VotePopup>().Single(vote => vote != popup);
+        await Click(other.FindControl<Button>("MinimizeButton"));
+        await Client.WaitPost(() =>
+        {
+            var prompt = lobby.FindControl<HistoryLineEdit>("OsInput");
+            prompt.Text = "log";
+            prompt.ForceSubmitText();
+        });
+        await Pair.RunTicksSync(2);
+        var journal = lobby.FindControl<CmuDesktopWorkspace>("DesktopWindows").Active!;
+        var ballot = journal.Body.Children.OfType<Button>().Single(row =>
+            row.Text?.EndsWith($"#{popup.LobbyBallotId}", StringComparison.Ordinal) == true);
+        await Click(ballot);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(popup.FindControl<Button>("MinimizeButton").VisibleInTree, Is.True);
+            Assert.That(other.FindControl<Button>("RestoreButton").VisibleInTree, Is.True);
+        });
         var options = popup.FindControl<GridContainer>("VoteOptionsContainer");
         await Click(options.Children.OfType<Button>().First());
         await Pair.RunTicksSync(5);
@@ -245,7 +263,7 @@ public sealed class CmuLobbyRoundTripTest : GameTest
         await Server.WaitPost(() =>
         {
             Server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, true);
-            station = Server.EntMan.SpawnEntity("CmuTerminalTestStation", MapCoordinates.Nullspace);
+            station = Server.EntMan.Spawn("CmuTerminalTestStation", MapCoordinates.Nullspace);
         });
         await Slots(1);
         await Client.WaitAssertion(() => Assert.That(Client.CfgMan.GetCVar(CCVars.GameRoleWhitelist), Is.True));
@@ -359,7 +377,9 @@ public sealed class CmuLobbyRoundTripTest : GameTest
             ticker.StartRound();
         });
         await Pair.RunTicksSync(10);
-        await Click(lobby.JoinRoundButton);
+        await Click(lobby.FindControl<Button>("OsDispatch"));
+        var brief = Descendants(lobby).OfType<CmuBriefingPanel>().Single();
+        await Click(brief.Ready);
         var choices = ui.WindowRoot.Children.OfType<JoinRoundWindow>().Single();
         await Click(choices.JoinGovforButton);
         var jobs = ui.WindowRoot.Children.OfType<LateJoinGui>().Single();

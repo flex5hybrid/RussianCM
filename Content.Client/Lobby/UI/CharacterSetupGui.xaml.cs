@@ -123,7 +123,7 @@ namespace Content.Client.Lobby.UI
             ApplyCrtPalette();
         }
 
-        // CMU14
+        // CMU14 method
         private void FitEditorHeader()
         {
             CharacterSidebar.MinWidth = CharacterSidebar.MaxWidth = Width < 1550 ? 244 : 325;
