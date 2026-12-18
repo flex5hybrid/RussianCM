@@ -75,6 +75,7 @@ namespace Content.Client.Launcher
 
         protected override void Shutdown()
         {
+            _control?.DetachTransit(); // CMU14: release the persistent disconnect manager before the screen.
             _control?.Release();
 
             _clientNetManager.ConnectFailed -= OnConnectFailed;
@@ -144,6 +145,7 @@ namespace Content.Client.Launcher
             Connecting,
             ConnectFailed,
             Disconnected,
+            Cancelled, // CMU14: a user cancellation has no failure reason or redial flag.
         }
     }
 }

@@ -7,12 +7,14 @@
             <Button Access="Public" Name="CopyDiagnostics" Text="{Loc cmu-squads-copy}" ToolTip="{Loc cmu-squads-copy-tip}" Disabled="True" />
             <CheckBox Access="Public" Name="Live" Text="{Loc cmu-squads-live}" Pressed="True" />
         </BoxContainer>
-        <RichTextLabel Access="Public" Name="Overview" Text="{Loc cmu-squads-select}" HorizontalExpand="True" />
+        <PanelContainer StyleClasses="CrtHeaderPanel">
+            <RichTextLabel Access="Public" Name="Overview" Text="{Loc cmu-squads-select}" HorizontalExpand="True" />
+        </PanelContainer>
         <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="12">
             <TabContainer Access="Public" Name="CommandTabs" MinWidth="360" MaxWidth="400" VerticalExpand="True">
                 <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8" HorizontalExpand="True">
-                        <Label Text="{Loc cmu-squads-destination}" />
+                        <Label StyleClasses="CmuLobbyStrong" Text="{Loc cmu-squads-destination}" />
                         <CheckBox Access="Public" Name="Here" Text="{Loc cmu-squads-here}" Pressed="True" />
                         <BoxContainer Orientation="Horizontal" SeparationOverride="5">
                             <Label Text="{Loc cmu-squads-map}" /><LineEdit Access="Public" Name="Map" Text="1" MinWidth="45" HorizontalExpand="True" />
@@ -34,7 +36,7 @@
                             <Button Access="Public" Name="Regroup" Text="{Loc cmu-squads-regroup}" HorizontalExpand="True" />
                             <Button Access="Public" Name="Resupply" Text="{Loc cmu-squads-resupply}" HorizontalExpand="True" />
                         </BoxContainer>
-                        <Label Text="{Loc cmu-squads-patrol-heading}" Margin="0 10 0 0" />
+                        <Label StyleClasses="CmuLobbyStrong" Text="{Loc cmu-squads-patrol-heading}" Margin="0 10 0 0" />
                         <CheckBox Access="Public" Name="AutoPatrol" Text="{Loc cmu-squads-auto-patrol}" ToolTip="{Loc cmu-squads-auto-patrol-tip}" />
                         <Button Access="Public" Name="PatrolAdd" Text="{Loc cmu-squads-patrol-add}" />
                         <BoxContainer Orientation="Horizontal" SeparationOverride="5">
@@ -42,7 +44,7 @@
                             <Button Access="Public" Name="PatrolStop" Text="{Loc cmu-squads-patrol-stop}" HorizontalExpand="True" />
                         </BoxContainer>
                         <Button Access="Public" Name="PatrolClear" Text="{Loc cmu-squads-patrol-clear}" />
-                        <Label Text="{Loc cmu-squads-coordination-heading}" Margin="0 10 0 0" />
+                        <Label StyleClasses="CmuLobbyStrong" Text="{Loc cmu-squads-coordination-heading}" Margin="0 10 0 0" />
                         <Label Access="Public" Name="AimSkillLabel" Text="" />
                         <Slider Access="Public" Name="AimSkill" MinValue="0" MaxValue="100" Value="65" Rounded="True"
                             HorizontalExpand="True" ToolTip="{Loc cmu-squads-aim-skill-tip}" />
@@ -70,11 +72,11 @@
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8" HorizontalExpand="True">
                         <RichTextLabel Text="{Loc cmu-squads-relations-note}" HorizontalExpand="True" />
                         <OptionButton Access="Public" Name="Faction" MinHeight="28" />
-                        <Label Text="{Loc cmu-squads-friendly-heading}" Margin="0 8 0 0" />
+                        <Label StyleClasses="CmuLobbyStrong" Text="{Loc cmu-squads-friendly-heading}" Margin="0 8 0 0" />
                         <LineEdit Access="Public" Name="Friendlies" PlaceHolder="{Loc cmu-squads-factions}" />
                         <Button Access="Public" Name="AddFriendly" Text="{Loc cmu-squads-add-friendly}" />
                         <Button Access="Public" Name="SetFriendly" Text="{Loc cmu-squads-set-friendly}" />
-                        <Label Text="{Loc cmu-squads-target-heading}" Margin="0 8 0 0" />
+                        <Label StyleClasses="CmuLobbyStrong" Text="{Loc cmu-squads-target-heading}" Margin="0 8 0 0" />
                         <LineEdit Access="Public" Name="Targets" PlaceHolder="{Loc cmu-squads-factions}" />
                         <Button Access="Public" Name="AddTarget" Text="{Loc cmu-squads-add-target}" />
                         <Button Access="Public" Name="SetTarget" Text="{Loc cmu-squads-set-target}" />
@@ -83,7 +85,9 @@
             </TabContainer>
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="6">
                 <OptionButton Access="Public" Name="Member" MinHeight="28" HorizontalExpand="True" />
-                <RichTextLabel Access="Public" Name="MemberSummary" Text="" HorizontalExpand="True" />
+                <PanelContainer StyleClasses="CrtInsetPanel">
+                    <RichTextLabel Access="Public" Name="MemberSummary" Text="" HorizontalExpand="True" />
+                </PanelContainer>
                 <TabContainer Access="Public" Name="InspectTabs" HorizontalExpand="True" VerticalExpand="True">
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
                         <Label Access="Public" Name="ActivityHeading" Text="{Loc cmu-squads-activity-heading}" StyleClasses="LabelHeading" />

@@ -26,7 +26,7 @@ public sealed record CMUTicketMessageEntry(
 /// <summary>
 /// The latest ticket of one player's AHelp channel. Closed tickets stay until round end so admins
 /// can still see why they were closed. <see cref="AcknowledgedBy"/> is set when an admin sent the
-/// canned "seen" reply; it is not a claim and survives a later claim or unclaim.
+/// canned "seen" reply and claimed the ticket. This survives a later claim or unclaim.
 /// <see cref="AnsweredBy"/> is set when an admin first wrote a non-admin-only reply into the open
 /// ticket; like the acknowledgement it survives a later claim or unclaim.
 /// </summary>
@@ -45,7 +45,27 @@ public sealed record CMUTicketInfo(
     DateTime OpenedAt,
     DateTime? ClosedAt,
     string? ClosedByName,
-    string? CloseReason);
+    string? CloseReason)
+{
+    public string[] Viewers { get; init; } = [];
+}
+
+[Serializable, NetSerializable]
+public sealed class CMUTicketViewedEvent(NetUserId player, int ticket) : EntityEventArgs
+{
+    public readonly NetUserId Player = player;
+    public readonly int Ticket = ticket;
+}
+
+[Serializable, NetSerializable]
+public sealed record CMUTicketScore(string Name, int Claims, int Resolved);
+
+[Serializable, NetSerializable]
+public sealed class CMUTicketStaffEvent(CMUTicketScore[] scores, NetUserId[] watched) : EntityEventArgs
+{
+    public readonly CMUTicketScore[] Scores = scores;
+    public readonly NetUserId[] Watched = watched;
+}
 
 /// <summary>
 /// Server to one admin: every ticket and the AHelp history of the most recently active ticket
@@ -94,7 +114,7 @@ public sealed class CMUTicketClaimRequestEvent : EntityEventArgs
 }
 
 /// <summary>
-/// Client to server: send the player the canned "seen, will be handled" reply without claiming.
+/// Client to server: send the player the canned "seen, will be handled" reply and claim the ticket.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class CMUTicketAcknowledgeRequestEvent : EntityEventArgs

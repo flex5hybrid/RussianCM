@@ -1,0 +1,4 @@
+- type: shader
+  id: CMULobbyOrbit
+  kind: source
+  path: /Textures/CMU14/Shaders/lobby_orbit.swsl

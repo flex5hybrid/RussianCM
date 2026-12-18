@@ -4,6 +4,8 @@ using Content.Shared.Administration;
 using Content.Shared.CMU14.HelpRelay.AHelp;
 using Robust.Client.Player;
 using Robust.Shared.Network;
+using Robust.Client.UserInterface.CustomControls;
+using Robust.Client.UserInterface.Controls;
 
 // ReSharper disable once CheckNamespace
 namespace Content.Client.Administration.UI.Bwoink;
@@ -45,6 +47,8 @@ public sealed partial class BwoinkControl
         };
 
         CMUTicketClose.OnPressed += _ => CMUOpenCloseWindow();
+        CMUResponses.OnPressed += _ => CMUOpenStaffWindow(true);
+        CMUTotals.OnPressed += _ => CMUOpenStaffWindow(false);
     }
 
     /// <summary>
@@ -55,6 +59,7 @@ public sealed partial class BwoinkControl
     {
         if (_cmuTickets != null)
             _cmuTickets.OnTicketsChanged -= CMUOnTicketsChanged;
+        _cmuStaffWindow?.Close();
         _cmuTickets = null;
 
         _cmuCloseWindow?.Close();
@@ -68,6 +73,50 @@ public sealed partial class BwoinkControl
 
         ChannelSelector.PopulateList();
         CMUUpdateTicketControls();
+    }
+
+    private DefaultWindow? _cmuStaffWindow;
+
+    private bool CMUHasActiveTicket(NetUserId player)
+        => _cmuTickets?.GetTicket(player) is { Status: not CMUTicketStatus.Closed };
+
+    private void CMUOpenStaffWindow(bool responses)
+    {
+        if (_cmuTickets == null)
+            return;
+
+        _cmuStaffWindow?.Close();
+        var window = _cmuStaffWindow = new DefaultWindow
+        {
+            Title = Loc.GetString(responses ? "cmu-ahelp-responses" : "cmu-ahelp-scores"),
+            MinSize = new System.Numerics.Vector2(360, 200),
+        };
+        var list = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        window.Contents.AddChild(new ScrollContainer { Children = { list }, HScrollEnabled = false });
+        if (responses && _currentPlayer is { } selected)
+        {
+            foreach (var id in new[] { "handling", "ic", "mentor", "details", "unrelated", "thanks" })
+            {
+                var reply = Loc.GetString("cmu-ahelp-reply-" + id);
+                var button = new Button { Text = Loc.GetString("cmu-ahelp-label-" + id), ToolTip = reply };
+                button.OnPressed += _ =>
+                {
+                    window.Close();
+                    if (_currentPlayer?.SessionId == selected.SessionId)
+                        AHelpHelper.EnsurePanel(selected.SessionId).CMUInsertReply(reply);
+                };
+                list.AddChild(button);
+            }
+        }
+        else
+        {
+            list.AddChild(new Label { Text = Loc.GetString("cmu-ahelp-score-heading") });
+            foreach (var score in _cmuTickets.Scores)
+                list.AddChild(new Label { Text = Loc.GetString("cmu-ahelp-score",
+                    ("name", score.Name), ("claims", score.Claims), ("closed", score.Resolved)) });
+        }
+
+        window.OpenCentered();
     }
 
     private void CMUOpenCloseWindow()
@@ -106,12 +155,19 @@ public sealed partial class BwoinkControl
         // Through the AHelp controller so in-game admins, who are inactive, keep the ticket controls.
         var visible = _cmuTickets != null && _ui.GetUIController<AHelpUIController>().CMUHasAhelp();
         CMUTicketRow.Visible = visible;
+        CMUStaffRow.Visible = visible;
+        if (!visible)
+            _cmuStaffWindow?.Close();
         if (!visible)
             return;
 
         var ticket = _currentPlayer == null ? null : _cmuTickets!.GetTicket(_currentPlayer.SessionId);
         var active = ticket is { Status: not CMUTicketStatus.Closed };
         CMUTicketClaim.Disabled = !active;
+        CMUResponses.Disabled = _currentPlayer == null;
+        CMUViewers.Text = ticket == null ? "" : Loc.GetString("cmu-ahelp-seen",
+            ("names", ticket.Viewers.Length == 0 ? "—" : string.Join(", ", ticket.Viewers)));
+        CMUViewers.ToolTip = CMUViewers.Text;
         CMUTicketClose.Disabled = !active;
         CMUTicketAcknowledge.Disabled = ticket is not { Status: CMUTicketStatus.Open, AcknowledgedBy: null, AnsweredBy: null };
 
@@ -142,5 +198,13 @@ public sealed partial class BwoinkControl
         };
         CMUTicketStatusLabel.Text = status;
         CMUTicketStatusLabel.ToolTip = status;
+    }
+}
+public sealed partial class BwoinkPanel
+{
+    internal void CMUInsertReply(string text)
+    {
+        SenderLineEdit.Text = string.IsNullOrWhiteSpace(SenderLineEdit.Text) ? text : SenderLineEdit.Text + " " + text;
+        SenderLineEdit.GrabKeyboardFocus();
     }
 }

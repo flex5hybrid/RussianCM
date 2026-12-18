@@ -15,7 +15,11 @@
            SeparationOverride="5"
 >
     <!-- CMU14: a translucent command band groups the native menu keys without adding padding. -->
-    <PanelContainer HorizontalExpand="True"><PanelContainer.PanelOverride><hud:CmuHudStyleBox Tone="Header" Opacity="0.55"/></PanelContainer.PanelOverride><hud:CmuHudAdaptiveGrid Name="MenuGrid" Columns="9" HSeparationOverride="4" VSeparationOverride="2" HorizontalExpand="True">
+    <hud:CmuHudPanel HorizontalExpand="True">
+        <hud:CmuHudPanel.PanelOverride>
+            <hud:CmuHudStyleBox Tone="Header" Opacity="0.76"/>
+        </hud:CmuHudPanel.PanelOverride>
+        <hud:CmuHudAdaptiveGrid Name="MenuGrid" Columns="9" HSeparationOverride="4" VSeparationOverride="2" HorizontalExpand="True">
     <ui:MenuButton
         Name="EscapeButton"
         Access="Internal"
@@ -106,5 +110,6 @@
         HorizontalExpand="True"
         AppendStyleClass="{x:Static style:StyleClass.ButtonOpenLeft}"
         />
-    </hud:CmuHudAdaptiveGrid></PanelContainer>
+        </hud:CmuHudAdaptiveGrid>
+    </hud:CmuHudPanel>
 </widgets:GameTopMenuBar>

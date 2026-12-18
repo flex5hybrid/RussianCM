@@ -714,6 +714,12 @@ public sealed partial class RunechatSpeechBubble : SpeechBubble
         }
     }
 
+    internal static void SeekReplay(Control content, float seconds)
+    {
+        if (content is RunechatTextControl runes)
+            runes.Seek(seconds);
+    }
+
     private sealed partial class RunechatTextControl : Control
     {
         private const string SmallFontsFamily = "Small Fonts";
@@ -801,6 +807,14 @@ public sealed partial class RunechatSpeechBubble : SpeechBubble
         private int _currentPage;
         private float _pageTime;
         private float _animationTime;
+        private bool _replay;
+
+        public void Seek(float seconds)
+        {
+            _replay = true;
+            _animationTime = seconds;
+            _currentPage = Math.Clamp((int) (seconds / SplitChunkSeconds), 0, _pages.Count - 1);
+        }
 
         public RunechatTextControl(IReadOnlyList<List<TextRun>> pages, Color color, RunechatVisualStyle style, Texture? languageIcon = null)
         {
@@ -824,6 +838,8 @@ public sealed partial class RunechatSpeechBubble : SpeechBubble
         {
             base.FrameUpdate(args);
 
+            if (_replay)
+                return;
             _animationTime += args.DeltaSeconds;
 
             if (_pages.Count <= 1 || _currentPage >= _pages.Count - 1)

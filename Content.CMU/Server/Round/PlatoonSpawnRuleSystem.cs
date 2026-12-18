@@ -69,6 +69,17 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         ["opfor"] = "Opfor",
     };
 
+    // A fresh vote can supersede a previous ballot without ending the current game rule.
+    // Keep its public selections empty until each side has actually been picked again.
+    internal PlatoonPrototype? LobbyGovfor { get; private set; }
+    internal PlatoonPrototype? LobbyOpfor { get; private set; }
+
+    internal void ClearLobbyPlatoons()
+    {
+        LobbyGovfor = null;
+        LobbyOpfor = null;
+    }
+
     // Store selected platoons in the system
     private PlatoonPrototype? _selectedGovforPlatoon;
     public PlatoonPrototype? SelectedGovforPlatoon
@@ -77,6 +88,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         set
         {
             _selectedGovforPlatoon = value;
+            LobbyGovfor = value;
             // Reapply catalogs to any existing requisitions consoles
             var reqSys = EntityManager.EntitySysManager.GetEntitySystem<RequisitionsSystem>();
             reqSys?.ReapplyPlatoonCatalogs();
@@ -91,6 +103,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         set
         {
             _selectedOpforPlatoon = value;
+            LobbyOpfor = value;
             var reqSys = EntityManager.EntitySysManager.GetEntitySystem<RequisitionsSystem>();
             reqSys?.ReapplyPlatoonCatalogs();
             EntityManager.System<Content.Server._RMC14.Vehicle.VehicleSupplySystem>().ReapplySupplyCatalogs();

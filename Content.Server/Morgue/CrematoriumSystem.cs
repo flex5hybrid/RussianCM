@@ -24,6 +24,14 @@ public sealed partial class CrematoriumSystem : SharedCrematoriumSystem
             return;
 
         var victim = args.Victim;
+        // CMU14: refuse before ghosting, inserting, or deleting a protected person.
+        if (CMUProtectedOccupant(victim) || CMUProtectedOccupant(ent.Owner))
+        {
+            args.Handled = true;
+            Popup.PopupEntity(Loc.GetString("cmu-cremation-rejected"), ent.Owner, victim);
+            return;
+        }
+
         if (HasComp<ActorComponent>(victim) && Mind.TryGetMind(victim, out var mindId, out var mind))
         {
             _ghostSystem.OnGhostAttempt(mindId, false, mind: mind);

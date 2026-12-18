@@ -40,10 +40,11 @@ public sealed partial class HumanoidProfileEditor
         try
         {
             var profile = HumanoidCharacterProfile.FromStream(file, _playerManager.LocalSession!);
-            var oldProfile = Profile;
+            // CMU14 Begin: SetProfile compares with the saved slot, even on repeated imports.
+            // var oldProfile = Profile;
             SetProfile(profile, CharacterSlot);
-
-            IsDirty = !profile.MemberwiseEquals(oldProfile);
+            // IsDirty = !profile.MemberwiseEquals(oldProfile);
+            // CMU14 End
         }
         catch (Exception exc)
         {

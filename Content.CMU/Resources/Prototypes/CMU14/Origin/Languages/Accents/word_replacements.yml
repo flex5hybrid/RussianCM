@@ -26,7 +26,6 @@
   id: CMChatSanitizeMarine
   wordReplacements:
     cm-chatsan-word-slopcade: cm-chatsan-replacement-slopcade
-    cm-chatsan-word-admins-marine: cm-chatsan-replacement-admins-marine
     cm-chatsan-word-eorg-marine: cm-chatsan-replacement-eorg-marine
     cm-chatsan-word-rwall: cm-chatsan-replacement-rwall
     cm-chatsan-word-ne: cm-chatsan-replacement-ne
@@ -37,7 +36,6 @@
 - type: accent
   id: CMChatSanitizeXeno
   wordReplacements:
-    cm-chatsan-word-admins-xeno: cm-chatsan-replacement-admins-xeno
     cm-chatsan-word-eorg-xeno: cm-chatsan-replacement-eorg-xeno
     cm-chatsan-word-sniper: cm-chatsan-replacement-sniper
     cm-chatsan-word-m34: cm-chatsan-replacement-m34

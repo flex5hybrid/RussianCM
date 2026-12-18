@@ -46,6 +46,13 @@ public sealed class CmuDraggablePanel : PanelContainer
         MouseFilter = MouseFilterMode.Stop;
     }
 
+    protected override void ControlFocusExited()
+    {
+        base.ControlFocusExited();
+        // The editor can take pointer capture before the clock receives the button-up event.
+        _dragging = false;
+    }
+
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
         base.KeyBindDown(args);

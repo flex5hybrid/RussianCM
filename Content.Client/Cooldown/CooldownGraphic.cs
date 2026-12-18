@@ -49,6 +49,7 @@ namespace Content.Client.Cooldown
             handle.UseShader(_shader);
             handle.DrawRect(PixelSizeBox, color);
             handle.UseShader(null);
+            Content.Client.CMU14.Interface.Hud.CmuHudReadout.Cooldown(this, handle); // CMU14: preserve the native radial timer.
         }
 
         public void FromTime(TimeSpan start, TimeSpan end)

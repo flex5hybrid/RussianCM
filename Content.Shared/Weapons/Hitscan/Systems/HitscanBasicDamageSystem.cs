@@ -25,6 +25,7 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
         if(!_damage.TryChangeDamage(args.Data.HitEntity.Value, dmg, out var damageDealt, origin: args.Data.Gun))
             return;
 
+        args.CMUDamage += damageDealt.GetTotal(); // CMU14
         var damageEvent = new HitscanDamageDealtEvent
         {
             Target = args.Data.HitEntity.Value,

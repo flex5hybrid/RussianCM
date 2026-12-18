@@ -41,6 +41,7 @@ public sealed partial class CrtScanlineOverlay : Control
     private ShaderInstance? _glassShader;
     private float _height;
     private float _pitch;
+    public float? LocalIntensity { get; set; }
     public bool ChatSurface { get; set; }
     public bool MenuSurface { get; set; }
     public bool Glass { get; set; }
@@ -67,7 +68,7 @@ public sealed partial class CrtScanlineOverlay : Control
         if (MenuSurface && !_cfg.GetCVar(CCVars.CMUCrtMenuEffect))
             return;
 
-        var intensity = Math.Clamp(_cfg.GetCVar(CCVars.CMUCrtEffectIntensity), 0f, 1f)
+        var intensity = Math.Clamp(LocalIntensity ?? _cfg.GetCVar(CCVars.CMUCrtEffectIntensity), 0f, 1f)
             * Math.Clamp(IntensityScale, 0f, 1f)
             * (ChatSurface ? Math.Clamp(_cfg.GetCVar(CCVars.CMUChatCrtIntensity), 0, 1) : 1);
         if (intensity <= 0f)

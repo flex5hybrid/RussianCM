@@ -1,0 +1,11 @@
+cmu-plot-marker = NAV / 01
+cmu-plot-scan = СКАНИРОВАНИЕ
+cmu-plot-scale = МАСШТАБ { $zoom }×
+cmu-plot-forest = ЛЕСА
+cmu-plot-desert = ПУСТЫНЯ
+cmu-plot-ice = ЛЕДНИКИ
+cmu-plot-coast = ПОБЕРЕЖЬЕ
+cmu-plot-lava = ВУЛКАНИЧЕСКАЯ ЗОНА
+cmu-plot-city = АГЛОМЕРАЦИЯ
+cmu-plot-rock = СКАЛИСТЫЙ РЕЛЬЕФ
+cmu-plot-complex = КОМПЛЕКС

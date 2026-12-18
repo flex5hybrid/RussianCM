@@ -19,9 +19,9 @@ namespace Content.Client.CMU14.Spawning;
 /// Runs <see cref="CMUTileSpawnWindow"/>: the engine's tile spawn menu plus tile categories, multi-term search,
 /// cycling variant icons and a readout of the tile under the mouse.
 /// </summary>
-public sealed partial class CMUTileSpawningUIController : UIController
+public sealed partial class CMUTileSpawningUIController : UIController, IOnSystemChanged<PlacementSystem>
 {
-    [Dependency] private IPlacementManager _placement = default!;
+    [UISystemDependency] private readonly PlacementSystem _placement = default!;
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private IEyeManager _eye = default!;
@@ -56,13 +56,24 @@ public sealed partial class CMUTileSpawningUIController : UIController
     private bool _mirrorableTile;
     private bool _mirroredTile;
 
+    public void OnSystemLoaded(PlacementSystem system)
+    {
+        system.PlacementChanged += OnPlacementChanged;
+        system.DirectionChanged += OnDirectionChanged;
+        system.MirroredChanged += OnMirroredChanged;
+    }
+
+    public void OnSystemUnloaded(PlacementSystem system)
+    {
+        system.PlacementChanged -= OnPlacementChanged;
+        system.DirectionChanged -= OnDirectionChanged;
+        system.MirroredChanged -= OnMirroredChanged;
+    }
+
     public override void Initialize()
     {
         base.Initialize();
 
-        _placement.PlacementChanged += OnPlacementChanged;
-        _placement.DirectionChanged += OnDirectionChanged;
-        _placement.MirroredChanged += OnMirroredChanged;
     }
 
     public override void FrameUpdate(FrameEventArgs args)

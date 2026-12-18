@@ -11,7 +11,19 @@ namespace Content.Client.Lobby;
 /// </summary>
 public sealed partial class LobbyUIController : IOnStateExited<GameplayState>
 {
-    private DefaultWindow? _inGameSetupWindow;
+    private InGameSetupWindow? _inGameSetupWindow;
+
+    // The native close button calls Close. State exit and confirmed transitions bypass the prompt.
+    private sealed class InGameSetupWindow(Action requestClose) : DefaultWindow
+    {
+        public override void Close()
+        {
+            if (IsOpen)
+                requestClose();
+        }
+
+        public void CloseWithoutPrompt() => base.Close();
+    }
 
     /// <summary>
     ///     Character setup is offered in game only to ghosts, or to players with no body at all.
@@ -39,7 +51,7 @@ public sealed partial class LobbyUIController : IOnStateExited<GameplayState>
         // Drop any editor left over from an earlier window so EnsureGui builds a fresh one.
         TearDownCharacterSetup();
 
-        _inGameSetupWindow = new DefaultWindow
+        _inGameSetupWindow = new InGameSetupWindow(OpenSavePanel)
         {
             Title = Loc.GetString("cmu-ui-escape-character-setup"),
             MinSize = new(1100, 750),
@@ -60,7 +72,7 @@ public sealed partial class LobbyUIController : IOnStateExited<GameplayState>
     /// </summary>
     private void CloseInGameCharacterSetup()
     {
-        _inGameSetupWindow?.Close();
+        _inGameSetupWindow?.CloseWithoutPrompt();
     }
 
     private void OnInGameSetupWindowClosed()

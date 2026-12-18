@@ -40,37 +40,31 @@ public sealed partial class Bloodbursting : RMCChemicalEffect
   
     private void TryInfect(RMCChemicalEffectSystem system, RMCReagentEffectArgs args)  
     {  
-        var entman = IoCManager.Resolve<IEntityManager>();  
-        var target = args.TargetEntity;  
-  
-  
-        if (IoCManager.Resolve<INetManager>().IsClient)  
-            return;  
-  
-  
-        if (!entman.TryGetComponent<InfectableComponent>(target, out var infectable) ||  
-            infectable.BeingInfected ||  
-            entman.HasComponent<VictimInfectedComponent>(target))  
-        {  
-            return;  
-        }  
-  
-        var parasiteSys = entman.System<SharedXenoParasiteSystem>();  
-        var infected = entman.AddComponent<VictimInfectedComponent>(target);  
-  
-  
-        if (BurstDelay != null)  
-            parasiteSys.SetBurstDelay((target, infected), BurstDelay.Value);  
-  
-        parasiteSys.SetBurstSpawn((target, infected), EmbryoSpawn);  
-        // no hive meant the bloodburster came out hiveless, and the larva queue only hands out bodies of its own
-        // hive, so it sat catatonic with players waiting. join the pathogen hive like spore infections do
-        if (FindPathogenHive(entman) is { } hive)  
-            parasiteSys.SetHive((target, infected), hive);  
-        parasiteSys.RefreshIncubationMultipliers((target, infected));  
-        entman.Dirty(target, infected);  
-    }  
-  
+        if (!IoCManager.Resolve<INetManager>().IsClient)
+            TryImplant(IoCManager.Resolve<IEntityManager>(), args.TargetEntity, EmbryoSpawn, BurstDelay);
+    }
+
+    public static bool TryImplant(IEntityManager entman, EntityUid target, EntProtoId spawn, TimeSpan? delay)
+    {
+        if (!entman.TryGetComponent<InfectableComponent>(target, out var infectable) ||
+            infectable.BeingInfected ||
+            entman.HasComponent<VictimInfectedComponent>(target))
+            return false;
+
+        var parasiteSys = entman.System<SharedXenoParasiteSystem>();
+        var infected = entman.AddComponent<VictimInfectedComponent>(target);
+        if (delay != null)
+            parasiteSys.SetBurstDelay((target, infected), delay.Value);
+
+        parasiteSys.SetBurstSpawn((target, infected), spawn);
+        // The larva queue only hands out bodies belonging to its hive.
+        if (FindPathogenHive(entman) is { } hive)
+            parasiteSys.SetHive((target, infected), hive);
+        parasiteSys.RefreshIncubationMultipliers((target, infected));
+        entman.Dirty(target, infected);
+        return true;
+    }
+
     private static EntityUid? FindPathogenHive(IEntityManager entman)  
     {  
         var query = entman.EntityQueryEnumerator<HiveComponent, MetaDataComponent>();  

@@ -1,3 +1,5 @@
+using Content.Client.CMU14.Interface.Hud;
+using Content.Client.Stylesheets;
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 wray-git
 using System;
@@ -11,6 +13,7 @@ using Content.Shared.Stacks;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Ink = Content.Client.CMU14.Interface.CrtTerminalPalette;
 
 namespace Content.Client.CMU14.Machines;
 
@@ -35,8 +38,8 @@ public static class MachineWindowKit
     public static readonly Color OutputBorder = new(130, 120, 60);
     public static readonly Color FuelBorder = new(200, 120, 40);
     public static readonly Color ToolBorder = new(140, 90, 60);
-    public static readonly Color SlotBackground = new(30, 30, 30, 200);
-    public static readonly Color SectionTitle = new(170, 170, 170);
+    public static Color SlotBackground => StyleNano.CrtUiEnabled ? Ink.Surface1 : new(30, 30, 30, 200);
+    public static Color SectionTitle => StyleNano.CrtUiEnabled ? Ink.Text : new(170, 170, 170);
 
     public static readonly Color WaterColor = new(60, 120, 220);
     public static readonly Color SteamColor = new(200, 200, 215);
@@ -172,7 +175,7 @@ public static class MachineWindowKit
             Root.AddChild(new Label { Text = title, FontColorOverride = SectionTitle });
 
             Bar = new ProgressBar { MinValue = 0, MaxValue = 1, MinSize = new Vector2(width, 16) };
-            Bar.ForegroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = color };
+            Bar.ForegroundStyleBoxOverride = new FluidFill(color);
             Root.AddChild(Bar);
 
             Label = new Label { HorizontalAlignment = Control.HAlignment.Center };
@@ -193,6 +196,21 @@ public static class MachineWindowKit
         {
             Bar.Value = port.GaugeMoles <= 0f ? 0f : Math.Clamp(port.Moles / port.GaugeMoles, 0f, 1f);
             Label.Text = Loc.GetString("au14-window-steam-gauge", ("moles", port.Moles.ToString("0.#", CultureInfo.InvariantCulture)), ("pressure", (int) port.Pressure));
+        }
+    }
+
+    // Range already clips the foreground to the true level. Keep even a one-pixel sliver visible.
+    private sealed class FluidFill(Color color) : StyleBox
+    {
+        protected override float GetDefaultContentMargin(Margin margin) => 0;
+
+        protected override void DoDraw(DrawingHandleScreen handle, UIBox2 box, float uiScale)
+        {
+            var pixel = MathF.Max(1, MathF.Round(uiScale));
+            if (!StyleNano.CrtUiEnabled || box.Width < 8 * pixel)
+                handle.DrawRect(box, color);
+            else
+                CmuHudReadout.Cells(handle, box, 1, color, pixel, 24);
         }
     }
 }
