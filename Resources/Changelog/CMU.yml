@@ -21453,5 +21453,43 @@
   id: 1210
   time: '2026-12-16T09:21:32.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2828
+- author: HotdogMan52
+  changes:
+  - message: Added MP variants of humvee and blackfoot, with a new interior for the
+      MP humvee
+    type: Add
+  - message: Added stencil letters, numbers, and some other stuff when using crayons.
+    type: Add
+  - message: Added an XL field tent with an MP variant, being 9x3 wide with a protruding
+      1x3 entrance, both being available in GOVFOR requisition vendors
+    type: Add
+  - message: Added sirens to Prisoner Transport variant of Kheshig-1
+    type: Tweak
+  id: 1211
+  time: '2026-12-17T19:33:33.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2821
+- author: TheHellFireo
+  changes:
+  - message: Crowbars and other floor-removal tools can no longer pry up roofs.
+    type: Fix
+  - message: "Saying \u201Cadmins\u201D now leaves the word unchanged."
+    type: Tweak
+  id: 1212
+  time: '2026-12-17T19:57:19.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2836
+- author: Vencallium
+  changes:
+  - message: Removed neomorphs from the threat rotation.
+    type: Remove
+  id: 1213
+  time: '2026-12-18T02:47:10.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2841
+- author: TheHellFireo
+  changes:
+  - message: Improved playback in incident review.
+    type: Admin
+  id: 1214
+  time: '2026-12-18T11:37:46.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2843
 Name: CMU
 Order: -1
