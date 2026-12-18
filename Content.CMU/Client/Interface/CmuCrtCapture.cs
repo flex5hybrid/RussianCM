@@ -23,6 +23,12 @@ public sealed class CmuCrtCapture
     private ShaderInstance? _shader;
     private bool _failed;
 
+    // What the target holds, for cmu.crt_capture_rate.
+    private Control? _capturedSource;
+    private Vector2i _capturedOrigin;
+    private Vector2i _capturedSize;
+    private long _capturedSlot;
+
     // Nested panels and authored terminals must not process the same pixels twice.
     public static bool Capturing { get; private set; }
     public bool Drawn { get; private set; }
@@ -79,26 +85,39 @@ public sealed class CmuCrtCapture
                 _target = _clyde.CreateRenderTarget(targetSize, RenderTargetColorFormat.Rgba8Srgb, name: "cmu-crt-display");
             }
 
+            var rate = _cfg.GetCVar(CCVars.CMUCrtCaptureRate);
+            var slot = rate > 0 ? (long) Math.Floor(_timing.RealTime.TotalSeconds * rate) : 0;
+            var capture = rate <= 0 || slot != _capturedSlot || _capturedSource != source
+                || _capturedOrigin != origin || _capturedSize != size;
+
             // Disable the screen-space scissor before the target is cleared, not just before
             // drawing: OpenGL also applies scissoring to framebuffer clears.
             render.SetScissor(null);
-            handle.RenderInRenderTarget(_target, () =>
+            if (capture)
             {
-                Capturing = true;
-                try
+                handle.RenderInRenderTarget(_target, () =>
                 {
-                    // RenderInRenderTarget changes projection, but retains the caller's UI origin
-                    // and scissor. Both must be reset before drawing the source in target pixels.
-                    render.SetScissor(null);
-                    handle.SetTransform(Matrix3x2.Identity);
-                    handle.UseShader(null);
-                    _ui.RenderControl(render, source, origin);
-                }
-                finally
-                {
-                    Capturing = false;
-                }
-            }, Color.Black.WithAlpha(0f)); // Empty premultiplied pixels must have zero RGB.
+                    Capturing = true;
+                    try
+                    {
+                        // RenderInRenderTarget changes projection, but retains the caller's UI origin
+                        // and scissor. Both must be reset before drawing the source in target pixels.
+                        render.SetScissor(null);
+                        handle.SetTransform(Matrix3x2.Identity);
+                        handle.UseShader(null);
+                        _ui.RenderControl(render, source, origin);
+                    }
+                    finally
+                    {
+                        Capturing = false;
+                    }
+                }, Color.Black.WithAlpha(0f)); // Empty premultiplied pixels must have zero RGB.
+            }
+
+            _capturedSource = source;
+            _capturedOrigin = origin;
+            _capturedSize = size;
+            _capturedSlot = slot;
 
             var hz = Math.Clamp(_cfg.GetCVar(CCVars.CMUCrtDisplayRefreshRate), 12, 60);
             _shader.SetParameter("strength", strength);
@@ -146,5 +165,6 @@ public sealed class CmuCrtCapture
     {
         _target?.Dispose();
         _target = null;
+        _capturedSource = null;
     }
 }
