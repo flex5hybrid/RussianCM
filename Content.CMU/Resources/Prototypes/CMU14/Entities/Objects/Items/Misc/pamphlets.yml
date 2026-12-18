@@ -7,8 +7,10 @@
   description: A pamphlet used to quickly impart vital knowledge. This one covers AN/PRC-117G manpack operation, net procedure and COMSEC handling.
   components:
   - type: SkillPamphlet
-    addComps:
-    - type: ANPRCRadioUser
+    addSkills:
+      CMUSkillRadio: 1
+    skillCap:
+      CMUSkillRadio: 1
 
 # grants FOGO-ATGM crew training; ships two per kit so both crew can read one after another pamphlet
 - type: entity

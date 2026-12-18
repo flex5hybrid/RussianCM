@@ -122,6 +122,7 @@
       params:
         volume: -1
   - type: IdModificationConsole
+    useConfiguredAccess: true
     access: AU14AccessGovforCommand
     faction: GOVFOR
     squadGroup: GOVFOR
@@ -171,6 +172,7 @@
       params:
         volume: -1
   - type: IdModificationConsole
+    useConfiguredAccess: true
     access: AU14AccessOpforCommand
     faction: OPFOR
     squadGroup: OPFOR

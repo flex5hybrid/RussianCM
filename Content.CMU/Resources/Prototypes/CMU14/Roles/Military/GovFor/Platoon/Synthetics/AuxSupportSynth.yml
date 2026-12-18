@@ -28,9 +28,10 @@
   roundProfiles:
   - AU14RoundJobProfileMilitaryBase
   roundComponents:
-  - type: ANPRCRadioUser
   - type: Skills
     preset: AU14SkillPresetPlatoonAuxiliarySupportSynth
+    skills:
+      CMUSkillRadio: 1
   - type: JobPrefix
     prefix: au14-job-prefix-govforauxsupportsynth
   - type: TacticalMapIcon
@@ -63,6 +64,7 @@
     RMC:
     - type: Skills
       skills:
+        CMUSkillRadio: 1
         RMCSkillCqc: 5
         RMCSkillEndurance: 1
         RMCSkillEngineer: 4
@@ -86,6 +88,7 @@
     UPP:
     - type: Skills
       skills:
+        CMUSkillRadio: 1
         RMCSkillCqc: 5
         RMCSkillEndurance: 1
         RMCSkillEngineer: 4

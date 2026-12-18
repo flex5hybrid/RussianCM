@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Random;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Leap;
+using Content.Shared.CMU14.Radio;
 using Content.Shared.CMU14.Synth;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -74,9 +75,12 @@ public abstract partial class SharedSynthSystem
         if (!GenerationSkills.TryGet(out var preset, _prototypes, _generationComponentFactory))
             throw new InvalidOperationException($"Missing synthetic skill preset: {GenerationSkills}");
 
+        var radioTraining = _skills.GetSkill(ent.Owner, ANPRCRadioUserComponent.RadioSkill);
         _skills.RemoveAllSkills(ent.Owner);
         _skills.SetSkills(ent.Owner, preset.Skills.ToDictionary(
             skill => skill.Key, skill => Math.Max(0, skill.Value + generationPrototype.SkillLevelOffset)));
+        if (radioTraining > 0)
+            _skills.SetSkill(ent.Owner, ANPRCRadioUserComponent.RadioSkill, radioTraining);
         _generationMovement.RefreshMovementSpeedModifiers(ent.Owner);
     }
 

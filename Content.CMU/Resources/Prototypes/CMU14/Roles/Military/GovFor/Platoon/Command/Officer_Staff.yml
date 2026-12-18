@@ -27,9 +27,10 @@
   - type: AU14CallsignRole
     suffix: OPS
     commandElement: true
-  - type: ANPRCRadioUser # command staff are radio trained, backup manpack operators
   - type: Skills
     preset: AU14SkillPresetPlatoonJuniorOfficer
+    skills:
+      CMUSkillRadio: 1
   - type: AU14CallToAttentionAbility
     attentionFocusPriority: 200
   - type: AU14CallToAttentionImmune

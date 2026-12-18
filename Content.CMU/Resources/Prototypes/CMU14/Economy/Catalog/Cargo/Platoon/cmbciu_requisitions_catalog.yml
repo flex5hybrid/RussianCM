@@ -506,6 +506,8 @@
       - cost: 300
         crate: RMCCrateBoxShellsShotgunBuckshot
       - cost: 300
+        crate: CMUCrateBoxShellsShotgunBeanbag
+      - cost: 300
         crate: CMUBoxBulletsPistol9MMAP
       - cost: 700
         crate: CMUCrateBoxMagazineRifleMP5

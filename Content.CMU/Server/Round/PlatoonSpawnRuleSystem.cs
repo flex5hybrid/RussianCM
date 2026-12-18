@@ -184,7 +184,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                         {
                             // SpawnEntity has no rotation parameter, so spawn attached to keep the marker's rotation
                             var spawned = _entityManager.SpawnAttachedTo(vendorProto.ID, transform.Coordinates, rotation: transform.LocalRotation);
-                            SetRequisitionsVendorAccess(spawned, markerComp.Class, shipFaction.Faction);
+                            SetVendorFactionAccess(spawned, markerComp.Class, shipFaction.Faction);
                             SetVendorRadioFaction(spawned, markerComp, shipFaction.Faction);
                             if (_entityManager.TryGetComponent<RotaryPhoneComponent>(spawned, out var spawnedPhone))
                             {
@@ -237,7 +237,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             if (!_prototypeManager.TryIndex<EntityPrototype>(vendorProtoId, out var vendorProto))
                 continue;
             var spawnedEnt = _entityManager.SpawnAttachedTo(vendorProto.ID, transform.Coordinates, rotation: transform.LocalRotation);
-            SetRequisitionsVendorAccess(spawnedEnt, markerComp.Class, markerComp.Govfor ? "govfor" : "opfor");
+            SetVendorFactionAccess(spawnedEnt, markerComp.Class, faction);
             SetVendorRadioFaction(spawnedEnt, markerComp, faction);
             if (_entityManager.TryGetComponent<RotaryPhoneComponent>(spawnedEnt, out var spawnedPhone2))
             {
@@ -770,8 +770,21 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             return true;
         }
 
-        vendorProtoId = default;
-        return false;
+        switch (markerClass)
+        {
+            case PlatoonMarkerClass.CommanderClothing:
+                vendorProtoId = "CMUBattalionCommanderVendor";
+                return true;
+            case PlatoonMarkerClass.CommanderWeapons:
+                var preset = GameTicker.CurrentPreset?.ID ?? GameTicker.Preset?.ID ?? _auRoundSystem.SelectedPreset?.ID;
+                vendorProtoId = preset == "Insurgency"
+                    ? "CMUBattalionCommanderCombatVendorInsurgency"
+                    : "CMUBattalionCommanderCombatVendorDistressFOF";
+                return true;
+            default:
+                vendorProtoId = default;
+                return false;
+        }
     }
 
     /// <summary>
@@ -884,20 +897,15 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             Dirty(vendor, stock);
     }
 
-    private void SetRequisitionsVendorAccess(EntityUid vendor, PlatoonMarkerClass markerClass, string faction)
+    private void SetVendorFactionAccess(EntityUid vendor, PlatoonMarkerClass markerClass, string faction)
     {
+        var commanderVendor = markerClass is PlatoonMarkerClass.CommanderWeapons or PlatoonMarkerClass.CommanderClothing;
         // spec kit limit is counted per side off this, multi-deck ships can't rely on the grid's faction
-        if (markerClass == PlatoonMarkerClass.SWeapons &&
+        if ((markerClass == PlatoonMarkerClass.SWeapons || commanderVendor) &&
             TryComp<CMAutomatedVendorComponent>(vendor, out var automatedVendor))
         {
             automatedVendor.Faction = faction;
             Dirty(vendor, automatedVendor);
-        }
-
-        if (markerClass is not (PlatoonMarkerClass.ReqVend or PlatoonMarkerClass.SWeapons) ||
-            !TryComp<AccessReaderComponent>(vendor, out var accessReader))
-        {
-            return;
         }
 
         ProtoId<AccessLevelPrototype>? access = (faction, markerClass) switch
@@ -906,11 +914,13 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             ("opfor", PlatoonMarkerClass.ReqVend) => "AU14AccessOpforReq",
             ("govfor", PlatoonMarkerClass.SWeapons) => "AU14AccessGovforSquadWeaponsSpecialist",
             ("opfor", PlatoonMarkerClass.SWeapons) => "AU14AccessOpforSquadWeaponsSpecialist",
+            ("govfor", PlatoonMarkerClass.CommanderWeapons or PlatoonMarkerClass.CommanderClothing) => "AU14AccessGovforCommand",
+            ("opfor", PlatoonMarkerClass.CommanderWeapons or PlatoonMarkerClass.CommanderClothing) => "AU14AccessOpforCommand",
             _ => null,
         };
 
-        if (access is { } factionAccess)
-            _accessReader.TrySetAccesses((vendor, accessReader), new List<ProtoId<AccessLevelPrototype>> { factionAccess });
+        if (access is { } factionAccess && TryComp<AccessReaderComponent>(vendor, out var accessReader))
+            _accessReader.TrySetAccesses((vendor, accessReader), [new() { factionAccess }], updateOriginal: commanderVendor);
     }
 
     protected override void Ended(EntityUid uid, PlatoonSpawnRuleComponent component, GameRuleComponent gameRule, GameRuleEndedEvent args)

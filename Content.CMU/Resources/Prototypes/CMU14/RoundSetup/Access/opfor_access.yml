@@ -19,6 +19,11 @@
   accessGroup: OPFOR Access
 
 - type: accessLevel
+  id: CMUAccessOpforCommandingOfficer
+  name: cmu-access-opfor-commanding-officer
+  accessGroup: OPFOR Access
+
+- type: accessLevel
   id: AU14AccessOpforSecurity
   name: cmu-access-opfor-security
   accessGroup: OPFOR Access

@@ -205,19 +205,10 @@ public sealed partial class ObjectiveControlSystem
         if (_planetMapId == MapId.Nullspace)
             return;
 
-        var finalObjectives = new List<(EntityUid Uid, CMUObjectiveComponent Comp)>();
-        var planetMaps = _zLevels.GetAllNetworkMapIds(_planetMapId);
-        foreach (var (uid, comp) in _allObjectives)
-        {
-            if (!Exists(uid) || !planetMaps.Contains(Transform(uid).MapID))
-                continue;
-
-            if (comp is { Active: false, ObjectiveLevel: 3 }
-                && comp.Factions.Any(f => f.ToLowerInvariant() == factionKey))
-            {
-                finalObjectives.Add((uid, comp));
-            }
-        }
+        var presetId = _gameTicker.Preset?.ID;
+        var finalObjectives = GetInactiveObjectives(presetId, _planetMapId)
+            .Where(obj => obj.Comp.ObjectiveLevel == 3
+                && obj.Comp.Factions.Any(f => f.Equals(factionKey, StringComparison.OrdinalIgnoreCase)));
 
         foreach (var (uid, comp) in finalObjectives.OrderBy(_ => Random.Shared.Next()))
         {

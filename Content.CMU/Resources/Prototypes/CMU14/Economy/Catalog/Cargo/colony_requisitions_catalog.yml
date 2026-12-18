@@ -312,6 +312,8 @@
         crate: AU14CrateBoxBasiraMagazines
       - cost: 250
         crate: AU14CrateBoxShotgunShells
+      - cost: 250
+        crate: CMUCrateBoxShellsShotgunBeanbag
       - cost: 180
         crate: AU14CrateBoxTPR23BMag
       - cost: 180

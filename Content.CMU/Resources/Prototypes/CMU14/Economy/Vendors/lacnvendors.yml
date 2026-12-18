@@ -1869,8 +1869,8 @@
     sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/clothing.rsi
   - type: CMAutomatedVendor
     jobs:
-    - AU14JobGOVFORRadioTrafficOperator
-    - AU14JobOPFORRadioTrafficOperator
+    - AU14JobGOVFORRadioTelephoneOperator
+    - AU14JobOPFORRadioTelephoneOperator
     sections:
     - name: Radio Equipment
       takeAll: CMStandard

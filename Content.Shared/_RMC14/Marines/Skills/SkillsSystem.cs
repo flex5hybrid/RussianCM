@@ -57,6 +57,7 @@ public sealed partial class SkillsSystem : EntitySystem
         SubscribeLocalEvent<GetMeleeDamageEvent>(OnGetMeleeDamage);
 
         SubscribeLocalEvent<SkillsComponent, ComponentStartup>(OnSkillsStartup);
+        SubscribeLocalEvent<SkillsComponent, ComponentShutdown>(OnSkillsShutdown);
         SubscribeLocalEvent<SkillsComponent, GetVerbsEvent<ExamineVerb>>(OnSkillsVerbExamine);
 
         SubscribeLocalEvent<MedicallyUnskilledDoAfterComponent, AttemptHyposprayUseEvent>(OnAttemptHyposprayUse);
@@ -103,30 +104,32 @@ public sealed partial class SkillsSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (ent.Comp.Preset is not { } presetPrototype)
-            return;
+        if (ent.Comp.Preset is { } preset &&
+            preset.TryGet(out var skillPreset, _prototypes, _compFactory))
+        {
+            // Role profiles can add individual skills without duplicating a shared preset.
+            var overrides = ent.Comp.Skills;
+            ent.Comp.Skills = new(skillPreset.Skills);
+            foreach (var (skill, level) in overrides)
+                ent.Comp.Skills[skill] = level;
 
-        if (!presetPrototype.TryGet(out var skillPreset, _prototypes, _compFactory))
-            return;
-
-        var oldSkills = ent.Comp.Skills;
-        ent.Comp.Skills = new(skillPreset.Skills);
-        Dirty(ent);
+            Dirty(ent);
+        }
 
         foreach (var (skill, level) in ent.Comp.Skills)
         {
-            if (oldSkills.GetValueOrDefault(skill) == level)
-                continue;
-
             var ev = new SkillChangedEvent(ent.Owner, skill, level);
             RaiseLocalEvent(ent.Owner, ref ev);
         }
+    }
 
-        foreach (var (skill, _) in oldSkills)
+    private void OnSkillsShutdown(Entity<SkillsComponent> ent, ref ComponentShutdown args)
+    {
+        if (_net.IsClient || TerminatingOrDeleted(ent.Owner))
+            return;
+
+        foreach (var skill in ent.Comp.Skills.Keys)
         {
-            if (ent.Comp.Skills.ContainsKey(skill))
-                continue;
-
             var ev = new SkillChangedEvent(ent.Owner, skill, 0);
             RaiseLocalEvent(ent.Owner, ref ev);
         }
@@ -564,8 +567,15 @@ public sealed partial class SkillsSystem : EntitySystem
         if (!_skillsQuery.Resolve(ent, ref ent.Comp, false))
             return;
 
+        var removedSkills = ent.Comp.Skills.Keys.ToArray();
         ent.Comp.Skills.Clear();
         Dirty(ent);
+
+        foreach (var skill in removedSkills)
+        {
+            var ev = new SkillChangedEvent(ent.Owner, skill, 0);
+            RaiseLocalEvent(ent.Owner, ref ev);
+        }
     }
 
     public void SetSkill(Entity<SkillsComponent?> ent, EntProtoId<SkillDefinitionComponent> skill, int to)

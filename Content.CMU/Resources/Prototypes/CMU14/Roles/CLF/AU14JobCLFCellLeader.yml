@@ -14,10 +14,10 @@
     - CLF
   - type: CLFMember
     statusIcon: CLFFactionLeader
-  - type: ANPRCRadioUser
   - type: ANPRCCryptoAuthority
   - type: Skills
     skills:
+      CMUSkillRadio: 1
       RMCSkillCqc: 2
       RMCSkillConstruction: 2
       RMCSkillEndurance: 2

@@ -268,23 +268,27 @@ public sealed partial class AtmosphereSystem
     private void ShuntTileVolume(GridAtmosphereComponent atmosphere, TileAtmosphere tile)
     {
         DebugTools.AssertNotNull(tile.Air);
-        DebugTools.Assert(tile.Air?.Immutable == false);
 
-        var count = 0;
-        for (var i = 0; i < Atmospherics.Directions; i++)
+        // A saved tile can hold an immutable map reservoir before its map-atmosphere flag is rebuilt.
+        // Only gas owned by the tile can be displaced. Drop reservoir references when sealing the tile.
+        if (tile.Air is { Immutable: false } air)
         {
-            if (GetDisplacementReceiver(atmosphere, tile, i) != null)
-                count++;
-        }
-
-        if (count > 0)
-        {
-            // Merge does not consume the source; each neighbor receives an equal share.
-            var share = tile.Air.RemoveRatio(1f / count);
+            var count = 0;
             for (var i = 0; i < Atmospherics.Directions; i++)
             {
-                if (GetDisplacementReceiver(atmosphere, tile, i) is { } receiver)
-                    Merge(receiver, share);
+                if (GetDisplacementReceiver(atmosphere, tile, i) != null)
+                    count++;
+            }
+
+            if (count > 0)
+            {
+                // Merge does not consume the source; each neighbor receives an equal share.
+                var share = air.RemoveRatio(1f / count);
+                for (var i = 0; i < Atmospherics.Directions; i++)
+                {
+                    if (GetDisplacementReceiver(atmosphere, tile, i) is { } receiver)
+                        Merge(receiver, share);
+                }
             }
         }
 

@@ -59,14 +59,20 @@
   ranks:
     RMCRankCivilian: []
   chevrons:
-    RMCRankStaffSergeant:
-      entity: AU14ChevronUSCMStaffSergeant
+    RMCRankSergeant:
+      entity: AU14ChevronUSCMSergeant
+      requirements:
+      - !type:RoleTimeRequirement
+        role: CMUJobGOVFORMortarOperator
+        time: 108000 # 30 hours
+    RMCRankCorporal:
+      entity: AU14ChevronUSCMCorporal
       requirements:
       - !type:RoleTimeRequirement
         role: CMUJobGOVFORMortarOperator
         time: 36000 # 10 hours
-    RMCRankSergeant:
-      entity: AU14ChevronUSCMSergeant
+    RMCRankLanceCorporal:
+      entity: AU14ChevronUSCMLanceCorporal
       requirements: []
 
 - type: playTimeTracker
