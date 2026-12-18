@@ -266,7 +266,7 @@ jobs:
     # CMU14: Use GitHub-hosted publish runners.
     # runs-on: blacksmith-4vcpu-ubuntu-2404
     runs-on: ubuntu-latest
-    timeout-minutes: 25 # CMU14: includes the announcement.
+    timeout-minutes: 200 # CMU14: cap the whole job, including three serial uploads, retries and announcement.
     needs:
       - prepare
       - package

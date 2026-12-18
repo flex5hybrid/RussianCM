@@ -75,7 +75,7 @@ jobs:
       needs.publish_start.result == 'success' &&
       needs.publish_start.outputs.already-published != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90 # CMU14: allow packaging plus a one-hour upload.
     strategy:
       fail-fast: false
       matrix:
@@ -151,16 +151,18 @@ jobs:
           compression-level: 0
 
       - name: Upload ${{ matrix.name }} to Robust.Cdn
-        run: python3 Tools/publish_multi_request.py upload release/*.zip
+        run: python3 Tools/publish_multi_request.py upload --package ${{ matrix.name }} release/*.zip # CMU14
         env:
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
           PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
 
+  # CMU14: only commit a complete transaction. The next start resets interrupted uploads.
   publish_finish:
     environment: production # CMU14: restrict to the default branch in repository settings.
     name: Finish publish
     if: >-
-      always() &&
+      !cancelled() &&
+      needs.package.result == 'success' &&
       needs.publish_start.result == 'success' &&
       needs.publish_start.outputs.already-published != 'true'
     runs-on: ubuntu-latest
@@ -197,10 +199,12 @@ jobs:
           script: |
             await require('./.github/scripts/test_merge.js').endAll({github, context, core});
 
-      - name: Abort incomplete publish
-        if: needs.package.result != 'success'
-        continue-on-error: true
-        run: python3 Tools/publish_multi_request.py finish
-        env:
-          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
-          PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
+      # CMU14 Begin: finish is not an abort endpoint. Never commit incomplete uploads.
+      # - name: Abort incomplete publish
+      #   if: needs.package.result != 'success'
+      #   continue-on-error: true
+      #   run: python3 Tools/publish_multi_request.py finish
+      #   env:
+      #     PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+      #     PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
+      # CMU14 End
