@@ -77,9 +77,6 @@
                                      rule, so Rules doesn't read as another faction choice. -->
                                 <PanelContainer StyleClasses="CrtDivider" />
                                 <info:LinkBanner Name="LinkBanner" VerticalExpand="false" HorizontalExpand="True" />
-                                <!-- CMU14: full-width project support link. -->
-                                <lineup:CMUBoostyButton Text="{Loc 'rmc-ui-boosty'}" HorizontalExpand="True"
-                                                       MinHeight="{x:Static cmu:CmuPanelMetrics.RowTall}" />
                                 <RichTextLabel Name="PlaytimeComment" Visible="False" Access="Public" HorizontalAlignment="Center" />
                             </BoxContainer>
                         </PanelContainer>
@@ -183,6 +180,9 @@
                                             MinHeight="{x:Static cmu:CmuPanelMetrics.RowCompact}">
                                 <BoxContainer Orientation="Horizontal" Name="HeaderContainer" Access="Public"
                                               SeparationOverride="1" HorizontalExpand="True">
+                                    <!-- CMU14: project support link first, before AHelp. -->
+                                    <lineup:CMUBoostyButton Text="{Loc 'rmc-ui-boosty'}" StyleClasses="CrtCommandCell"
+                                                           HorizontalExpand="True" VerticalExpand="True" />
                                     <Button Name="AHelpButton" Access="Public" Text="{Loc 'ui-lobby-ahelp-button'}"
                                             StyleClasses="CrtCommandCell" HorizontalExpand="True" VerticalExpand="True" />
                                     <!-- CMU14 Lobby Admin Begin: admin menu toggle, shown by AdminUIController -->
