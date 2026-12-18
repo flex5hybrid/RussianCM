@@ -24,9 +24,9 @@ public sealed class DistressSignalThreatMarkerTest
     private const string DistressSignalPreset = "DistressSignal";
     private const int MarkerValidationPlayerCount = 100;
 
-    // CMU14 test: neomorphs are disabled across all game modes.
+    // CMU14 test: neomorphs cannot be offered in threat votes.
     [Test]
-    public async Task NeomorphThreatsAreUnavailableInEveryGameMode()
+    public async Task NeomorphThreatsCannotBeVotedFor()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -34,19 +34,15 @@ public sealed class DistressSignalThreatMarkerTest
         await server.WaitAssertion(() =>
         {
             var prototypes = server.ResolveDependency<IPrototypeManager>();
-            foreach (var preset in prototypes.EnumeratePrototypes<GamePresetPrototype>())
+            var votes = server.System<ThreatVoteSystem>();
+            foreach (var threatId in new[] { "NeomorphsThreat", "NeomorphsThreatCF" })
             {
-                foreach (var threatId in new[] { "NeomorphsThreat", "NeomorphsThreatCF" })
-                {
-                    var threat = prototypes.Index<ThreatPrototype>(threatId);
-                    Assert.That(ThreatVoteSelection.IsThreatAllowed(threat, preset.ID, null, null, MarkerValidationPlayerCount),
-                        Is.False, $"{threatId} is available in {preset.ID}");
-                }
+                var threat = prototypes.Index<ThreatPrototype>(threatId);
+                Assert.That(votes.CanVoteForThreat(threat), Is.False, $"{threatId} can be voted for");
             }
 
             var xeno = prototypes.Index<ThreatPrototype>(XenoThreat);
-            Assert.That(ThreatVoteSelection.IsThreatAllowed(xeno, DistressSignalPreset, null, null, MarkerValidationPlayerCount),
-                Is.True);
+            Assert.That(votes.CanVoteForThreat(xeno), Is.True);
         });
 
         await pair.CleanReturnAsync();

@@ -1,7 +1,7 @@
 
 - type: threat
   id: NeomorphsThreat
-  rotationEnabled: false
+  voteEnabled: false
   voteCooldownGroup: Neomorphs
   lorePrimer: AU14PrimerThreatNeomorphs
   roundstartspawns: NeomorphsThreatSpawns
@@ -28,7 +28,7 @@
 
 - type: threat
   id: NeomorphsThreatCF
-  rotationEnabled: false
+  voteEnabled: false
   voteCooldownGroup: Neomorphs
   lorePrimer: AU14PrimerThreatNeomorphs
   roundstartspawns: NeomorphsThreatSpawnsCF

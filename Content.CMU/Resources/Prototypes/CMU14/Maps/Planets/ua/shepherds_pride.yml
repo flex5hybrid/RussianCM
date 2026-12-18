@@ -63,12 +63,12 @@
     - MissionariesPartyMedium
     threats:
     - XenoThreat
-    # - NeomorphsThreat # Disabled in rotation
+    - NeomorphsThreat
     - AbominationsThreatDS
     - ApeThreatDS
     # - BadBloodClanThreat
     - XenoThreatCF
-    # - NeomorphsThreatCF # Disabled in rotation
+    - NeomorphsThreatCF
     - CultistThreatCF
     - WendigoThreatCF
     - AbominationsThreatCF

@@ -57,7 +57,7 @@
     - abominationThirdParty
     threats:
     - XenoThreat
-    # - NeomorphsThreat # Disabled in rotation
+    - NeomorphsThreat
     # - AbominationsThreatDS # no xenocf markers
     - ApeThreatDS
     # - BadBloodClanThreat

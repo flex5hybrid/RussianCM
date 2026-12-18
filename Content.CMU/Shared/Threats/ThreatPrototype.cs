@@ -7,10 +7,10 @@ namespace Content.Shared.CMU14.Threats;
 public sealed partial class ThreatPrototype : IPrototype
 {
     /// <summary>
-    /// Whether this threat can be selected in normal round rotation.
+    /// Whether this threat can appear in threat votes.
     /// </summary>
     [DataField]
-    public bool RotationEnabled = true;
+    public bool VoteEnabled = true;
 
     /// <summary>
     ///     Shared vote cooldown identity for variants across game modes. Defaults to this prototype's ID.
