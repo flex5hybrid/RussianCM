@@ -76,8 +76,3 @@ rmc-announcement-unidentified-lifesigns = [color=#CECECE][font size=16][bold]Uni
     Unidentified lifesigns ({$count}) detected onboard the dropship {$name}. Recommendation: lockdown of exterior access ports, including ducting and ventilation.[/bold][/font][/color]
 
 rmc-announcement-shipside-header = Please write a message to announce to the crew
-
-# CMU14: Queen Mother psychic directive
-cmu-announcement-queen-mother = [font size=16][bold][color=#C9A7EA]Queen Mother Psychic Directive[/color][/bold][/font][font size=16][color=#D6DCE0]
-
-    {$message}[/font][/color]

@@ -282,6 +282,10 @@ public sealed partial class AU14CallsignSystem
         if (ent.Comp.ReadOnly)
             return false;
 
+        // named editors (the HIG leads on the HIG terminal) skip the radio-training and marine-faction checks
+        if (TryComp(actor, out CMUCallsignEditorComponent? editor) && editor.Factions.Contains(ent.Comp.Faction))
+            return true;
+
         if (!HasComp<ANPRCRadioUserComponent>(actor))
         {
             _popup.PopupEntity(Loc.GetString("au14-callsign-console-not-authorized"), actor, actor);

@@ -41,7 +41,7 @@ public readonly record struct CMUSceneDecal(string Prototype, short X, short Y, 
 
 // Only visible equipment goes into a portrait. Never include the contents of storage, player IDs or item data.
 [Serializable, NetSerializable]
-public readonly record struct CMUSceneGear(string Slot, string Prototype, string? Prefix, byte? Hand);
+public readonly record struct CMUSceneGear(string Slot, string Prototype, string? Prefix, byte? Hand, bool Wielded = false);
 
 [Serializable, NetSerializable]
 public readonly record struct CMUSceneMark(string Organ, int Layer, string Marking, string[] Colors);

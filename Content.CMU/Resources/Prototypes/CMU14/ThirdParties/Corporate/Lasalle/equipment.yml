@@ -411,11 +411,14 @@
   components:
   - type: EntityPreset
     randomGear:
-    - [ RMCGrenadeMolotov ]
-    - [ CMPackFlare ]
     - [ RMCFireAxe ]
     - [ RMCWelderIndustrial ]
-    - [ CMAdvFirstAidKitFilled ]
+    - [ AU14MotionDetectorCompactRMC ]
+    - [ RMCScabbardMacheteFilled ]
+    - [ RMCRangefinder ]
+    - [ CMSparePDTLBattleBuddyKit ]
+    - [ CMFoldingBarricadesMB6x3 ]
+    - [ CMPamphletEngineer ]
     primaryWeapons:
     - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
     - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
@@ -435,8 +438,6 @@
     - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36 ]
     - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36 ]
     - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36 ]
-    - [ WeaponShotgunM890, CMShellShotgunBuckshot, CMShellShotgunBuckshot, CMShellShotgunBuckshot ]
-    - [ WeaponShotgunM890, CMShellShotgunBuckshot, CMShellShotgunBuckshot, CMShellShotgunBuckshot ]
     primaryWeaponChance: 1
 
 # HIG specialists carry the A-M36 (Medic and Team Leader with the recycler barrel); their charge packs come with their gear.
@@ -456,16 +457,39 @@
 - type: entity
   parent: RMCSurvivorPresetNoGun
   id: CMUSurvivorPresetLasalleHIGRecycler
-  name: Lasalle HIG Medical Specialist and Team Leader Preset
+  name: Lasalle HIG Medical Specialist Preset
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityPreset
     randomGear:
-    - [ RMCGrenadeMolotov ]
-    - [ CMPackFlare ]
     - [ RMCFireAxe ]
     - [ RMCWelderIndustrial ]
-    - [ CMAdvFirstAidKitFilled ]
+    - [ AU14MotionDetectorCompactRMC ]
+    - [ RMCScabbardMacheteFilled ]
+    - [ RMCRangefinder ]
+    - [ CMSparePDTLBattleBuddyKit ]
+    - [ CMFoldingBarricadesMB6x3 ]
+    - [ CMPamphletEngineer ]
+    primaryWeapons:
+    - [ CMUWeaponSMGAM36Recycler ]
+    primaryWeaponChance: 1
+
+# The team leader's pick: the medical specialist's list without the machete.
+- type: entity
+  parent: CMUSurvivorPresetLasalleHIGRecycler
+  id: CMUSurvivorPresetLasalleHIGTeamLeader
+  name: Lasalle HIG Team Leader Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ AU14MotionDetectorCompactRMC ]
+    - [ RMCRangefinder ]
+    - [ CMSparePDTLBattleBuddyKit ]
+    - [ CMFoldingBarricadesMB6x3 ]
+    - [ CMPamphletEngineer ]
     primaryWeapons:
     - [ CMUWeaponSMGAM36Recycler ]
     primaryWeaponChance: 1

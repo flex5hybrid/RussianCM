@@ -32,8 +32,8 @@
     preset: AU14SkillPresetPlatoonJuniorOfficer
   - type: AU14CallToAttentionAbility
     attentionFocusPriority: 200
-  - type: RMCSpeechBubbleSpecificStyle
-    speechStyleClass: commanderSpeech
+  - type: AU14CallToAttentionImmune
+  - type: InnateCommandSpeech # RMC-14/RMC-14#10523: command speech is toggled with an action
   - type: JobPrefix
     prefix: au14-job-prefix-govforplatop
   - type: TacticalMapIcon

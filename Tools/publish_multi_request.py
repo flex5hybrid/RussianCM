@@ -209,6 +209,11 @@ def publish_files(files: Iterable[str], fork_id: str, upload_workers: int):
 
     # CMU14 Begin: sequential uploads must stop at the first incomplete file.
     if upload_workers == 1:
+        # CMU14: stage both ZIPs before forwarding them into the existing transaction.
+        if fork_id == "rumc" and os.environ.get("PUBLISH_DELTA") == "1":
+            from _CMU14.cdn_delta import upload
+            if upload(ROBUST_CDN_URL, PUBLISH_TOKEN, VERSION, files):
+                return
         for file in files:
             publish_file(file, fork_id)
         print("Successfully pushed files.")

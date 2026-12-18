@@ -3,6 +3,8 @@ using System.Numerics;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
 using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Wieldable;
 using Robust.Shared.Map;
 using static Content.Shared.Administration.Logs.CMUIncidentReplay;
 
@@ -20,6 +22,8 @@ public sealed partial class CMUIncidentSceneSystem
         InitializeGround();
         InitializeTerrain();
         InitializePortraits();
+        SubscribeLocalEvent<TransformComponent, ItemWieldedEvent>(Wielded, after: [typeof(SharedWieldableSystem)]);
+        SubscribeLocalEvent<TransformComponent, ItemUnwieldedEvent>(Lowered, after: [typeof(SharedWieldableSystem)]);
         // The projectile system owns ProjectileComponent's shot handler. Observe the launch transform.
         SubscribeLocalEvent<TransformComponent, ProjectileShotEvent>(OnLaunch);
         SubscribeLocalEvent<ProjectileComponent, BeforeProjectileHitEvent>(OnImpact);
@@ -59,6 +63,46 @@ public sealed partial class CMUIncidentSceneSystem
             var facing = unchecked((byte) (int) Math.Round(_transform.GetWorldRotation(uid).Theta * 256 / Math.Tau));
             _projectiles.Add(new(GetNetEntity(uid).Id, (int) transform.MapID, at, pos, proto.ID, facing));
         }
+    }
+
+    internal readonly record struct FlashPoint(DateTime At, int Map, string Prototype, int Shooter,
+        Vector2 Position, Vector2 Offset, float Rotation);
+    private readonly List<FlashPoint> _flashes = new();
+
+    // Called after suppression, ammo overrides and muzzle attachment offsets have
+    // resolved. Never infer an effect from the name of a gun or a hit log.
+    internal void RecordFlash(EntityUid gun, EntityUid? shooter, MuzzleFlashEvent flash)
+    {
+        if (_historyRound == 0 || _historyRound != _ticker.RoundId || _flashes.Count >= 512 ||
+            !_config.GetCVar(CCVars.AdminLogsEnabled) || TerminatingOrDeleted(gun))
+            return;
+        var pos = _transform.GetMapCoordinates(gun);
+        if (pos.MapId == MapId.Nullspace)
+            return;
+        var offset = flash.Angle.RotateVec(flash.Offset) + _transform.GetWorldRotation(gun).RotateVec(flash.OriginOffset);
+        var track = shooter is { } uid && _trackedActors.Contains(uid) ? GetNetEntity(uid).Id : 0;
+        _flashes.Add(new(DateTime.UtcNow, (int) pos.MapId, flash.Prototype, track, pos.Position, offset, (float) flash.Angle.Theta));
+    }
+
+    internal static CMUMuzzleFlash[] BuildFlashes(IEnumerable<MotionFrame> frames, CMULogPoint origin, DateTime center)
+    {
+        var result = new List<CMUMuzzleFlash>();
+        var corner = new Vector2(origin.X - MapRadius, origin.Y - MapRadius);
+        foreach (var frame in frames)
+        {
+            if (frame.Flashes == null)
+                continue;
+            foreach (var flash in frame.Flashes)
+            {
+                var time = (flash.At - center).TotalMilliseconds;
+                var p = flash.Position - corner;
+                if (flash.Map != origin.Map || time < -RadiusMs - 400 || time > RadiusMs ||
+                    p.X < 0 || p.Y < 0 || p.X >= MapWidth || p.Y >= MapWidth)
+                    continue;
+                result.Add(new((short) Math.Round(time), flash.Prototype, flash.Shooter, p, flash.Offset, flash.Rotation));
+            }
+        }
+        return result.ToArray();
     }
 
     internal static CMUFlight[] BuildFlights(IEnumerable<MotionFrame> frames, CMULogPoint center, DateTime at,

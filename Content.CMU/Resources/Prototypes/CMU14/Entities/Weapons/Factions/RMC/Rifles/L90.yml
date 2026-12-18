@@ -417,7 +417,7 @@
   parent: AU14WeaponRifleL90B
   id: CMUWeaponRifleWYL90A3B
   name: L90A3/B Corporate Patrol Rifle
-  description: An upgraded version of the F9030A1, the 3WE's old service rifle before the L-23. Used by Weyland-Yutani to arm Corporate Security in frontier colonies guarding small scale facilities. It comes with a two-point sling and an integral underbarrel grenade launcher.
+  description: An upgraded version of the F9030A1, the 3WE's old service rifle before the L-23. Used by Weyland-Yutani to arm Corporate Security in frontier colonies guarding small scale facilities. Meant for close quarters battles in the tight corridors of Weyland-Yutani facilities.
   components:
   - type: RMCSelectiveFire
     baseFireModes:
@@ -428,7 +428,7 @@
     recoilUnwielded: 4
     scatterWielded: 4
     scatterUnwielded: 20
-    baseFireRate: 4.5
+    baseFireRate: 5.4
     burstScatterMult: 1
     modifiers:
       FullAuto:
@@ -442,11 +442,14 @@
         maxScatterModifier: 10
         useBurstScatterMult: true
         unwieldedScatterMultiplier: 2
-        shotsToMaxScatter: 3
+        shotsToMaxScatter: 5
   - type: GunDamageModifier
     multiplier: 1.3
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.6
+    accuracyMultiplierUnwielded: 0.825
   - type: RMCWeaponDamageFalloff
-    falloffMultiplier: 1.25
+    falloffMultiplier: 1.5
   - type: AttachableHolder
     slots:
       rmc-aslot-barrel:

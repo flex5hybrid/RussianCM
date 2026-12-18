@@ -158,7 +158,7 @@
           - RMCMagazineSmartGunirradiated
       cell_slot:
         name: power-cell-slot-component-slot-name-default
-        startingItem: RMCPowerCellSmartgun
+        startingItem: CMUPowerCellSmartgunDV9X
         whitelist:
           components:
           - SmartGunBattery

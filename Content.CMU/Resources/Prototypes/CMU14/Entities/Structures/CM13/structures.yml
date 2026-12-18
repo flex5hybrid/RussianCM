@@ -228,6 +228,44 @@
   # CMU14: a chainlink gate doesn't stop a vehicle; it gets flattened like the fence around it.
   - type: VehicleSmashable
     selfDamageMultiplier: 0.1
+  # chainlink: bullets and rays go through it (the material door base's airlock layer blocks them), people don't
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,-0.49,0.49,0.49"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - HighImpassable
+        - MidImpassable
+  # and it breaks like the fence around it, open or shut
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        path: /Audio/Weapons/grille_hit.ogg
+  - type: Damageable
+    damageModifierSet: StructuralMarine
+  - type: Injurable
+    damageContainer: StructuralMarine
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 550
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Items/wirecutter.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMRodMetal1:
+            min: 2
+            max: 4
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
 # CM13 /obj/structure/ore_box/alt: metal ore boxes and colorable metal containers. Pullable, climbable and
 # 400 health; xenos slice them apart. Ore storage, like the upstream ore box. Break down into metal sheets.

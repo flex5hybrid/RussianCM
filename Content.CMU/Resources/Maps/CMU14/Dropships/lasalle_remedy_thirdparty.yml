@@ -1,0 +1,708 @@
+meta:
+  format: 7
+  category: Grid
+  engineVersion: 264.0.2
+  forkId: ""
+  forkVersion: ""
+  time: 12/12/2025 18:12:32
+  entityCount: 88
+maps: []
+grids:
+- 1
+orphans:
+- 1
+nullspace: []
+tilemap:
+  0: Space
+  1: CMFloorPlating
+  2: CMShuttleTileInvisible
+  3: CMShuttleTileRasputin15
+  4: RMCPlanetHybrisaAsphaltLinesYellow
+  5: RMCPlanetMultiTileDark
+entities:
+- proto: ""
+  entities:
+  - uid: 1
+    components:
+    - type: MetaData
+      name: UD2-LB 'Remedy'
+    - type: Transform
+      parent: invalid
+    - type: MapGrid
+      chunks:
+        -1,-1:
+          ind: -1,-1
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAEAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAwAAAAAAAA==
+          version: 7
+        -1,0:
+          ind: -1,0
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAEAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+        0,-1:
+          ind: 0,-1
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAQAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAADAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAwAAAAAAAAEAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAMAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+        0,0:
+          ind: 0,0
+          tiles: AQAAAAAAAAMAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAADAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAwAAAAAAAAEAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+    - type: Broadphase
+    - type: Physics
+      bodyStatus: InAir
+      angularDamping: 0.05
+      linearDamping: 0.05
+      fixedRotation: False
+      bodyType: Dynamic
+    - type: Fixtures
+      fixtures: {}
+    - type: OccluderTree
+    - type: SpreaderGrid
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: ImplicitRoof
+    - type: GridPathfinding
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+      inherent: True
+      enabled: True
+    - type: DecalGrid
+      chunkCollection:
+        version: 2
+        nodes: []
+    - type: GridAtmosphere
+      version: 2
+      data:
+        tiles:
+          -1,-1:
+            0: 52974
+          -1,-2:
+            0: 52736
+          -1,0:
+            0: 61164
+          -1,1:
+            0: 2248
+          0,-1:
+            0: 32767
+          0,-2:
+            0: 32512
+          0,0:
+            0: 65527
+          0,1:
+            0: 883
+        uniqueMixes:
+        - volume: 2500
+          temperature: 293.15
+          moles:
+          - 21.824879
+          - 82.10312
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+        chunkSize: 4
+    - type: GasTileOverlay
+    - type: RadiationGridResistance
+- proto: CMApc
+  entities:
+  - uid: 2
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 0.5,-1.5
+- proto: CMNormandyDoor
+  entities:
+  - uid: 3
+    components:
+    - type: MetaData
+      name: UD2-LB 'Remedy' Cockpit
+    - type: Transform
+      parent: 1
+      pos: 0.5,-3.5
+  - uid: 4
+    components:
+    - type: MetaData
+      name: UD2-LB 'Remedy' Cockpit
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 2.5,0.5
+  - uid: 5
+    components:
+    - type: MetaData
+      name: UD2-LB 'Remedy'
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -1.5,0.5
+  - uid: 6
+    components:
+    - type: MetaData
+      name: UD2-LB 'Remedy' Cockpit
+    - type: Transform
+      parent: 1
+      pos: 0.5,3.5
+- proto: CMSeatPilot
+  entities:
+  - uid: 7
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 0.53125,4.59375
+    missingComponents:
+    - Damageable
+    - Injurable
+- proto: CMUCharonsCrucibleShuttlePartDropshipLb2x11
+  entities:
+  - uid: 8
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-3.5
+  - uid: 9
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-3.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLb4x1
+  entities:
+  - uid: 10
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-4.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent
+  entities:
+  - uid: 11
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,-5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent0x8
+  entities:
+  - uid: 12
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,3.5
+  - uid: 13
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,-1.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x0
+  entities:
+  - uid: 14
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,-5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x1
+  entities:
+  - uid: 15
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,-4.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x12
+  entities:
+  - uid: 16
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,3.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x2
+  entities:
+  - uid: 17
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,-3.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent2x0
+  entities:
+  - uid: 18
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent2x1
+  entities:
+  - uid: 19
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-4.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent3x15
+  entities:
+  - uid: 20
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,6.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent4x10
+  entities:
+  - uid: 21
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,1.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent4x15
+  entities:
+  - uid: 22
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,6.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent5x15
+  entities:
+  - uid: 23
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,6.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent6x0
+  entities:
+  - uid: 24
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent6x1
+  entities:
+  - uid: 25
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-4.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x0
+  entities:
+  - uid: 26
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,-5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x1
+  entities:
+  - uid: 27
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,-4.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x12
+  entities:
+  - uid: 28
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,3.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x2
+  entities:
+  - uid: 29
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,-3.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent8x0
+  entities:
+  - uid: 30
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,-5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent8x3
+  entities:
+  - uid: 31
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,-3.5
+  - uid: 32
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,-3.5
+  - uid: 33
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,1.5
+  - uid: 34
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,1.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent8x8
+  entities:
+  - uid: 35
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,3.5
+  - uid: 36
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,-1.5
+- proto: CMUComputerDropshipNavigationLasalleRemedyThirdParty
+  entities:
+  - uid: 70
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,5.09375
+- proto: CMUMagazinePistolM92X
+  entities:
+  - uid: 37
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.6875,-1.5625
+- proto: CMUMohawkMidwayBlueef5735d3b6
+  entities:
+  - uid: 38
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 0.5,-5.5
+    missingComponents:
+    - RMCLightOffset
+  - uid: 39
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,-5.5
+    missingComponents:
+    - RMCLightOffset
+  - uid: 40
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -0.5,0.5
+    missingComponents:
+    - RMCLightOffset
+  - uid: 41
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.5,0.5
+    missingComponents:
+    - RMCLightOffset
+  - uid: 42
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -1.5,5.5
+    missingComponents:
+    - RMCLightOffset
+  - uid: 43
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 2.5,5.5
+    missingComponents:
+    - RMCLightOffset
+- proto: CMUPatchLasalle
+  entities:
+  - uid: 44
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.78125,-1.53125
+- proto: CMUWallDropshipRemedy0x4
+  entities:
+  - uid: 45
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,2.5
+  - uid: 46
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,-2.5
+- proto: CMUWallDropshipRemedy1x11
+  entities:
+  - uid: 47
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,1.5
+  - uid: 48
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,-1.5
+- proto: CMUWallDropshipRemedy1x4
+  entities:
+  - uid: 49
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,2.5
+  - uid: 50
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,-2.5
+- proto: CMUWallDropshipRemedy2x12Transparent
+  entities:
+  - uid: 51
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,3.5
+  - uid: 52
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,3.5
+- proto: CMUWallDropshipRemedy2x2
+  entities:
+  - uid: 53
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-3.5
+- proto: CMUWallDropshipRemedy3x13
+  entities:
+  - uid: 54
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,-0.5
+- proto: CMUWallDropshipRemedy3x13Transparent
+  entities:
+  - uid: 55
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,4.5
+- proto: CMUWallDropshipRemedy3x14Transparent
+  entities:
+  - uid: 56
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,5.5
+- proto: CMUWallDropshipRemedy4x14Transparent
+  entities:
+  - uid: 57
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,5.5
+- proto: CMUWallDropshipRemedy4x7
+  entities:
+  - uid: 58
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-0.5
+- proto: CMUWallDropshipRemedy4x8
+  entities:
+  - uid: 59
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,0.5
+- proto: CMUWallDropshipRemedy5x13
+  entities:
+  - uid: 60
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,-0.5
+- proto: CMUWallDropshipRemedy5x13Transparent
+  entities:
+  - uid: 61
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+- proto: CMUWallDropshipRemedy5x14Transparent
+  entities:
+  - uid: 62
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,5.5
+- proto: CMUWallDropshipRemedy6x2
+  entities:
+  - uid: 63
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-3.5
+- proto: CMUWallDropshipRemedy7x3
+  entities:
+  - uid: 64
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,1.5
+  - uid: 65
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,-1.5
+- proto: CMUWallDropshipRemedy7x4
+  entities:
+  - uid: 66
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,2.5
+  - uid: 67
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,-2.5
+- proto: CMUWallDropshipRemedy8x4
+  entities:
+  - uid: 68
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,2.5
+  - uid: 69
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,-2.5
+- proto: VehicleInteriorExtinguisherFull
+  entities:
+  - uid: 71
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,3.5
+- proto: RMCLightFixture
+  entities:
+  - uid: 72
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.28125,-1.46875
+  - uid: 73
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.28125,2.53125
+- proto: RMCLightFixtureRed
+  entities:
+  - uid: 74
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -2.28125,-1.46875
+  - uid: 75
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -2.28125,2.53125
+- proto: RMCSeatWhite
+  entities:
+  - uid: 76
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -0.65625,-2.46875
+  - uid: 77
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.6875,-2.46875
+  - uid: 78
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -0.65625,-1.46875
+  - uid: 79
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.6875,-1.46875
+  - uid: 80
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -0.65625,-0.46875
+  - uid: 81
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.6875,-0.46875
+  - uid: 82
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -0.65625,1.53125
+  - uid: 83
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.6875,1.53125
+  - uid: 84
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -0.65625,2.53125
+  - uid: 85
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.6875,2.53125
+- proto: RMCSecureCaseAmmoMini
+  entities:
+  - uid: 86
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.3125,-1.3125
+- proto: RMCVendorLifeboatMedical
+  entities:
+  - uid: 87
+    components:
+    - type: MetaData
+      name: Emergency Medical Cabinet
+    - type: Transform
+      parent: 1
+      pos: 1.40625,3.3125
+- proto: WarpPoint
+  entities:
+  - uid: 88
+    components:
+    - type: MetaData
+      name: UD2-LB Remedy
+    - type: Transform
+      parent: 1
+      pos: 0.5,0.5
+...

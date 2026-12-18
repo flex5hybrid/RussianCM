@@ -383,3 +383,30 @@
       amount: 4
     - id: CMUWeaponProdigyAA12Explosive
       amount: 2
+
+- type: entity
+  parent: RMCBaseEquipmentCase
+  id: AU14KitWeaponM41AE2Gunner
+  name: Support Gunner Kit
+  description: A kit containing a M41AE2 and heavy armor. On piece of paper on the kit it says "Do not fire next to ears".
+  components:
+  - type: Storage
+    maxItemSize: Colossal
+    grid:
+    - 0,0,21,3
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponRifleM54CE2
+      amount: 1
+    - id: CM14PamphletLMGGunner
+      amount: 1
+    - id: CMMagazineRifleM54CE2
+      amount: 9
+    - id: CMMagazineRifleM54CE2AP
+      amount: 2
+    - id: RMCPouchMagazineLarge
+      amount: 1
+    - id: CMBeltMarine
+      amount: 1
+    - id: AU14HelmetUSArmy
+    - id: RMCArmorM3HeavyPadded

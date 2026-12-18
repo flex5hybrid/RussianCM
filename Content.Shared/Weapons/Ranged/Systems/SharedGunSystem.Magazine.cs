@@ -176,6 +176,7 @@ public abstract partial class SharedGunSystem
         var ammoEv = new GetAmmoCountEvent();
         RaiseLocalEvent(magEntity.Value, ref ammoEv);
         FinaliseMagazineTakeAmmo(uid, component, ammoEv.Count, ammoEv.Capacity, args.User, appearance);
+        CMUEmptyAlarm(uid, component, ammoEv.Count, args.Ammo.Count, args.User); // CMU14
     }
 
     private void FinaliseMagazineTakeAmmo(EntityUid uid, MagazineAmmoProviderComponent component, int count, int capacity, EntityUid? user, AppearanceComponent? appearance)

@@ -5,6 +5,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Weapons.Hitscan.Events;
+using Content.Shared.Weapons.Hitscan.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
@@ -31,7 +32,52 @@ public sealed class CMUFixtureHitscanTest : GameTest
         layer: [Opaque]
   - type: Damageable
   - type: Injurable
+
+- type: entity
+  id: CMUTestLaserCover
+  components:
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      cover:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.5
+        hard: true
+        layer: [BulletImpassable]
+  - type: BarricadeBlock
+    blocking: 100
+  - type: Damageable
+  - type: Injurable
 """;
+
+    [Test]
+    public async Task PredictedAndServerBeamsStopAtCover()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var origin = map.GridCoords;
+            var shooter = SEntMan.SpawnAtPosition(null, origin);
+            var gun = SSpawnAtPosition("CMUWeaponSMGAM36", origin);
+            var ray = SSpawnAtPosition("CMUBulletLaserAM36", origin);
+            var cover = SSpawnAtPosition("CMUTestLaserCover", origin.Offset(new Vector2(5, 0)));
+            var target = SSpawnAtPosition("CMUTestHitscanCircle", origin.Offset(new Vector2(7, 0)));
+            var trace = Server.System<HitscanBasicRaycastSystem>();
+            var predicted = trace.CMUPredictBeam(ray, shooter, gun, target, origin, Vector2.UnitX);
+            Assert.That(predicted?.CMUBeam?.Distance, Is.EqualTo(4.5f).Within(0.01f));
+            var ev = new HitscanTraceEvent
+            {
+                FromCoordinates = origin, ShotDirection = Vector2.UnitX,
+                Gun = gun, Shooter = shooter, Target = target,
+            };
+            SEntMan.EventBus.RaiseLocalEvent(ray, ref ev);
+            var damage = Server.System<DamageableSystem>();
+            Assert.That(damage.GetTotalDamage(cover).Float(), Is.Positive);
+            Assert.That(damage.GetTotalDamage(target).Float(), Is.Zero);
+        });
+    }
 
     [Test]
     public async Task Xm99SkipsBoundingBoxCornersAndHonorsExplicitTargets()

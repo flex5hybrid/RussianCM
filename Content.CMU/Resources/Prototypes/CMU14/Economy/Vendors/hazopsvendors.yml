@@ -788,6 +788,8 @@
       entries:
       - id: CMUSpikeBootsFilled
         amount: 3
+      - id: AU14KitWeaponM41AE2Gunner
+        amount: 2
       - id: RMCWeaponRifleM54CFilled
         amount: 10
       - id: WeaponShotgunM42A1

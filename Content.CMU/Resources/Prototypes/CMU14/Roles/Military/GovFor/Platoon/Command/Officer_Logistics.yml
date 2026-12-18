@@ -34,8 +34,7 @@
     preset: AU14SkillPresetOfficerLogistics
   - type: JobPrefix
     prefix: au14-job-prefix-govforlogistics
-  - type: RMCSpeechBubbleSpecificStyle
-    speechStyleClass: commanderSpeech
+  - type: InnateCommandSpeech # RMC-14/RMC-14#10523: command speech is toggled with an action
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/au14govforjobicons.rsi

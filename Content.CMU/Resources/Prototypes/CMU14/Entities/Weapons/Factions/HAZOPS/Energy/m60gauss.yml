@@ -123,6 +123,8 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_blue
+  - type: CMUEnergyImpact # blue sparks and molten embers off walls, cades and mobs (scorching structures) instead of bullet debris or blood
+    effects: [ CMUEnergyImpactSparksBlue, CMULaserImpactEmbers ]
 
 # Primary fire: a quick, hot bolt.
 - type: entity
@@ -141,7 +143,7 @@
         Radiation: 5
         Asphyxiation: 10
 
-# Charged shot: double damage, ricochets off walls twice, with small chance to alight.
+# A three-second charge deals 345 direct damage and can ricochet twice.
 - type: entity
   parent: CMUGaussBeamBase
   id: CMUGaussChargedShot
@@ -153,7 +155,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 325
+        Heat: 300
         Blunt: 15
         Asphyxiation: 20
         Radiation: 10

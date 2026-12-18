@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/168c8a79a3d858a8c531ff7ed0bc3033e47d1d16/icons/obj/items/clothing/belts.dmi",
+  "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/168c8a79a3d858a8c531ff7ed0bc3033e47d1d16/icons/obj/items/clothing/belts.dmi; worn states (m39_holster, m39_holster_full) from icons/mob/humans/onmob/clothing/belts/belts.dmi, suit storage reuses the belt art",
   "size": {
     "x": 32,
     "y": 32
@@ -27,6 +27,22 @@
     },
     {
       "name": "s_m63"
+    },
+    {
+      "name": "equipped-BELT",
+      "directions": 4
+    },
+    {
+      "name": "full-equipped-BELT",
+      "directions": 4
+    },
+    {
+      "name": "equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "full-equipped-SUITSTORAGE",
+      "directions": 4
     }
   ]
 }

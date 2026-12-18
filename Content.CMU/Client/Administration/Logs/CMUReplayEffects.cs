@@ -8,6 +8,8 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Maths;
+using Robust.Shared.Map;
+using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.Administration.UI.Logs;
@@ -15,7 +17,10 @@ namespace Content.Client.Administration.UI.Logs;
 internal sealed partial class CMUIncidentMap
 {
     private CMUFlight[] _flights = [];
-    private readonly Dictionary<string, Texture> _shots = new();
+    private CMUMuzzleFlash[]? _flashes;
+    private sealed record FlashArt(RSI.State State, Vector2 Offset, Vector2 Scale, int Depth);
+    private readonly Dictionary<string, FlashArt> _flashArt = new();
+    private readonly Dictionary<string, IRsiStateLike> _shots = new();
     private Font? _bubbleFont;
     internal enum ActionDetail : byte { Key, All, Off }
     internal ActionDetail Actions = ActionDetail.Key;
@@ -85,6 +90,99 @@ internal sealed partial class CMUIncidentMap
         });
     }
 
+    internal void SetFlashes(CMUMuzzleFlash[]? flashes)
+    {
+        _flashes = flashes;
+        _flashArt.Clear();
+        if (flashes == null)
+            return;
+        var entities = IoCManager.Resolve<IEntityManager>();
+        var prototypes = IoCManager.Resolve<IPrototypeManager>();
+        foreach (var flash in flashes)
+        {
+            if (_flashArt.ContainsKey(flash.Prototype) || !prototypes.HasIndex<EntityPrototype>(flash.Prototype))
+                continue;
+            // Keep the real effect's sprite and timing, but no live despawn timer.
+            var uid = entities.Spawn(flash.Prototype, MapCoordinates.Nullspace);
+            try
+            {
+                if (!entities.TryGetComponent(uid, out SpriteComponent? sprite))
+                    continue;
+                entities.System<SpriteSystem>().ForceUpdate(uid);
+                foreach (var layer in sprite.LayerData)
+                {
+                    if (!layer.Visible || layer.ActualState is not { } state)
+                        continue;
+                    _flashArt.Add(flash.Prototype, new(state, sprite.Offset, sprite.Scale * layer.Scale, sprite.DrawDepth));
+                    break;
+                }
+            }
+            finally
+            {
+                entities.DeleteEntity(uid);
+            }
+        }
+    }
+
+    internal int FlashFrame(string prototype, int age)
+    {
+        if (age < 0 || age >= 400 || !_flashArt.TryGetValue(prototype, out var art))
+            return -1;
+        return EffectFrame(art.State, age, false);
+    }
+
+    // Projectile sprites loop in flight. A flash plays its animation once.
+    private static int EffectFrame(IRsiStateLike state, int age, bool loop)
+    {
+        if (!state.IsAnimated)
+            return 0;
+        var seconds = age / 1000f;
+        if (loop)
+        {
+            var duration = 0f;
+            for (var i = 0; i < state.AnimationFrameCount; i++)
+                duration += state.GetDelay(i);
+            if (duration <= 0)
+                return 0;
+            seconds %= duration;
+        }
+        for (var i = 0; i < state.AnimationFrameCount; i++)
+        {
+            if (seconds < state.GetDelay(i))
+                return i;
+            seconds -= state.GetDelay(i);
+        }
+        return loop ? 0 : -1;
+    }
+
+    private void DrawFlashes(DrawingHandleScreen handle, Vector2 corner, float size, int after, int before)
+    {
+        if (_flashes == null || Actions == ActionDetail.Off)
+            return;
+        foreach (var flash in _flashes)
+        {
+            var age = _millis - flash.Millis;
+            if (age < 0 || age >= 400 || !_flashArt.TryGetValue(flash.Prototype, out var art) ||
+                art.Depth <= after || art.Depth > before)
+                continue;
+            var frame = FlashFrame(flash.Prototype, age);
+            if (frame < 0)
+                continue;
+            var center = new Vector2(flash.Position.X, Side - flash.Position.Y);
+            if (_moving.TryGetValue(flash.Shooter, out var shooter) && shooter.Position is { } actor &&
+                Vector2.DistanceSquared(actor, center) < 4)
+                center = actor;
+            var point = corner + (center + new Vector2(flash.Offset.X, -flash.Offset.Y)) * size;
+            var texture = art.State.GetFrame(RsiDirection.South, frame);
+            var dims = new Vector2(texture.Width, texture.Height) * art.Scale * (size / EyeManager.PixelsPerMeter);
+            var pivot = point + new Vector2(art.Offset.X, -art.Offset.Y) * size;
+            var transform = handle.GetTransform();
+            handle.SetTransform(Matrix3x2.CreateRotation(-flash.Rotation, point) * transform);
+            handle.DrawTextureRect(texture, UIBox2.FromDimensions(pivot - dims * 0.5f, dims));
+            handle.SetTransform(transform);
+        }
+    }
+
     internal void SetFlights(CMUFlight[]? flights)
     {
         _flights = flights ?? [];
@@ -95,7 +193,7 @@ internal sealed partial class CMUIncidentMap
         {
             if (!_shots.ContainsKey(path.Prototype) && prototypes.TryIndex<EntityPrototype>(path.Prototype, out var proto) &&
                 proto.Components.ContainsKey("Sprite"))
-                _shots.Add(path.Prototype, sprites.GetPrototypeIcon(proto).Default);
+                _shots.Add(path.Prototype, sprites.GetPrototypeIcon(proto));
         }
     }
 
@@ -129,7 +227,8 @@ internal sealed partial class CMUIncidentMap
 
             var target = corner + (cue.To is { } to ? new Vector2(to.X, Side - to.Y) : CellCenter(cue.Target ?? cue.Cells[0])) * size;
             var start = corner + source * size;
-            if (age <= 260 && cue.Source != null && cue.Type is LogType.RMCGunShot or LogType.HitScanHit or LogType.MeleeHit)
+            if (age <= 260 && cue.Source != null && (cue.Type is LogType.HitScanHit or LogType.MeleeHit ||
+                cue.Type == LogType.RMCGunShot && _flashes == null))
             {
                 var tint = cue.Type == LogType.MeleeHit ? Color.Orange : Color.Gold;
                 if (cue.Target != null && Vector2.DistanceSquared(start, target) > 1)
@@ -247,8 +346,9 @@ internal sealed partial class CMUIncidentMap
             var alpha = i + 1 < samples.Length ? 1f : Math.Max(0f, 1f - age / 55f);
             if (alpha <= 0)
                 continue;
-            if (_shots.TryGetValue(flight.Prototype, out var icon))
+            if (_shots.TryGetValue(flight.Prototype, out var state))
             {
+                var icon = state.GetFrame(RsiDirection.South, EffectFrame(state, _millis - samples[0].Millis, true));
                 var dimensions = new Vector2(icon.Width, icon.Height) * (size / EyeManager.PixelsPerMeter);
                 var original = handle.GetTransform();
                 handle.SetTransform(Matrix3x2.CreateRotation(-samples[i].Facing * MathF.Tau / 256f, point) * original);

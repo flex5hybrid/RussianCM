@@ -41,7 +41,8 @@ public sealed partial class CMUZOverheadEntityOverlay : Overlay
             !_config.GetCVar(CMUZLevelsCVars.RenderEnabled) ||
             args.Viewport.Eye is not { } eye ||
             !ShouldDrawForEye(eye) ||
-            !_maps.TryGetMap(args.MapId, out var map))
+            !_maps.TryGetMap(args.MapId, out var map) ||
+            !_zLevels.TryMapUp(map.Value, out _))
         {
             return;
         }
@@ -49,18 +50,19 @@ public sealed partial class CMUZOverheadEntityOverlay : Overlay
         var handle = args.WorldHandle;
         try
         {
-            var query = _entities.EntityQueryEnumerator<CMUZFallingComponent, SpriteComponent>();
-            while (query.MoveNext(out var uid, out _, out var sprite))
+            var visible = args.WorldAABB.Enlarged(1f);
+            var vertical = (-eye.Rotation).RotateVec(new Vector2(0f, CMUClientZLevelsSystem.ZLevelOffset));
+            var query = _entities.EntityQueryEnumerator<CMUZFallingComponent, SpriteComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out _, out var sprite, out var xform))
             {
-                if (!sprite.Visible ||
+                if (xform.MapID == args.MapId || !sprite.Visible ||
                     !_zLevels.TryGetOverheadEntityProjection(uid, map.Value, out var coordinates, out var height))
                 {
                     continue;
                 }
 
-                var position = coordinates.Position +
-                    (-eye.Rotation).RotateVec(new Vector2(0f, height * CMUClientZLevelsSystem.ZLevelOffset));
-                if (!args.WorldAABB.Enlarged(1f).Contains(position))
+                var position = coordinates.Position + vertical * height;
+                if (!visible.Contains(position))
                     continue;
 
                 var noRotation = sprite.NoRotation;

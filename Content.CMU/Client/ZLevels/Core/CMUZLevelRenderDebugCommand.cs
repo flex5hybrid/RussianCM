@@ -54,10 +54,11 @@ public sealed partial class CMUZLevelRenderDebugCommand : IConsoleCommand
 
         shell.WriteLine("CMU Z render debug:");
         shell.WriteLine($"  sample: #{stats.Sequence}, result={stats.SkipReason}");
+        shell.WriteLine($"  world scale: requested={stats.RequestedScale}x, applied={stats.AppliedScale}x, crowd mode={_config.GetCVar(CMUZRenderSettings.CrowdScale)}");
         shell.WriteLine(
             $"  cvars: enabled={_config.GetCVar(CMUZLevelsCVars.Enabled)}, " +
             $"render={_config.GetCVar(CMUZLevelsCVars.RenderEnabled)}, " +
-            $"maxDepth={_config.GetCVar(CMUZLevelsCVars.MaxRenderDepth)}, " +
+            $"maxDepth={CMUZRenderSettings.Depth(_config)}, " +
             $"maxOpeningRects={_config.GetCVar(CMUZLevelsCVars.MaxOpeningRectsPerPass)}");
         shell.WriteLine(
             $"  cvars perf: blur={_config.GetCVar(CMUZLevelsCVars.BlurEnabled)}, " +
@@ -106,6 +107,12 @@ public sealed partial class CMUZLevelRenderDebugCommand : IConsoleCommand
             $"  stair mask: tiles={stats.StairPreviewTilesExamined}, visible={stats.StairPreviewTilesVisible}, " +
             $"losChecks={stats.StairPreviewLosChecks}; reused by sprite inclusion and stencil");
         shell.WriteLine($"  viewport culling across masked passes: candidates={stats.SpriteCullCandidates}, hidden={stats.SpritesCulled}");
+        shell.WriteLine($"  lower regions={stats.LowerRegions}, cached passes={stats.ReusedLowerPasses}, " +
+            $"static={stats.ReusedStaticPasses}, timedDeep={stats.ReusedDeepPasses}, " +
+            $"deepCropPixelsSaved={stats.DeepCropPixelsSaved}");
+        shell.WriteLine($"  secondary targets: {stats.SecondaryPixels}/{stats.FullSizePixels} pixels, " +
+            $"crop={_config.GetCVar(CMUZRenderSettings.Crop)}, scale={CMUZRenderSettings.Scale(_config):P0}, " +
+            $"copy={stats.LowerCopyMs:F2}ms, reusedOpenings={stats.OpeningQueryReused}, adaptiveSkips={stats.AdaptiveCullSkips}");
         shell.WriteLine(
             $"  timings ms: total={stats.TotalRenderMs:F2}, opening={stats.OpeningQueryTotalMs:F2}, " +
             $"currentOpen={stats.CurrentOpeningQueryMs:F2}, los={stats.OpeningLosMs:F2}, " +

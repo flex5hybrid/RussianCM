@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/mob/hud/factions/lasalle_bionational.dmi)",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/mob/hud/factions/lasalle_bionational.dmi). ls_com_silver recoloured from ls_com for CMU14.",
     "size": {
         "x": 16,
         "y": 16
@@ -33,6 +33,9 @@
         },
         {
             "name": "ls_com"
+        },
+        {
+            "name": "ls_com_silver"
         },
         {
             "name": "ls_guard"

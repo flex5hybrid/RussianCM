@@ -1,0 +1,33 @@
+[Unit]
+Description=RuCM ZIP delta receiver
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/rucm-delta
+EnvironmentFile=/etc/rucm-delta.env
+CacheDirectory=rucm-delta
+CacheDirectoryMode=0700
+Environment=DELTA_WORK=/var/cache/rucm-delta
+ExecStart=/usr/bin/gunicorn --bind 127.0.0.1:18742 --workers 1 --worker-class sync --timeout 180 --limit-request-line 512 cdn_receiver:application
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=tmpfs
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+CapabilityBoundingSet=
+BindReadOnlyPaths=/home/ss14/CDN/builds/rumc:/builds
+MemoryMax=768M
+CPUQuota=100%
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

@@ -37,6 +37,7 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: CMUMortarShellFallingHE # CMU14: particle explosions
   - type: ActivateMortarShellOnSpawn
 
 - type: entity
@@ -56,6 +57,7 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: CMUMortarShellFallingIncendiary # CMU14: particle explosions
   - type: TileFireOnTrigger
     spawn: RMCTileFire
     range: 4
@@ -94,6 +96,7 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: CMUMortarShellFallingFrag # CMU14: particle explosions
   - type: ActivateMortarShellOnSpawn
 
 - type: entity
@@ -137,7 +140,8 @@
       params:
         volume: -6
     impactEffects:
-    - RMCEffectExplosionParticle
+    # - RMCEffectExplosionParticle
+    - CMUEffectGauImpact # CMU14: particle explosions
 
 - type: entity
   parent: RMCDropshipGauBurst
@@ -195,6 +199,7 @@
   components:
   - type: ActivateDropshipWeaponOnSpawn
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFalling # CMU14: particle explosions
     rounds: 1
     maxRounds: 1
     roundsPerShot: 1
@@ -225,6 +230,7 @@
   name: GBU-67 'Keeper II' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFallingKeeper # CMU14: particle explosions
     travelTime: 2
     zLevelPenetration: 1
     explosion:
@@ -239,6 +245,7 @@
   name: AGM-99 'Napalm' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFallingNapalm # CMU14: particle explosions
     travelTime: 6
     zLevelPenetration: 1
     explosion:
@@ -257,6 +264,7 @@
   name: AGM-184 'Harpoon II' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFallingHarpoon # CMU14: particle explosions
     travelTime: 5
     zLevelPenetration: 1
     explosion:
@@ -271,6 +279,7 @@
   name: BLU-200 'Dragon's Breath' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFallingThermobaric # CMU14: particle explosions
     travelTime: 5
     zLevelPenetration: 1
     implosion:
@@ -291,6 +300,7 @@
   name: AGM-227 'Banshee' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFallingBanshee # CMU14: particle explosions
     travelTime: 6
     zLevelPenetration: 1
     explosion:
@@ -312,6 +322,7 @@
   components:
   - type: ActivateDropshipWeaponOnSpawn
   - type: DropshipAmmo
+    fallEffect: CMUDropshipMiniRocketFalling # CMU14: particle explosions
     rounds: 6
     maxRounds: 6
     roundsPerShot: 1
@@ -333,7 +344,8 @@
       slope: 8
       max: 40
     impactEffects:
-    - RMCEffectExplosionParticle
+    # - RMCEffectExplosionParticle
+    - CMUEffectGauImpact # CMU14: particle explosions
     - RMCSmokeExplosionProofSmall
 
 - type: entity
@@ -342,6 +354,7 @@
   name: AGR-59-I 'Mini-Mike' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: CMUDropshipMiniRocketFallingIncendiary # CMU14: particle explosions
     fire:
       type: RMCTileFireMiniMike
       range: 1
@@ -439,7 +452,8 @@
       slope: 4
       max: 8
     impactEffects:
-    - RMCEffectExplosionParticle
+    # - RMCEffectExplosionParticle
+    - CMUEffectGauImpact # CMU14: particle explosions
     - RMCSmokeExplosionProofSmall
 
 - type: entity
@@ -482,7 +496,8 @@
       slope: 12
       max: 11
     impactEffects:
-    - RMCEffectExplosionParticle
+    # - RMCEffectExplosionParticle
+    - CMUEffectGauImpact # CMU14: particle explosions
     - RMCSmokeExplosionProofSmall
 
 - type: entity

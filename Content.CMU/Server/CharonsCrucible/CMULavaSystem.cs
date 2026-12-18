@@ -28,7 +28,8 @@ namespace Content.Server.CMU14.CharonsCrucible;
 /// <summary>
 /// Lava tiles (<see cref="CMULavaTile"/>, CM13 /turf/open/fire_colony/hot_lava). Mobs wading in get the burn
 /// message and hiss, a 10% warning about the drag, catch fire on every lava tile they step onto, take heat
-/// damage while they stay, and are slowed (<see cref="CMUInLavaComponent"/>). CM13's chance to get stuck is
+/// damage while they stay, and are slowed (<see cref="CMUInLavaComponent"/>). The heat damage ignores every
+/// resistance, so armour, heat suits and fire immunity don't stop it; heat suits only keep the flames off. CM13's chance to get stuck is
 /// replaced by the heavy slowdown. Items left in the lava catch fire and burn away
 /// (<see cref="CMULavaBurningComponent"/>). Vehicles driving over lava burn out their wheels or tracks first
 /// (<see cref="CMULavaTile.VehicleWheelDamage"/>), then the hull (<see cref="CMULavaTile.VehicleDamage"/>), unless
@@ -187,32 +188,27 @@ public sealed partial class CMULavaSystem : EntitySystem
                 continue;
             }
 
-            var protectedFromLava = _protectionQuery.HasComp(uid);
             if (wading == null)
             {
                 wading = AddComp<CMUInLavaComponent>(uid);
                 wading.NextDamageAt = now + lava.DamageEvery;
 
-                if (!protectedFromLava)
-                {
-                    _popup.PopupEntity(Loc.GetString(lava.BurnPopup), uid, uid, PopupType.MediumCaution);
-                    _audio.PlayPvs(lava.BurnSound, uid);
+                _popup.PopupEntity(Loc.GetString(lava.BurnPopup), uid, uid, PopupType.MediumCaution);
+                _audio.PlayPvs(lava.BurnSound, uid);
 
-                    if (_random.Prob(lava.WarnChance))
-                        _popup.PopupEntity(Loc.GetString(lava.WarnPopup), uid, uid, PopupType.SmallCaution);
-                }
+                if (_random.Prob(lava.WarnChance))
+                    _popup.PopupEntity(Loc.GetString(lava.WarnPopup), uid, uid, PopupType.SmallCaution);
             }
 
             _inLava.SetSpeedModifier((uid, wading), lava.SpeedModifier * SpeedMultiplier(uid, lava));
 
-            if (protectedFromLava)
-                continue;
-
             // Each new lava tile waded onto sets them alight again, like each CM13 lava turf entered.
+            // A heat suit (CMULavaProtection) keeps the flames off, but not the lava's own burn below.
             if (wading.LastTile != position)
             {
                 wading.LastTile = position;
-                Ignite(uid, position.Grid, lava);
+                if (!_protectionQuery.HasComp(uid))
+                    Ignite(uid, position.Grid, lava);
             }
 
             if (now < wading.NextDamageAt)
@@ -232,7 +228,8 @@ public sealed partial class CMULavaSystem : EntitySystem
                 }
             }
 
-            _damageable.TryChangeDamage(uid, damage);
+            // Molten rock burns through any armour, heat suit or fire immunity.
+            _damageable.TryChangeDamage(uid, damage, ignoreResistances: true);
         }
     }
 

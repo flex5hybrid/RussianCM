@@ -1,0 +1,159 @@
+# Ported from RMC-14 (https://github.com/RMC-14/RMC-14/pull/11402). MIT.
+
+- type: entity
+  id: CMUExplosionParticlesDefault
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ExplosionParticles
+    tiers:
+    - minPower: 0
+      effects:
+      - CMUExplosionSmokeTiny
+      tileColorEffects:
+      - effect: CMUExplosionFallingDebrisTiny
+        brightness: 0.7
+        fallback: "#5E4A30"
+      - effect: CMUExplosionDirtKickupTiny
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      waterEffects:
+      - CMUExplosionWaterSmokeTiny
+      - CMUExplosionWaterFallingTiny
+      - CMUExplosionWaterSplashTiny
+    - minPower: 50
+      flash: CMUExplosionFlash
+      effects:
+      - CMUExplosionSmokeWaveSmall
+      - CMUExplosionSmokeSmall
+      tileColorEffects:
+      - effect: CMUExplosionDirtKickup
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      - effect: CMUExplosionFallingDebrisSmall
+        brightness: 0.7
+        fallback: "#5E4A30"
+      - effect: CMUExplosionDirtKickupLargeSmall
+        brightness: 1.4
+      waterEffects:
+      - CMUExplosionWaterWaveSmall
+      - CMUExplosionWaterSmoke
+      - CMUExplosionWaterSplash
+      - CMUExplosionWaterFalling
+      - CMUExplosionWaterSplashLarge
+    - minPower: 100.001
+      flash: CMUExplosionFlash
+      effects:
+      - CMUExplosionSmokeWave
+      - CMUExplosionSmoke
+      tileColorEffects:
+      - effect: CMUExplosionDirtKickup
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      - effect: CMUExplosionFallingDebris
+        brightness: 0.7
+        fallback: "#5E4A30"
+      - effect: CMUExplosionDirtKickupLarge
+        brightness: 1.4
+      waterEffects:
+      - CMUExplosionWaterWave
+      - CMUExplosionWaterSmoke
+      - CMUExplosionWaterSplash
+      - CMUExplosionWaterFalling
+      - CMUExplosionWaterSplashLarge
+    - minPower: 300.001
+      flash: CMUExplosionFlash
+      effects:
+      - CMUExplosionSmokeWaveDeva
+      - CMUExplosionSmokeDeva
+      tileColorEffects:
+      - effect: CMUExplosionDirtKickup
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      - effect: CMUExplosionFallingDebris
+        brightness: 0.7
+        fallback: "#5E4A30"
+      - effect: CMUExplosionDirtKickupLargeDeva
+        brightness: 1.4
+      waterEffects:
+      - CMUExplosionWaterWaveDeva
+      - CMUExplosionWaterSmoke
+      - CMUExplosionWaterSplash
+      - CMUExplosionWaterFalling
+      - CMUExplosionWaterSplashLarge
+
+- type: entity
+  parent: CMUExplosionParticlesDefault
+  id: CMUExplosionParticlesGrenade
+  components:
+  - type: ExplosionParticles
+    tiers:
+    - minPower: 0
+      effects:
+      - CMUExplosionSmokeTiny
+      tileColorEffects:
+      - effect: CMUExplosionFallingDebrisTiny
+        brightness: 0.7
+        fallback: "#5E4A30"
+      - effect: CMUExplosionDirtKickupTiny
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      waterEffects:
+      - CMUExplosionWaterSmokeTiny
+      - CMUExplosionWaterFallingTiny
+      - CMUExplosionWaterSplashTiny
+
+- type: entity
+  id: CMUExplosionParticlesBreachingCharge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ExplosionParticles
+    smokeWave: false
+    tiers:
+    - minPower: 0
+      directionalEffects:
+      - effect: CMUBreachingChargeBackPuff
+        offset: -0.45
+        angle: 180
+      - effect: CMUBreachingChargeSmoke
+        offset: 0.5
+      - effect: CMUBreachingChargeDebris
+        offset: 0.5
+      - effect: CMUBreachingChargeFlash
+        offset: 0.5
+      - effect: CMUBreachingChargeSparks
+        offset: 0.5
+
+- type: entity
+  id: CMUExplosionParticlesGau
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ExplosionParticles
+    tiers:
+    - minPower: 0
+      effects:
+      - CMUGauFlash
+      - CMUGauSmoke
+      tileColorEffects:
+      - effect: CMUGauDirtSpike
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      - effect: CMUGauDebris
+        brightness: 0.7
+        fallback: "#5E4A30"
+      waterEffects:
+      - CMUGauFlash
+      - CMUGauWaterSpike
+      - CMUGauWaterDroplets
+      surfaces:
+      - tiles:
+        - RMCPlanetSnow0
+        - RMCPlanetSnow1
+        - RMCPlanetSnow2
+        - RMCPlanetSnow3
+        - RMCPlanetSnow4
+        - RMCPlanetSnow1Brown
+        effects:
+        - CMUGauFlash
+        - CMUGauSnowSpike
+        - CMUGauSnowDebris
+        - CMUGauSmoke

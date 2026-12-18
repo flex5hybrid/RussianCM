@@ -143,7 +143,9 @@ public sealed partial class GasTileFireOverlay : Overlay
                 // by chunk, even though its currently slower.
 
                 state.drawHandle.UseShader(state.shader);
-                foreach (var chunk in comp.Chunks.Values)
+                // CMU14: Skip off-screen chunks before reading their tiles.
+                // foreach (var chunk in comp.Chunks.Values)
+                foreach (var chunk in new CMUVisibleGasChunks(comp, localBounds))
                 {
                     var enumerator = new GasChunkEnumerator(chunk);
 

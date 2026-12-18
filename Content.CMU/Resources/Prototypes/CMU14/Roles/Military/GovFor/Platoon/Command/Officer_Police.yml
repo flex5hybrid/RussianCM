@@ -35,8 +35,7 @@
     preset: AU14SkillPresetOfficerMP
   - type: JobPrefix
     prefix: au14-job-prefix-govforpolicechief
-  - type: RMCSpeechBubbleSpecificStyle
-    speechStyleClass: commanderSpeech
+  - type: InnateCommandSpeech # RMC-14/RMC-14#10523: command speech is toggled with an action
   - type: AU14SilenceOrderAbility
   - type: AU14CallToAttentionAbility
   - type: TacticalMapIcon

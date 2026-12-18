@@ -7,7 +7,9 @@ using Content.Server.Destructible;
 using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NPC.Pathfinding;
 using Content.Shared._ES.Camera;
+using Content.Server.CMU14.Explosion; // CMU14
 using Content.Shared._RMC14.Explosion;
+using Content.Shared.CMU14.Explosion; // CMU14
 using Content.Shared.Armor;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Camera;
@@ -393,6 +395,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             MaxTileBreak = maxTileBreak,
             CanCreateVacuum = canCreateVacuum,
             Cause = cause,
+            CMUParticlesOverride = CompOrNull<CMUExplosionParticlesOverrideComponent>(cause)?.Particles.Id, // CMU14: particle explosions
             IsCAS = HasComp<Content.Shared._RMC14.Dropship.Weapon.AmmoInFlightComponent>(cause), // CMU14
             // CMU14 Begin
             NonGibbing = nonGibbing,
@@ -423,6 +426,12 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
         var visualEnt = CreateExplosionVisualEntity(pos, queued.Proto.ID, spaceMatrix, spaceData, gridData.Values, iterationIntensity);
 
+        // CMU14: explosion visuals, republished so the cached state carries them
+        var cmuSpawnedEv = new CMUExplosionVisualsSpawnedEvent(queued.CMUParticlesOverride, queued.ThrowDirection);
+        RaiseLocalEvent(visualEnt, ref cmuSpawnedEv);
+        PublishVisualState((visualEnt, Comp<ExplosionVisualsComponent>(visualEnt)));
+        // CMU14
+
         // camera shake
 
         //For whatever bloody reason, sound system requires ENTITY coordinates.
@@ -443,6 +452,16 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         var sound = iterationIntensity.Count < queued.Proto.SmallSoundIterationThreshold
             ? queued.Proto.SmallSound
             : queued.Proto.Sound;
+
+        // CMU14: particle explosions
+        var cmuPowered = queued.Proto.PowerPerIntensity > 0;
+        if (cmuPowered &&
+            queued.Proto.BigSound is { } cmuBigSound &&
+            CMUExplosionVisuals.EpicenterPower(iterationIntensity, queued.Proto.PowerPerIntensity) >= queued.Proto.BigSoundMinPower)
+        {
+            sound = cmuBigSound;
+        }
+        // CMU14
 
         // cmu edit start: the blast is heard on every level of the z-network.
         // _audio.PlayStatic(sound, filter, mapEntityCoords, true, sound.Params);
@@ -466,6 +485,15 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         var farSound = iterationIntensity.Count < queued.Proto.SmallSoundIterationThreshold
             ? queued.Proto.SmallSoundFar
             : queued.Proto.SoundFar;
+
+        // CMU14: particle explosions, powered blasts are heard across the whole map (and the rest of the z-column)
+        if (cmuPowered)
+        {
+            farFilter = Filter.BroadcastMap(pos.MapId).RemoveInRange(pos, audioRange);
+            CMUAddZLevelFarRecipients(farFilter, pos, farAudioRange, audioRange);
+            farSound = queued.Proto.SoundFar;
+        }
+        // CMU14
 
         var farTranslationShake = iterationIntensity.Count < queued.Proto.SmallSoundIterationThreshold
             ? new ESScreenshakeParameters() { Trauma = 0.4f, DecayRate = 0.6f, Frequency = 0.014f }

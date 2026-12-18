@@ -1,0 +1,18 @@
+# RMC-14/RMC-14#10523: squad leaders and commanders toggle their commander speech bubble.
+- type: entity
+  id: CMUActionCommandSpeechToggle
+  parent: ActionMarineBase
+  name: Toggle Command Speech
+  description: Adjust the intensity of your voice. While on, your speech bubbles stand out as orders.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    backgroundOn:
+      sprite: _RMC14/Actions/xeno_actions.rsi
+      state: template_on_big
+    icon:
+      sprite: CMU14/Actions/command_speech.rsi
+      state: authoritative_voice
+    useDelay: 0.25
+  - type: InstantAction
+    event: !type:CommandSpeechActionEvent

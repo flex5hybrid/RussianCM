@@ -34,20 +34,38 @@ internal sealed partial class CMUReplayPanel
     private bool _detached;
     internal CMUReplayCamera? Camera { get; private set; }
 
+    internal event Action<long, int, CMUReplayCamera>? PanPrefetchRequested;
+    private CMUReplayCamera? _panAhead;
+
+    private void WarmCamera(Vector2 shift)
+    {
+        if (_clip.Window is not { } window || _waiting || _panAhead != null || PanPrefetchRequested == null)
+            return;
+        var origin = window.Origin;
+        var dx = (int) Math.Round(shift.X, MidpointRounding.AwayFromZero);
+        var dy = (int) Math.Round(shift.Y, MidpointRounding.AwayFromZero);
+        _panAhead = new(origin.Map, origin.X + dx, origin.Y - dy);
+        _prefetched = null;
+        PanPrefetchRequested(Center, _follow, _panAhead.Value);
+    }
+
     internal void MoveCamera(Vector2 shift)
     {
         if (_clip.Window is not { } window || _waiting)
             return;
         var origin = window.Origin;
-        var dx = (int) Math.Clamp(Math.Round(shift.X), -CMUIncidentReplay.MapWidth, CMUIncidentReplay.MapWidth);
-        var dy = (int) Math.Clamp(Math.Round(shift.Y), -CMUIncidentReplay.MapWidth, CMUIncidentReplay.MapWidth);
+        var dx = (int) Math.Clamp(Math.Round(shift.X, MidpointRounding.AwayFromZero), -CMUIncidentReplay.MapWidth, CMUIncidentReplay.MapWidth);
+        var dy = (int) Math.Clamp(Math.Round(shift.Y, MidpointRounding.AwayFromZero), -CMUIncidentReplay.MapWidth, CMUIncidentReplay.MapWidth);
         if (dx == 0 && dy == 0)
             return;
         _detached = true;
-        Camera = new(origin.Map, origin.X + dx, origin.Y - dy);
-        _screen.SetZoom(_screen.ViewSize);
+        var useBuffer = _panAhead is { } next && next.Map == origin.Map &&
+            !_screen.NeedsScenery(shift - new Vector2(next.X - origin.X, origin.Y - next.Y));
+        Camera = useBuffer ? _panAhead : new(origin.Map, origin.X + dx, origin.Y - dy);
+        _screen.SetZoom(_screen.ViewSize, new Vector2(CMUIncidentReplay.MapWidth * 0.5f) + shift);
         _prefetched = null;
-        RequestPage(AbsoluteMillis, _playing, AbsoluteMillis);
+        _panAhead = null;
+        RequestPage(useBuffer ? Center : AbsoluteMillis, _playing, AbsoluteMillis);
     }
 
     internal long EntryTime(long offset) => _follow != 0 ? offset :
@@ -137,6 +155,7 @@ internal sealed partial class CMUReplayPanel
         _carryMs = 0;
         _detached = false;
         Camera = null;
+        _panAhead = null;
         _screen.SetZoom(0);
         if (_follow != track)
             _history = new Transcript();
@@ -179,6 +198,23 @@ internal sealed partial class CMUReplayPanel
         _outside.Text = Loc.GetString("cmu-logs-load-failed");
     }
 
+    internal void SelectLevel(int map)
+    {
+        if (_waiting || _clip.Window is not { Levels: { } levels } window ||
+            map == window.Origin.Map || !levels.Any(level => level.Map == map))
+            return;
+
+        // Z-levels in one network share world X/Y. Keep zoom, the exact focus
+        // point and the listening target while detaching the automatic camera.
+        var pan = _screen.ViewCenter;
+        _screen.SetZoom(_screen.ViewSize, pan);
+        _detached = true;
+        _panAhead = null;
+        _prefetched = null;
+        Camera = new(map, window.Origin.X, window.Origin.Y);
+        RequestPage(AbsoluteMillis, _playing, AbsoluteMillis);
+    }
+
     private void AddMapButtons(WrapContainer bar)
     {
         void Toggle(string key, bool value, Action<bool> apply)
@@ -200,6 +236,15 @@ internal sealed partial class CMUReplayPanel
         }));
         _expand.OnPressed += _ => Expand(_side.Visible);
         bar.AddChild(_expand);
+        if (_clip.Window is { Levels: { Length: > 1 } levels } window)
+        {
+            var floors = new OptionButton { ToolTip = Loc.GetString("cmu-logs-z-level") };
+            for (var i = 0; i < levels.Length; i++)
+                floors.AddItem(Loc.GetString("cmu-logs-level", ("depth", levels[i].Depth)), i);
+            floors.SelectId(Math.Max(0, Array.FindIndex(levels, level => level.Map == window.Origin.Map)));
+            floors.OnItemSelected += args => SelectLevel(levels[args.Id].Map);
+            bar.AddChild(floors);
+        }
         if (_follow > 0)
             bar.AddChild(MakeButton("cmu-logs-locate", () => Follow(_follow)));
         Toggle("cmu-logs-names", _screen.ShowNames, value => _screen.ShowNames = value);
