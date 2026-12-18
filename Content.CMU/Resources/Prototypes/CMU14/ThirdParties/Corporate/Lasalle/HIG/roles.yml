@@ -1073,7 +1073,7 @@
   name: cmu-job-name-lasalle-h-i-g-support-synthetic
   playTimeTracker: CMUJobLasalleHIGSupportSynthetic
   whitelisted: true
-  whitelistParent: CMUJobSyntheticWhitelist
+  whitelistParent: RuCMWhitelistMedium # RuCM: match HIG Support Synthetic
   isSynthetic: true
   ranks:
     RMCRankWeYaPMCSynthetic: []
@@ -1623,7 +1623,7 @@
   name: cmu-job-name-lasalle-h-i-g-support-synthetic
   playTimeTracker: CMUJobLasalleHIGSupportSynthetic
   whitelisted: true
-  whitelistParent: CMUJobSyntheticWhitelist
+  whitelistParent: RuCMWhitelistMedium # RuCM: match HIG Support Synthetic
   isSynthetic: true
   ranks:
     RMCRankWeYaPMCSynthetic: []
