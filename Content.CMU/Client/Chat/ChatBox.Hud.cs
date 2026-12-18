@@ -47,6 +47,7 @@ public partial class ChatBox
             ClipText = true,
             MouseFilter = MouseFilterMode.Ignore,
         });
+        row.AddChild(new CmuWindowSwitch());
         caption.AddChild(row);
         var rows = (BoxContainer) TabHeaderPanel.Parent!;
         rows.AddChild(caption);

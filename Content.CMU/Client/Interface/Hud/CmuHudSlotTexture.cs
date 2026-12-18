@@ -78,6 +78,22 @@ public sealed class CmuHudSlotTexture : TextureRect
         if (box.Width >= 24 * unit && box.Height >= 24 * unit)
         {
             var ink = selected ? CrtTerminalPalette.Caution : hovered ? CrtTerminalPalette.TextBright : CrtTerminalPalette.TextDim;
+            if (selected || hovered)
+            {
+                var lamp = (box.Width - 6 * unit) / 4;
+                for (var i = 0; i < 4; i++)
+                {
+                    var x = 3 * unit + lamp * i;
+                    handle.DrawRect(new UIBox2(x, box.Bottom - 3 * unit, x + lamp - unit, box.Bottom - unit), ink);
+                }
+            }
+            else if (_glyph != null && _slot?.Entity == null)
+            {
+                // A recessed empty bay remains distinguishable from an occupied slot in darkness.
+                for (var y = 4 * unit; y < box.Bottom - 3 * unit; y += 4 * unit)
+                    handle.DrawRect(new UIBox2(2 * unit, y, box.Right - 2 * unit, y + unit),
+                        CrtTerminalPalette.Surface3.WithAlpha(0.28f));
+            }
             var tick = 6 * unit;
             handle.DrawRect(new UIBox2(box.Right - tick, 0, box.Right, unit), ink);
             handle.DrawRect(new UIBox2(box.Right - unit, 0, box.Right, tick), ink);
