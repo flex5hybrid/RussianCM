@@ -95,8 +95,8 @@ public sealed class CMUZVisibilityMask
             return;
         }
 
-        foreach (var opening in openings)
-            AddBounds(opening);
+        for (var i = 0; i < openings.Count; i++)
+            AddBounds(openings[i]);
     }
 
     /// <summary>
@@ -126,8 +126,9 @@ public sealed class CMUZVisibilityMask
         _intersectionScratch.Clear();
         foreach (var bounds in _bounds)
         {
-            foreach (var opening in openings)
+            for (var i = 0; i < openings.Count; i++)
             {
+                var opening = openings[i];
                 if (!bounds.Intersects(opening))
                     continue;
 

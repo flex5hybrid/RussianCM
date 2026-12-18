@@ -41,8 +41,8 @@ public sealed class CMUZRenderTest
     }
 
     [TestCase(-1, 16, 17)]
-    [TestCase(-2, 33, 34)]
-    [TestCase(-3, 49, 50)]
+    [TestCase(-2, 66, 67)]
+    [TestCase(-3, 66, 67)]
     [TestCase(-8, 66, 67)]
     public void AdaptiveRefreshOnlyReusesWithinItsDeadline(int depth, int before, int after)
     {

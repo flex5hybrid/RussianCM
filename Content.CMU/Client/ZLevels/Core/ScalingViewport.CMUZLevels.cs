@@ -56,8 +56,8 @@ public sealed partial class ScalingViewport
     private readonly List<StairPreviewOrigin> _stairPreviewOrigins = new(CMUZLevelViewerComponent.MaxStairPreviewPositions);
     private readonly CMUZViewportRenderPlan _zRenderPlan = new();
     private readonly CMUZViewportRenderPlan _lightingPlan = new();
-    private readonly CMUZLevelOpeningCache.RenderQuery?[] _lowerQueries =
-        new CMUZLevelOpeningCache.RenderQuery?[CMUSharedZLevelsSystem.MaxZLevelsBelowRendering];
+    private readonly LowerOpeningQuery?[] _lowerQueries =
+        new LowerOpeningQuery?[CMUSharedZLevelsSystem.MaxZLevelsBelowRendering];
     private readonly List<Box2> _stairPreviewTileBounds = new();
     private readonly Vector2[] _stairPreviewStencilCorners = new Vector2[4];
     private readonly List<Box2> _zOpeningBounds = new();
@@ -563,6 +563,7 @@ public sealed partial class ScalingViewport
         plan.LowerChain.SetProjected(plan.BaseOpenings, plan.BaseOpenings.MapId, Vector2.Zero);
 
         var chainDepth = 0;
+        var chainMap = map;
         var filterMargin = GetLowerFilterMargin(viewport, scale);
         for (var i = -1; i >= -maxDepth; i--)
         {
@@ -571,11 +572,28 @@ public sealed partial class ScalingViewport
             if (!_zLevels.TryMapOffset(map, i, out var mapUidBelow, out var lowerMapComp))
                 continue;
 
+            // Only search the previous floor for openings once a deeper map actually exists.
+            // A high depth limit should cost no tile queries below the last mapped floor.
+            if (chainDepth != 0)
+            {
+                var start = diagnostics ? Stopwatch.GetTimestamp() : 0;
+                var open = FindLowerChainOpenings(plan, chainDepth, chainMap, plan.LowerPass(chainDepth), maxOpeningRects);
+                if (diagnostics)
+                    LastZRenderDebugStats.LowerDepthOpeningQueryMs += GetElapsedMilliseconds(start);
+                if (!open)
+                {
+                    if (diagnostics)
+                        LastZRenderDebugStats.LowerDepthBreakDepth = chainDepth;
+                    break;
+                }
+            }
+
             var pass = plan.LowerPass(i);
             pass.SetProjected(plan.LowerChain, lowerMapComp.MapId,
                 zRenderOffsetPerDepth * (i - chainDepth),
                 filterMargin * (chainDepth == 0 && lookUp ? 2f : 1f));
             chainDepth = i;
+            chainMap = mapUidBelow.Value.Owner;
             if (pass.Visibility == CMUZVisibility.Hidden)
             {
                 if (diagnostics)
@@ -587,22 +605,6 @@ public sealed partial class ScalingViewport
             admitted?.Add(i);
             if (diagnostics)
                 LastZRenderDebugStats.LowerDepthsWithMaps++;
-
-            // The last rendered floor does not need an aperture query for a nonexistent pass.
-            if (i == -maxDepth)
-                break;
-
-            var lowerOpeningStart = diagnostics ? Stopwatch.GetTimestamp() : 0;
-            var hasDeeperOpening = FindLowerChainOpenings(plan, i, mapUidBelow.Value, pass, maxOpeningRects);
-            if (diagnostics)
-                LastZRenderDebugStats.LowerDepthOpeningQueryMs += GetElapsedMilliseconds(lowerOpeningStart);
-
-            if (!hasDeeperOpening)
-            {
-                if (diagnostics)
-                    LastZRenderDebugStats.LowerDepthBreakDepth = i;
-                break;
-            }
         }
 
         return lowestDepth;
@@ -611,7 +613,6 @@ public sealed partial class ScalingViewport
     private bool FindLowerChainOpenings(CMUZViewportRenderPlan plan, int depth, EntityUid mapUid,
         CMUZVisibilityMask pass, int maxOpeningRects)
     {
-        plan.LowerChain.SetProjected(pass, pass.MapId, Vector2.Zero);
         _zLowerOpeningBounds.Clear();
 
         // Query once for the floor. The AABB is broad phase only; intersections below retain each
@@ -620,16 +621,60 @@ public sealed partial class ScalingViewport
         for (var i = 1; i < pass.Bounds.Count; i++)
             searchBounds = searchBounds.Union(pass.Bounds[i]);
 
+        var query = _lowerQueries[-depth - 1] ??= new LowerOpeningQuery();
         var found = TryFindEmptyTilesInAabb(
-            _lowerQueries[-depth - 1] ??= new CMUZLevelOpeningCache.RenderQuery(),
+            query.Tiles,
             mapUid,
             searchBounds,
             _zLowerOpeningBounds,
             maxOpeningRects);
         var complete = !(found && _zLowerOpeningBounds.Count == 0) &&
             (maxOpeningRects == 0 || _zLowerOpeningBounds.Count <= maxOpeningRects);
-        plan.LowerChain.IntersectOpenings(_zLowerOpeningBounds, complete, maxOpeningRects);
+        query.Clip(plan.LowerChain, pass, _zLowerOpeningBounds, complete, maxOpeningRects);
         return plan.LowerChain.Visibility != CMUZVisibility.Hidden;
+    }
+
+    // Lighting and drawing often intersect the same two fragmented sets of openings.
+    // Reuse only the exact intersection. RenderQuery validates the tile window and
+    // grid transforms, and the other input is the incoming pass in world coordinates.
+    private sealed class LowerOpeningQuery
+    {
+        public readonly CMUZLevelOpeningCache.RenderQuery Tiles = new();
+        private readonly List<Box2> _incoming = new();
+        private readonly List<Box2> _clipped = new();
+
+        public void Clip(CMUZVisibilityMask chain, CMUZVisibilityMask pass, List<Box2> openings,
+            bool complete, int limit)
+        {
+            var cache = complete && (long) pass.Bounds.Count * openings.Count >= 256;
+            if (cache && Tiles.Reused && Matches(pass.Bounds))
+            {
+                chain.SetOpenings(pass.MapId, pass.WorldBounds, _clipped, true);
+                return;
+            }
+
+            _incoming.Clear();
+            _clipped.Clear();
+            chain.SetProjected(pass, pass.MapId, Vector2.Zero);
+            if (chain.IntersectOpenings(openings, complete, limit) && cache)
+            {
+                _incoming.AddRange(pass.Bounds);
+                _clipped.AddRange(chain.Bounds);
+            }
+        }
+
+        private bool Matches(IReadOnlyList<Box2> bounds)
+        {
+            if (_incoming.Count != bounds.Count)
+                return false;
+            for (var i = 0; i < bounds.Count; i++)
+            {
+                if (!_incoming[i].Equals(bounds[i]))
+                    return false;
+            }
+
+            return true;
+        }
     }
 
     private float GetLowerFilterMargin(IClydeViewport viewport, float scale)
@@ -1226,6 +1271,7 @@ public sealed partial class ScalingViewport
         public int LowerPassesRendered;
         public int LowerRegions;
         public int ReusedLowerPasses;
+        public int ReusedDeepPasses;
         public int ReusedStaticPasses;
         public int UpperPassesRendered;
         public int StairPreviewCompositesRendered;
@@ -1293,7 +1339,7 @@ public sealed partial class ScalingViewport
             LowerDepthsWithMaps = 0;
             LowerDepthBreakDepth = 0;
             LowerPassesRendered = 0;
-            LowerRegions = ReusedLowerPasses = ReusedStaticPasses = 0;
+            LowerRegions = ReusedLowerPasses = ReusedDeepPasses = ReusedStaticPasses = 0;
             UpperPassesRendered = 0;
             StairPreviewCompositesRendered = 0;
             StairPreviewTilesExamined = 0;

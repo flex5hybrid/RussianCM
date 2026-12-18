@@ -22,7 +22,7 @@ cmu-graphics-z-lights-tip = Limits lights that shine between floors. Set to zero
 cmu-graphics-z-blur = Blur other floors
 cmu-graphics-z-weather = Show weather on lower floors
 cmu-graphics-z-adaptive = Refresh lower floors less often
-cmu-graphics-z-adaptive-tip = Reuse unchanged views for longer to save rendering time. Some animations may look less smooth.
+cmu-graphics-z-adaptive-tip = Reuse the view two or more floors below you for up to 67 ms, even during fights. Motion there may look less smooth.
 
 cmu-graphics-z-advanced = Advanced rendering
 cmu-graphics-z-crop = Limit drawing to visible openings

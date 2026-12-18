@@ -33,12 +33,11 @@ public sealed partial class ScalingViewport
         base.ExitedTree();
     }
 
-    private int PlanLowerRegions(IClydeViewport source, int lowestDepth)
+    private int PlanLowerRegions(IClydeViewport source, int lowestDepth, Matrix3x2 matrix)
     {
         var openings = _zRenderPlan.BaseOpenings.Bounds;
         var padding = 32 + (int) MathF.Ceiling(-lowestDepth * 4 / _secondaryScale);
         var previous = _lowerSlices[0].Region;
-        var matrix = source.GetWorldToLocalMatrix();
         var region = _crop
             ? CMUZRenderRegion.Fit(source.Size, _secondaryScale, matrix, openings, padding, previous.Extent)
             : CMUZRenderRegion.Full(source.Size, _secondaryScale);

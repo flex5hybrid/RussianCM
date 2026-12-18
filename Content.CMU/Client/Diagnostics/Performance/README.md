@@ -49,16 +49,18 @@ Set **Projected lights per floor** to zero to disable lighting between floors.
 | Draw distant openings separately | Uses two regions when their combined area is less than half the single target. Requires the visible openings setting. |
 | Reuse unchanged scenery | Reuses unchanged scenery within a simulation tick for up to 50 ms. |
 
-**Refresh lower floors less often** schedules the first three lower floors at 60, 30 and 20 Hz, with deeper
-floors at 15 Hz. With scenery caching enabled, static layers can reuse an image for up to
-100 ms. Camera, tile, sprite movement and lighting changes can force earlier redraws.
-An update to a deeper image also refreshes the floors drawn over it. Time-driven effects
-can look less smooth with adaptive refresh enabled.
+**Refresh lower floors less often** lets the client reuse a single image of floors two
+and farther below you for up to 67 ms per region, including at full resolution. Motion,
+lighting and effects on those floors can look less smooth. Moving actors on the first
+floor below you still update live. The setting leaves the maximum viewing depth unchanged.
 
-The cache keeps each region in normal depth order. Static layers below a moving foreground
-can be restored together. A moving sprite on a cached layer invalidates that layer.
-Native full-size direct drawing bypasses image reuse. To compare against full-size drawing,
-set the resolution of other floors to 100% and turn off **Limit drawing to visible openings**.
+The client can shift a saved image during a camera pan while it still covers all visible
+openings. It redraws when an opening, grid, zoom or rotation changes or the view reaches
+the edge of the saved image. Split regions only draw as deep as their own openings reach.
+With less frequent refresh off, the scenery cache checks for motion before reusing an image.
+Busy floors keep drawing live while the client waits 200 ms before retrying a failed cache check.
+To compare against full-size drawing, set the resolution of other floors to 100% and
+turn off both **Limit drawing to visible openings** and **Refresh lower floors less often**.
 
 With a steady camera and unchanged openings, the client checks for projected lights
 at up to 30 Hz while active and 10 Hz while idle. Moving lights may take an extra
@@ -68,8 +70,9 @@ During a capture, `cmu_zrender_debug` reports the latest viewport. The `world-sc
 row records the requested and applied render scales. The `z-secondary` row
 in each log snapshot compares the pixel count of secondary world passes with the equivalent
 full-size passes. It excludes the main world, direct look-up and image copies. The log
-also records region count, reused passes, static passes reused and CPU time spent submitting
-copies. Pixel counts describe the work requested. Compare frame times, draw calls, lights
+also records region count, reused passes and CPU time spent submitting copies. The
+`timedDeep` count shows how many deep world draws the combined image saved in that frame.
+Pixel counts describe the work requested. Compare frame times, draw calls, lights
 and copy time together.
 Check a sealed room, a single opening, separated openings, a broad balcony and a stair landing.
 Recheck the same views while panning and rotating, including any open camera feeds.

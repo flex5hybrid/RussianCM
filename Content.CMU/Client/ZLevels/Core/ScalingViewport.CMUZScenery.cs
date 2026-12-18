@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Client.CMU14.ZLevels.Core;
 using Robust.Client.ComponentTrees;
 using Robust.Client.GameObjects;
@@ -6,17 +5,21 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics;
 
 namespace Content.Client.Viewport;
 
 public sealed partial class ScalingViewport
 {
-    private readonly HashSet<Entity<SpriteComponent, TransformComponent>> _scenerySprites = new();
-    private readonly HashSet<Entity<SharedPointLightComponent, TransformComponent>> _sceneryLights = new();
+    private readonly List<Entity<SpriteComponent, TransformComponent>> _scenerySprites = new();
+    private readonly List<Entity<SharedPointLightComponent, TransformComponent>> _sceneryLights = new();
     private List<Entity<MapGridComponent>> _sceneryGrids = new();
 
     internal readonly record struct CMUZSceneStamp(MapId Map, int Geometry, int Appearance, bool Static)
     {
+        public static bool WithinDeepInterval(TimeSpan age)
+            => age >= TimeSpan.Zero && age.TotalSeconds < 1d / 15d;
+
         public bool Fresh(int depth, bool adaptive, bool cacheScenery, bool sameTick, TimeSpan age)
         {
             if (age < TimeSpan.Zero)
@@ -27,28 +30,42 @@ public sealed partial class ScalingViewport
             if (!adaptive)
                 return Static && cacheScenery && sameTick && age < TimeSpan.FromMilliseconds(50);
 
-            var hz = Static && cacheScenery ? 10 : depth switch
-            {
-                -1 => 60,
-                -2 => 30,
-                -3 => 20,
-                _ => 15,
-            };
+            if (depth < -1)
+                return WithinDeepInterval(age);
+
+            var hz = Static && cacheScenery ? 10 : 60;
             return age.TotalSeconds < 1d / hz;
         }
     }
 
-    private CMUZSceneStamp? CaptureLowerScene(EntityUid map, MapId id, Box2 bounds, CMUZVisibilityMask mask,
-        bool adaptive)
+    // Stop traversing as soon as the scenery cache cannot be used. The tree callback
+    // can be invoked again for another grid, so keep a failed query failed.
+    private struct SceneryQuery(List<Entity<SpriteComponent, TransformComponent>> sprites, MapId map, bool adaptive)
     {
-        var geometry = new HashCode();
-        var appearance = new HashCode();
-        var inert = true;
-        geometry.Add(map);
-        geometry.Add(bounds);
-        foreach (var rect in mask.Bounds)
-            geometry.Add(rect);
+        public bool Failed;
 
+        public bool Collect(in ComponentTreeEntry<SpriteComponent> entry)
+        {
+            if (Failed)
+                return false;
+
+            if (!entry.Component.Visible || entry.Transform.MapID != map)
+                return true;
+
+            if (sprites.Count >= (adaptive ? 512 : 128) ||
+                !adaptive && (!entry.Transform.Anchored || !entry.Component.IsInert))
+            {
+                Failed = true;
+                return false;
+            }
+
+            sprites.Add((entry.Uid, entry.Component, entry.Transform));
+            return true;
+        }
+    }
+
+    private void AddLowerGrids(ref HashCode geometry, MapId id, Box2 bounds)
+    {
         // The last drawn floor has no deeper aperture query. Check its grids here too.
         _sceneryGrids.Clear();
         _mapSystem.FindGridsIntersecting(id, bounds, ref _sceneryGrids, approx: true, includeMap: true);
@@ -58,6 +75,30 @@ public sealed partial class ScalingViewport
             geometry.Add(grid.Comp.LastTileModifiedTick);
             geometry.Add(_transform.GetWorldMatrix(grid.Owner));
         }
+    }
+
+    private CMUZSceneStamp? CaptureLowerScene(EntityUid map, MapId id, Box2 bounds, CMUZVisibilityMask mask,
+        bool adaptive)
+    {
+        var query = new SceneryQuery(_scenerySprites, id, adaptive);
+        _scenerySprites.Clear();
+        _entityManager.System<SpriteTreeSystem>().QueryAabb(ref query,
+            static (ref SceneryQuery state, in ComponentTreeEntry<SpriteComponent> entry) => state.Collect(entry),
+            id, bounds, approx: true);
+        if (query.Failed)
+        {
+            _scenerySprites.Clear();
+            return null;
+        }
+
+        var geometry = new HashCode();
+        var appearance = new HashCode();
+        var inert = true;
+        geometry.Add(map);
+        geometry.Add(bounds);
+        for (var i = 0; i < mask.Bounds.Count; i++)
+            geometry.Add(mask.Bounds[i]);
+        AddLowerGrids(ref geometry, id, bounds);
 
         if (_entityManager.TryGetComponent<MapLightComponent>(map, out var ambient))
             appearance.Add(ambient.AmbientLightColor);
@@ -78,13 +119,6 @@ public sealed partial class ScalingViewport
         }
         _sceneryLights.Clear();
         if (!inert && !adaptive)
-            return null;
-
-        // Check membership and motion even inside a refresh interval. Entering the view,
-        // changing a sprite layer or moving an object cannot wait for the next scheduled frame.
-        _entityManager.System<SpriteTreeSystem>().QueryAabb(_scenerySprites, id, bounds, approx: true);
-        // A second CPU walk over dense crowds can cost more than the saved world draw.
-        if (_scenerySprites.Count > (adaptive ? 512 : 128))
         {
             _scenerySprites.Clear();
             return null;
@@ -92,11 +126,7 @@ public sealed partial class ScalingViewport
 
         foreach (var (uid, sprite, xform) in _scenerySprites)
         {
-            if (!sprite.Visible || xform.MapID != id)
-                continue;
             inert &= xform.Anchored && sprite.IsInert;
-            if (!inert && !adaptive)
-                break;
             geometry.Add(uid);
             geometry.Add(_transform.GetWorldPositionRotation(xform));
             geometry.Add(sprite.Offset);

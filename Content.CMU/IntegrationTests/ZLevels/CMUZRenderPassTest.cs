@@ -159,13 +159,24 @@ public sealed class CMUZRenderPassTest : GameTest
                 control.RenderZLevelPasses(source.Object, handle.Object);
                 events.Clear();
                 control.RenderZLevelPasses(source.Object, handle.Object);
-                Assert.That(stats.ReusedStaticPasses, Is.EqualTo(4));
+                Assert.That(stats.ReusedLowerPasses, Is.EqualTo(4));
+                Assert.That(stats.ReusedStaticPasses, Is.EqualTo(2));
+                Assert.That(stats.ReusedDeepPasses, Is.EqualTo(2));
                 Assert.That(stats.LowerPassesRendered, Is.Zero);
                 Assert.That(events, Is.EqualTo(new[] { "copy", "copy", "map 0 clear=False" }));
                 maps.SetTile(grid, left, floor);
                 control.RenderZLevelPasses(source.Object, handle.Object);
                 Assert.That(stats.ReusedLowerPasses, Is.Zero);
                 Assert.That(stats.LowerRegions, Is.EqualTo(1));
+                Assert.That(stats.LowerPassesRendered, Is.EqualTo(2));
+                control.RenderZLevelPasses(source.Object, handle.Object);
+                Assert.That(stats.ReusedDeepPasses, Is.EqualTo(1));
+
+                // Turning off adaptive refresh must discard the timed image immediately,
+                // even when the camera, tiles and frame time are all unchanged.
+                config.SetCVar(CMUZRenderSettings.AdaptiveRefresh, false);
+                control.RenderZLevelPasses(source.Object, handle.Object);
+                Assert.That(stats.ReusedDeepPasses, Is.Zero);
                 Assert.That(stats.LowerPassesRendered, Is.EqualTo(2));
                 maps.SetTile(grid, right, floor);
                 control.RenderZLevelPasses(source.Object, handle.Object);
