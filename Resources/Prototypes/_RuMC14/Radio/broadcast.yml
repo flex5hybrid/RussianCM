@@ -18,7 +18,7 @@
   color: "#a3bff0"
 
 - type: entity
-  parent: BaseStructureDynamic
+  parent: BaseStructure
   id: RuCMBroadcastTransmitter
   name: broadcast station
   description: An anchored transmitter for music and text bulletins.
@@ -26,8 +26,6 @@
   - type: Sprite
     sprite: Structures/Machines/jukebox.rsi
     state: off
-  - type: Transform
-    anchored: true
   - type: BroadcastRadio
     mode: Transmitter
     range: 90

@@ -36,7 +36,7 @@ public sealed partial class BroadcastRadioSystem : EntitySystem
     private TimeSpan _nextUpdate;
 
     private readonly record struct Playback(EntityUid Station, TimeSpan Started, int Volume, EntityUid Audio);
-    private readonly record struct Reception(EntityUid Station, BroadcastRadioComponent Radio, int Volume);
+    internal readonly record struct Reception(EntityUid Station, BroadcastRadioComponent Radio, int Volume);
 
     public override void Initialize()
     {
@@ -167,10 +167,10 @@ public sealed partial class BroadcastRadioSystem : EntitySystem
             var channel = ProtoMan.Index(radio.Comp.Channel);
             var line = Loc.GetString("rumc-broadcast-announcement", ("channel", channel.LocalizedName),
                 ("message", message));
-            var listeners = GatherReception();
+            var listeners = GatherReception(radio.Owner);
             foreach (var player in _players.Sessions)
             {
-                if (listeners.TryGetValue(player.UserId, out var reception) && reception.Station == radio.Owner)
+                if (listeners.ContainsKey(player.UserId))
                     _chat.ChatMessageToOne(ChatChannel.Radio, line, FormattedMessage.EscapeText(line), user, false, player.Channel, author: session.UserId);
             }
         });
@@ -227,7 +227,7 @@ public sealed partial class BroadcastRadioSystem : EntitySystem
         return stopped;
     }
 
-    private Dictionary<NetUserId, Reception> GatherReception()
+    internal Dictionary<NetUserId, Reception> GatherReception(EntityUid? announcement = null)
     {
         var result = new Dictionary<NetUserId, Reception>();
         var devices = new List<Entity<BroadcastRadioComponent>>();
@@ -244,6 +244,10 @@ public sealed partial class BroadcastRadioSystem : EntitySystem
 
         foreach (var transmitter in devices.Where(device => device.Comp.Mode == BroadcastRadioMode.Transmitter).OrderBy(device => device.Owner.Id))
         {
+            // Text is routed per sender. Only active tracks compete for the audio stream.
+            if (announcement is { } sender ? transmitter.Owner != sender : transmitter.Comp.Track == null)
+                continue;
+
             var channel = ProtoMan.Index(transmitter.Comp.Channel);
             if (!Receives(transmitter, transmitter, channel))
                 continue;
