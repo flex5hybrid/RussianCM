@@ -190,7 +190,7 @@ public sealed partial class NexusSubscriptions
         }
     }
 
-    private sealed record Seen(int Round, bool Map, bool Job);
+    private sealed record Seen(int Round, bool Map, bool Job, bool RoundAnnounced = true);
     private sealed record Opening(string Id, string Name, bool Open);
     private sealed record LiveFeed(string WatchKey, int Round, string Phase, string? Map, string? MapName, Opening[] Jobs);
 
@@ -288,10 +288,19 @@ public sealed partial class NexusSubscriptions
                     CancellationToken.None))
                 return "Открой личные сообщения от участников сервера RuCM и повтори настройку.";
 
-            var old = previous?.Observed;
-            if (old != null)
-                old = old with { Map = old.Map && next.Map == current.Map, Job = old.Job && next.Job == current.Job };
-            var observed = Observe(next, old, live, null);
+            // Seed only new watches. A different pending alert still belongs to the next poll.
+            var observed = previous?.Observed;
+            if (live.Phase == "round" && live.Round > 0)
+            {
+                if (observed?.Round != live.Round)
+                    observed = new Seen(live.Round, false, false, false);
+                observed = observed with
+                {
+                    RoundAnnounced = next.Round && (!current.Round || observed.RoundAnnounced),
+                    Map = next.Map == current.Map ? observed.Map : next.Map != null && next.Map == live.Map,
+                    Job = next.Job == current.Job ? observed.Job : live.Jobs.Any(job => job.Id == next.Job && job.Open),
+                };
+            }
             var saved = (previous ?? new Subscription("", new Snapshot("", "", false), default, false)) with
             {
                 Watch = next, WatchKey = live.WatchKey, Observed = observed, RetryAfter = DateTimeOffset.MinValue,
@@ -313,7 +322,7 @@ public sealed partial class NexusSubscriptions
     }
 
     // Keep one high-water mark per public event per round. Slot counts may oscillate during late join.
-    private static Seen? Observe(NexusWatch watch, Seen? previous, LiveFeed live, List<string>? changes)
+    private static Seen? Observe(NexusWatch watch, Seen? previous, LiveFeed live, List<string> changes)
     {
         if (live.Phase != "round" || live.Round <= 0)
             return previous;
@@ -321,14 +330,14 @@ public sealed partial class NexusSubscriptions
         var seen = newRound ? new Seen(live.Round, false, false) : previous!;
         var map = watch.Map != null && watch.Map == live.Map && !seen.Map;
         var job = watch.Job == null || seen.Job ? null : live.Jobs.FirstOrDefault(row => row.Id == watch.Job && row.Open);
-        if (newRound && watch.Round || map)
+        if ((newRound || !seen.RoundAnnounced) && watch.Round || map)
         {
             var where = live.MapName == null ? "" : $" · **{Modules.NexusLabels.SafeText(live.MapName, 80)}**";
-            changes?.Add($"Начался раунд №{live.Round}{where}.");
+            changes.Add($"Начался раунд №{live.Round}{where}.");
         }
         if (job != null)
-            changes?.Add($"Раунд №{live.Round} · Есть место на должность **{Modules.NexusLabels.SafeText(job.Name, 80)}**. Место не зарезервировано.");
-        return seen with { Map = seen.Map || map, Job = seen.Job || job != null };
+            changes.Add($"Раунд №{live.Round} · Есть место на должность **{Modules.NexusLabels.SafeText(job.Name, 80)}**. Место не зарезервировано.");
+        return seen with { Map = seen.Map || map, Job = seen.Job || job != null, RoundAnnounced = true };
     }
 
     private async Task LoadAsync()

@@ -214,4 +214,55 @@ public sealed class LiveTests
         Assert.That(menu.Options.Single().Label, Is.EqualTo("Порт"));
         Assert.That(maps.Options.Values.Single(s => s.Action == "watch-map").Role, Is.EqualTo("Harbor"));
     }
+
+    [Test]
+    public async Task StartingMapWatchPreservesPendingSlotAlert()
+    {
+        using var fake = new Fake { Open = false };
+        var app = fake.App();
+        await app.WatchAsync(1, "watch-job", "Pilot", "Пилот", fake.Account);
+        Assert.That(fake.Sent, Has.Count.EqualTo(1));
+        fake.Sent.Clear();
+
+        fake.Open = true;
+        await app.WatchAsync(1, "watch-map", "Harbor", "Порт", fake.Account);
+        await app.NotifyIfChanged(1);
+        await app.NotifyIfChanged(1);
+        Assert.That(fake.Sent, Has.Count.EqualTo(1));
+        Assert.That(fake.Sent.Single(), Does.Contain("Пилот"));
+    }
+
+    [Test]
+    public async Task EnablingRoundAlertsPreservesPendingMapAlert()
+    {
+        using var fake = new Fake { Phase = "lobby" };
+        var app = fake.App();
+        await app.WatchAsync(1, "watch-map", "Harbor", "Порт", fake.Account);
+        Assert.That(fake.Sent, Has.Count.EqualTo(1));
+        fake.Sent.Clear();
+
+        fake.Phase = "round";
+        await app.WatchAsync(1, "watch-round-on", null, null, fake.Account);
+        await app.NotifyIfChanged(1);
+        await app.NotifyIfChanged(1);
+        Assert.That(fake.Sent, Has.Count.EqualTo(1));
+        Assert.That(fake.Sent.Single(), Does.Contain("Порт"));
+    }
+
+    [Test]
+    public async Task AddingJobWatchPreservesPendingRoundStart()
+    {
+        using var fake = new Fake { Phase = "lobby" };
+        var app = fake.App();
+        await app.WatchAsync(1, "watch-round-on", null, null, fake.Account);
+        fake.Sent.Clear();
+
+        fake.Phase = "round";
+        fake.Open = true;
+        await app.WatchAsync(1, "watch-job", "Pilot", "Пилот", fake.Account);
+        await app.NotifyIfChanged(1);
+        await app.NotifyIfChanged(1);
+        Assert.That(fake.Sent, Has.Count.EqualTo(1));
+        Assert.That(fake.Sent.Single(), Does.Contain("Начался раунд").And.Not.Contain("Пилот"));
+    }
 }
