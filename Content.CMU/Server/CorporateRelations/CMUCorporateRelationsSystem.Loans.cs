@@ -88,11 +88,11 @@ public sealed partial class CMUCorporateRelationsSystem
             loan.CalledIn);
     }
 
-    private void CollectInstallments()
+    private void CollectInstallments(bool startingDebtDue)
     {
         foreach (var loan in _loans.Values.ToList())
         {
-            if (loan.Stage != CMULoanStage.Active)
+            if (loan.Stage != CMULoanStage.Active || (loan.StartingDebt && !startingDebtDue))
                 continue;
 
             var installment = MathF.Min(loan.Owed, MathF.Ceiling(loan.Owed / Math.Max(1, loan.InstallmentsLeft)));

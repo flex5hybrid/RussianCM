@@ -1,0 +1,4 @@
+- files: ["woodland.ogg", "traffic.ogg", "report.ogg"]
+  license: "CC0-1.0"
+  copyright: "Original procedural synthesis for RussianCM. No recorded samples."
+  source: "https://github.com/Russian-Colonial-Marines/RussianCM"

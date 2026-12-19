@@ -465,9 +465,15 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
         // cmu edit start: the blast is heard on every level of the z-network.
         // _audio.PlayStatic(sound, filter, mapEntityCoords, true, sound.Params);
-        var cmuPlayed = _audio.PlayStatic(sound, filter, mapEntityCoords, true, sound.Params);
+        // CMU14: keep the shake filter independent and retain an origin for adjacent deck projections.
+        var budget = EntityManager.System<Content.Shared.CMU14.Audio.CMUSharedAudioBudgetSystem>();
+        var resolvedBlast = _audio.ResolveSound(sound);
+        var listeners = budget.LimitAudience(resolvedBlast, filter, sound.Params);
+        var cmuPlayed = _audio.PlayStatic(resolvedBlast, listeners, mapEntityCoords, true, sound.Params);
+        if (cmuPlayed is { } playedBlast)
+            budget.Track(playedBlast.Component, listeners);
         EntityManager.System<Content.Shared.CMU14.ZLevels.Core.EntitySystems.CMUSharedZLevelsSystem>()
-            .ProjectOrdnanceAudioAcrossZ(cmuPlayed);
+            .ProjectOrdnanceAudioAcrossZ(cmuPlayed, audioRange); // CMU14: distant reports own sealed decks.
         // cmu edit end
 
         // cmu edit start
@@ -475,25 +481,19 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         RaiseLocalEvent(ref cmuExplosionEv);
         // cmu edit end
 
-        // play far sound
-        // far sound should play for anyone who wasn't in range of any of the effects of the bomb
-        var farAudioRange = iterationIntensity.Count * 5;
-        var farFilter = Filter.Empty().AddInRange(pos, farAudioRange).RemoveInRange(pos, audioRange);
-        // cmu edit start: listeners on other z-levels hear the far sound too.
-        CMUAddZLevelFarRecipients(farFilter, pos, farAudioRange, audioRange);
-        // cmu edit end
+        // CMU14 Begin - keep the direct blast and its shake independent of the delayed acoustic report.
+        // var farAudioRange = iterationIntensity.Count * 5;
+        // var farFilter = Filter.Empty().AddInRange(pos, farAudioRange).RemoveInRange(pos, audioRange);
+        var farAudioRange = Math.Max(60, iterationIntensity.Count * 5);
+        // CMU14 End
         var farSound = iterationIntensity.Count < queued.Proto.SmallSoundIterationThreshold
             ? queued.Proto.SmallSoundFar
             : queued.Proto.SoundFar;
 
-        // CMU14: particle explosions, powered blasts are heard across the whole map (and the rest of the z-column)
+        // CMU14 Begin: the report system selects listeners for powered explosions too.
         if (cmuPowered)
-        {
-            farFilter = Filter.BroadcastMap(pos.MapId).RemoveInRange(pos, audioRange);
-            CMUAddZLevelFarRecipients(farFilter, pos, farAudioRange, audioRange);
             farSound = queued.Proto.SoundFar;
-        }
-        // CMU14
+        // CMU14 End
 
         var farTranslationShake = iterationIntensity.Count < queued.Proto.SmallSoundIterationThreshold
             ? new ESScreenshakeParameters() { Trauma = 0.4f, DecayRate = 0.6f, Frequency = 0.014f }
@@ -516,7 +516,12 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         });
         _shake.Screenshake(shakeFilter, farTranslationShake, null);
 
-        _audio.PlayGlobal(farSound, farFilter, true, farSound.Params);
+        // CMU14 Begin
+        // _audio.PlayGlobal(farSound, farFilter, true, farSound.Params);
+        EntityManager.System<Content.Server.CMU14.Audio.CMUCombatReportSystem>().Explosion(pos,
+            iterationIntensity.Count < queued.Proto.SmallSoundIterationThreshold,
+            Math.Min(audioRange, sound.Params.MaxDistance), farAudioRange, farSound);
+        // CMU14 End
 
         return new Explosion(this,
             queued.Proto,

@@ -10,6 +10,10 @@ namespace Content.Shared.CMU14.PlanetSky;
 [RegisterComponent]
 public sealed partial class CMUPlanetSkyComponent : Component
 {
+    /// <summary>Mix in local wildlife or traffic according to the exposed terrain.</summary>
+    [DataField]
+    public bool TerrainSounds;
+
     /// <summary>Parallax prototype for ships in orbit, or null to keep the ship map's own.</summary>
     [DataField]
     public string? OrbitParallax;

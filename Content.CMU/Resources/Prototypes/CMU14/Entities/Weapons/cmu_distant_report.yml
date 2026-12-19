@@ -1,0 +1,12 @@
+- type: entity
+  abstract: true
+  id: CMUBaseDistantReport
+  components:
+  - type: CMUGunDistantSound
+    sound:
+      path: /Audio/CMU14/Colony/report.ogg
+      params:
+        volume: -3
+        variation: 0.12
+    minRange: 15
+    minInterval: 0.16

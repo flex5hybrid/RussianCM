@@ -621,6 +621,19 @@ public sealed partial class GunSystem : SharedGunSystem
         RaiseLocalEvent(gunUid, ref cmuFlashEv);
         // CMU14
 
+        // CMU14 Begin: smoke detaches from the flash at the firing position.
+        // MuzzleFlash receives mapDirection.ToAngle(), measured from +X.
+        var direction = message.Angle.ToVec();
+        var smokeOffset = droneFlash || HasComp<VehicleTurretTrackedMuzzleFlashComponent>(ent)
+            ? Vector2.Zero
+            : message.Angle.RotateVec(offset) + TransformSystem.GetWorldRotation(gunUid).RotateVec(originOffset);
+        var particles = EntityManager.System<CMU14.PlanetSky.CMUCombatParticleSystem>();
+        if (!TryComp<Content.Shared.CMU14.Particles.ParticleOnMuzzleFlashComponent>(gunUid, out var authored) || authored.Reverse)
+            particles.Smoke(ent, smokeOffset, direction, weapon: gunUid);
+        if (authored == null)
+            particles.Backblast(gunUid, direction);
+        // CMU14 End
+
         var lifetime = 0.4f;
 
         if (TryComp<TimedDespawnComponent>(gunUid, out var despawn))
@@ -648,6 +661,14 @@ public sealed partial class GunSystem : SharedGunSystem
         };
 
         _animPlayer.Play(ent, anim, "muzzle-flash");
+        // CMU14 Begin: suppress the light track too, including lights supplied by the prototype.
+        if (_cfg.GetCVar(CCVars.DisableFlashEffect))
+        {
+            if (TryComp(ent, out PointLightComponent? existing))
+                Lights.SetEnabled(ent, false, existing);
+            return;
+        }
+        // CMU14 End
         if (!TryComp(ent, out PointLightComponent? light))
         {
             light = Factory.GetComponent<PointLightComponent>();

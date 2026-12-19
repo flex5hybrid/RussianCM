@@ -1,0 +1,16 @@
+// CC0-1.0. Integrate the footprint of a roof over a small patch of sky.
+// The target is only six samples per world metre. Linear sampling fills the gaps.
+light_mode unshaded;
+uniform highp vec2 spacing;
+
+void fragment() {
+    highp float coverage = 0.0;
+    for (int x = -2; x <= 2; x++) {
+        for (int y = -2; y <= 2; y++) {
+            highp vec2 p = vec2(float(x), float(y));
+            highp vec2 w = 3.0 - abs(p);
+            coverage += w.x * w.y * zTexture(clamp(UV + p * spacing, vec2(0.0), vec2(1.0))).a;
+        }
+    }
+    COLOR = vec4(vec3(coverage / 81.0), 1.0);
+}

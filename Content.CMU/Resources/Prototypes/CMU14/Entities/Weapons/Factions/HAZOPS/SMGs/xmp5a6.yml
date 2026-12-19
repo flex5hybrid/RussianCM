@@ -106,7 +106,7 @@
   id: AU14WeaponSMGXMP5A6HAZOPS
 
 - type: entity
-  parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase ]
+  parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase, CMUBaseDistantReport ]
   id: AU14AttachmentM203A4GrenadeLauncher
   name: M203A4 grenade launcher
   description: A weapon-mounted, reloadable grenade launcher.

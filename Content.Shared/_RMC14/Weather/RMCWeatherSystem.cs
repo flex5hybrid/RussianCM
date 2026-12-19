@@ -40,20 +40,24 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         SubscribeLocalEvent<RMCWeatherCycleComponent, MapInitEvent>(OnMapInit);
     }
 
-    private void OnMapInit(Entity<RMCWeatherCycleComponent> ent, ref MapInitEvent args)
+    // CMU14 Begin: the server selects the climate once the game map and its floors are known.
+    public void ConfigureWinter(Entity<RMCWeatherCycleComponent> ent)
     {
-        if (_config.GetCVar(WinterCVars.Enabled))
+        ent.Comp.WeatherEvents = new()
         {
-            // The source cycle also drives the other floors of a CMU z-network.
-            ent.Comp.WeatherEvents = new()
-            {
-                new() { WeatherType = "WeatherSnowfallLight", Duration = TimeSpan.FromMinutes(3) },
-                new() { WeatherType = "WeatherSnowfallMedium", Duration = TimeSpan.FromMinutes(2) },
-            };
-            ent.Comp.MinTimeBetweenEvents = TimeSpan.FromMinutes(6);
-            ent.Comp.MinTimeVariance = TimeSpan.FromMinutes(4);
-        }
+            new() { WeatherType = "WeatherSnowfallLight", Duration = TimeSpan.FromMinutes(3) },
+            new() { WeatherType = "WeatherSnowfallMedium", Duration = TimeSpan.FromMinutes(2) },
+        };
+        ent.Comp.MinTimeBetweenEvents = TimeSpan.FromMinutes(6);
+        ent.Comp.MinTimeVariance = TimeSpan.FromMinutes(4);
+        InitializeCycle(ent);
+    }
 
+    private void OnMapInit(Entity<RMCWeatherCycleComponent> ent, ref MapInitEvent args) => InitializeCycle(ent);
+
+    private void InitializeCycle(Entity<RMCWeatherCycleComponent> ent)
+    {
+        // CMU14 End
         if (ent.Comp.WeatherEvents.Count <= 0)
             return;
 

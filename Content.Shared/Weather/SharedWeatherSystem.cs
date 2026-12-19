@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
+using Content.Shared.CMU14.PlanetSky; // CMU14
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Weather;
 using Content.Shared.Light.Components;
@@ -32,6 +33,10 @@ public abstract partial class SharedWeatherSystem : EntitySystem
 
     public static readonly TimeSpan StartupTime = TimeSpan.FromSeconds(15);
     public static readonly TimeSpan ShutdownTime = TimeSpan.FromSeconds(15);
+
+    // CMU14 method: apply the same policy to explicit commands and automatic cycles.
+    public bool ClimateAllows(EntityUid map, EntProtoId weather) =>
+        !CMUClimate.IsSnow(weather.Id) || HasComp<CMUSnowClimateComponent>(map);
 
     // CMU14: Renderers can supply a current roof result without repeating per-tile spatial queries.
     public bool CanWeatherAffect(Entity<MapGridComponent?, RoofComponent?> ent, TileRef tileRef, bool? roofed = null)
@@ -123,6 +128,11 @@ public abstract partial class SharedWeatherSystem : EntitySystem
     /// <param name="duration">How long this weather should exist on the map? If null - infinite duration</param>
     public bool TryAddWeather(EntityUid mapUid, EntProtoId weatherProto, [NotNullWhen(true)] out EntityUid? weatherEnt, TimeSpan? duration = null)
     {
+        // CMU14 Begin: covers direct additions, triggers and weather copied between floors.
+        weatherEnt = null;
+        if (!ClimateAllows(mapUid, weatherProto))
+            return false;
+        // CMU14 End
         return _statusEffects.TrySetStatusEffectDuration(mapUid, weatherProto, out weatherEnt, duration);
     }
 
@@ -182,6 +192,10 @@ public abstract partial class SharedWeatherSystem : EntitySystem
     {
         weatherEnt = null;
         if (!_mapSystem.TryGetMap(mapId, out var mapUid))
+            return false;
+
+        // CMU14: do not remove active rain or dust when a replacement is invalid here.
+        if (weatherProto is { } next && !ClimateAllows(mapUid.Value, next))
             return false;
 
         // Remove all other weather effects except the specified one

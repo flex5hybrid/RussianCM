@@ -1,56 +1,42 @@
-using Content.Server.CMU14.Round;
+using Content.Shared.CMU14.PlanetSky; // CMU14
 using Content.Server.CMU14.ZLevels.Core;
 using Content.Server.GameTicking;
-using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Weather;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Robust.Shared.Configuration;
-using Robust.Shared.Map.Components;
 
 namespace Content.Server.Weather;
 
-/// <summary>Supply a single ground cycle before CMU attaches the other floors.</summary>
+/// <summary>CMU14: configure the ground cycle after the authored z-levels are attached.</summary>
 public sealed partial class WinterPlanetSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private AuRoundSystem _round = default!;
+    [Dependency] private RMCWeatherSystem _weather = default!; // CMU14
     [Dependency] private SharedMapSystem _maps = default!;
 
     [Dependency] private CMUSharedZLevelsSystem _levels = default!;
     [Dependency] private GameTicker _ticker = default!;
     private float _elapsed;
 
-    // Some voted planets are stations. Only opt in surfaces with authored weather areas.
-    private static readonly HashSet<string> Surfaces = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "banerjeescanal",
-        "Flight",
-        "cmufortmcneil",
-        "hopesretreat",
-        "Sheperds",
-        "StableGarrisonRedux",
-        "StableGarrisonReduxDistress",
-    };
-
+    // CMU14 Begin: preserve each non-snow planet's authored weather cycle.
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<PostGameMapLoad>(OnMapLoaded, before: [typeof(CMUZLevelsSystem)]);
+        SubscribeLocalEvent<PostGameMapLoad>(OnMapLoaded, after: [typeof(CMUZLevelsSystem)]);
     }
 
     private void OnMapLoaded(PostGameMapLoad ev)
     {
-        if (!_config.GetCVar(WinterCVars.Enabled) ||
-            !Surfaces.Contains(ev.GameMap.ID) ||
-            !ev.GameMap.ID.Equals(_round.GetSelectedPlanet()?.MapId, StringComparison.OrdinalIgnoreCase) ||
-            !_maps.TryGetMap(ev.Map, out var map) ||
-            !HasComp<MapGridComponent>(map.Value) ||
-            !HasComp<AreaGridComponent>(map.Value))
+        if (!CMUClimate.AllowsSnow(ev.GameMap.ID) || !_maps.TryGetMap(ev.Map, out var map))
             return;
 
-        // RMCWeatherSystem initializes the winter schedule on MapInit, including late additions.
-        EnsureComp<RMCWeatherCycleComponent>(map.Value);
+        foreach (var floor in _levels.GetAllNetworkMaps(map.Value))
+            EnsureComp<CMUSnowClimateComponent>(floor);
+
+        if (_config.GetCVar(WinterCVars.Enabled))
+            _weather.ConfigureWinter((map.Value, EnsureComp<RMCWeatherCycleComponent>(map.Value)));
     }
+    // CMU14 End
 
     public override void Update(float frameTime)
     {
@@ -71,7 +57,7 @@ public sealed partial class WinterPlanetSystem : EntitySystem
 
             foreach (var floor in _levels.GetAllNetworkMaps(map))
             {
-                if (!enabled)
+                if (!enabled || !HasComp<CMUSnowClimateComponent>(floor)) // CMU14
                 {
                     RemCompDeferred<WinterSnowComponent>(floor);
                     continue;

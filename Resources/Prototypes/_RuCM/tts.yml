@@ -44,7 +44,7 @@
   category: Стримеры
   sex: Female
   speaker: planya
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: MANA
@@ -180,7 +180,7 @@
   category: Другое
   sex: Female
   speaker: neco
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: NECO_ARC_2
@@ -188,7 +188,7 @@
   category: Другое
   sex: Female
   speaker: neco_arc_2
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: ANGRY_NECO_ARC
@@ -196,7 +196,7 @@
   category: Другое
   sex: Female
   speaker: angry_neco_arc
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: VILLAGER
@@ -236,7 +236,7 @@
   category: Fallout
   sex: Male
   speaker: robert_maccready
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: THREEDOG
@@ -540,7 +540,7 @@
   category: Portal
   sex: Male
   speaker: space_core
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: TURRET_FLOOR
@@ -548,7 +548,7 @@
   category: Portal
   sex: Female
   speaker: turret_floor
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: GERALT
@@ -676,7 +676,7 @@
   category: League of Legends
   sex: Male
   speaker: twitch
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: ZIGGS
@@ -684,7 +684,7 @@
   category: League of Legends
   sex: Male
   speaker: ziggs
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: CAITLYN
@@ -1292,7 +1292,7 @@
   category: Hogwarts Legacy
   sex: Male
   speaker: sanctuary_house_elf
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: ABADDON_DOTA_2
@@ -1580,7 +1580,7 @@
   category: DOTA 2
   sex: Male
   speaker: meepo_dota_2
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: MIRANA_DOTA_2
@@ -1860,7 +1860,7 @@
   category: Miside
   sex: Female
   speaker: mita
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: MITADREAM
@@ -1868,7 +1868,7 @@
   category: Miside
   sex: Female
   speaker: mitadream
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: MITAGHOST
@@ -1876,7 +1876,7 @@
   category: Miside
   sex: Female
   speaker: mitaghost
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: MITAKIND
@@ -1884,7 +1884,7 @@
   category: Miside
   sex: Female
   speaker: mitakind
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: MITASHORTHAIRS
@@ -1892,7 +1892,7 @@
   category: Miside
   sex: Female
   speaker: mitashorthairs
-  roundStart: true
+  roundStart: false # CMU14: excluded from player voices
 
 - type: ttsVoice
   id: BOYZ_ORKS

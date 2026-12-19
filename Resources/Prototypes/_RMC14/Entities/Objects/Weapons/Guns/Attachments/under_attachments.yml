@@ -415,7 +415,7 @@
     content: rmc-lore-examinable-xm-vesg-1-flamer-nozzle
 
 - type: entity
-  parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase ]
+  parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase, CMUBaseDistantReport ] # CMU14
   id: RMCAttachmentU7UnderbarrelShotgun
   name: U7 underbarrel shotgun
   description: An AEGIS U7 tactical shotgun. Attaches to the underbarrel of most weapons. Only capable of loading up to five buckshot shells. Specialized for breaching into buildings.
@@ -576,7 +576,7 @@
     transferAmount: 500
 
 - type: entity
-  parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase ]
+  parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase, CMUBaseDistantReport ] # CMU14
   id: RMCAttachmentU1GrenadeLauncher
   name: U1 grenade launcher
   description: A weapon-mounted, reloadable grenade launcher.

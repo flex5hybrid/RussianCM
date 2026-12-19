@@ -3,15 +3,19 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared.CMU14.PlanetSky;
 
-/// <summary>
-/// On a map: its looping background sound. <see cref="Ambience"/> plays everywhere, full outdoors and quieter and
-/// muffled indoors; <see cref="Outdoor"/> (wind) only plays near open sky. Both give way to a weather that has a sound
-/// of its own and come back when it clears. They run beside the map's weather rather than as one, because setting a
-/// weather removes every other.
-/// </summary>
+/// <summary>Map identity and authored ambience shared by all levels of a colony.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CMUMapAmbienceComponent : Component
 {
+    [DataField, AutoNetworkedField]
+    public string ColonyMapId = string.Empty;
+
+    [DataField, AutoNetworkedField]
+    public bool TerrainSounds;
+
+    [DataField, AutoNetworkedField]
+    public bool DayCycle;
+
     /// <summary>The map's ambience, heard inside and out.</summary>
     [DataField, AutoNetworkedField]
     public SoundSpecifier? Ambience;

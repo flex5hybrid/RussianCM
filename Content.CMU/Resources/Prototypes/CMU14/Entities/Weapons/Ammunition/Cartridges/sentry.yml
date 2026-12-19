@@ -43,3 +43,9 @@
   id: CMUBulletCupolaTracer_UPP
   name: bullet (7.62x54mmR, tracer)
   categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    enabled: true
+    color: "#ffa13d"
+    radius: 2.0
+    energy: 7.0

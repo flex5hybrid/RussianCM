@@ -47,11 +47,11 @@ public sealed partial class CMUZLevelsSystem
             if (!TryMapOffset(currentMap, step, out var target))
                 return;
             var surface = step > 0 ? target.Value.Owner : currentMap.Owner;
-            if (!TryFindOpeningNear(surface, position, CrossZAudioOpeningRadius, out position))
+            if (!TryAudioOpening(surface, position, out position))
                 return;
             var filter = BuildCrossZAudioFilter(parameters, excluded, target.Value.Owner, position);
             if (filter.Count > 0)
-                CreateZLevelAudioProjection(parameters, AudioFlags.None, sound, filter, target.Value.Owner, position);
+                CreateZLevelAudioProjection(ProjectedAudio(parameters, depth, 0), AudioFlags.None, sound, filter, target.Value.Owner, position);
             currentMap = (target.Value.Owner, target.Value.Comp);
         }
     }

@@ -10,7 +10,7 @@ cmu-contracts-borrower-colony = колония
 
 cmu-contracts-budget-corporate = Корпоративный бюджет: ${$amount}
 cmu-contracts-budget-borrower = Ваш бюджет: ${$amount} | Бюджет Вейланд-Ютани: ${$corporate}
-cmu-contracts-next-cycle = Следующий платёжный цикл через {$time}. В этот момент наступит срок оплаты аренды и очередных взносов по займам.
+cmu-contracts-next-cycle = До рассвета и расчёта по аренде и обычным займам осталось {$time}.
 cmu-contracts-withdrawal-countdown = ДО УХОДА ВЕЙЛАНД-ЮТАНИ ОСТАЛОСЬ {$time}
 cmu-contracts-withdrawn = Вейланд-Ютани покинула колонию. Цены выросли, а выплаты сократились.
 
@@ -46,11 +46,7 @@ cmu-contracts-loan-active = {$borrower} должен ${$owed} под {$interest}
     [few] цикла
    *[other] циклов
 }.
-cmu-contracts-loan-starting-debt = {$borrower} должен ${$owed} по существующей задолженности под {$interest}% за {$left} {$left ->
-    [one] цикл
-    [few] цикла
-   *[other] циклов
-}.
+cmu-contracts-loan-starting-debt = Стартовый долг · {$borrower} · остаток ${$owed} под {$interest}%. Платежей осталось {$left}. Взнос списывается на рассвете каждые двое суток.
 cmu-contracts-loan-our-turn = {$borrower}: ${$amount} под {$interest}%. Ваш ход.
 cmu-contracts-loan-their-turn = {$borrower}: ${$amount} под {$interest}%. Ожидание ответа другой стороны.
 cmu-contracts-amount = Сумма
@@ -96,7 +92,7 @@ cmu-contracts-announce-loan-missed = {$borrower} пропустил платёж
 }
 cmu-contracts-announce-loan-forced = {$borrower} пропустил три платежа по займу подряд. Вейланд-Ютани принудительно взыскала очередной взнос в размере ${$amount}.
 cmu-contracts-announce-loan-called-paid = Вейланд-Ютани потребовала досрочного погашения займа. {$borrower} выплатил остаток задолженности в размере ${$owed}.
-cmu-contracts-announce-loan-called-short = Вейланд-Ютани потребовала досрочного погашения займа. {$borrower} не смог выплатить всю сумму и теперь должен ${$owed}, которые необходимо погасить к следующему циклу.
+cmu-contracts-announce-loan-called-short = Вейланд-Ютани потребовала досрочного погашения займа. {$borrower} не смог выплатить всю сумму и теперь должен ${$owed}, которые необходимо погасить к следующему сроку платежа.
 cmu-contracts-announce-withdrawal-started = Вейланд-Ютани начала вывод своих активов из колонии. До ухода осталось {$minutes} мин. Все непогашенные займы будут взысканы в полном объёме.
 cmu-contracts-announce-withdrawal-done = Вейланд-Ютани покинула колонию. Все непогашенные займы взысканы. Цены в колонии выросли, а доходы сократились на {$percent}%.
 

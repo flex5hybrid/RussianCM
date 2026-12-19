@@ -116,15 +116,14 @@ public sealed class CMUCorporateRelationsTest
             });
             entities.DeleteEntity(ore);
 
-            // Rent and instalments: $500 rent to the colony, a third of each loan back to WY ($575 of the
-            // colony's $1725 starting debt, $800 of UPP's $2400).
+            // First dawn collects rent and ordinary loans only.
             Raise(adminConsole, new CMUContractsSetRentBuiMsg(500));
             relations.RunCycle();
             Assert.Multiple(() =>
             {
-                Assert.That(colony.GetBudget(), Is.EqualTo(5020 + 500 - 575));
-                Assert.That(corporate.GetCorporateBudget(), Is.EqualTo(8035 - 500 + 575 + 800)); // RuCM changes — CFB-07
-                Assert.That(relations.GetOwed(CMUCorporateRelationsSystem.ColonyBorrower), Is.EqualTo(1150));
+                Assert.That(colony.GetBudget(), Is.EqualTo(5020 + 500));
+                Assert.That(corporate.GetCorporateBudget(), Is.EqualTo(8035 - 500 + 800)); // RuCM changes — CFB-07
+                Assert.That(relations.GetOwed(CMUCorporateRelationsSystem.ColonyBorrower), Is.EqualTo(1725));
                 Assert.That(relations.GetOwed(Faction), Is.EqualTo(1600));
             });
 
@@ -132,8 +131,10 @@ public sealed class CMUCorporateRelationsTest
             // The third miss in a row is collected by force, into the red: $1600 -> 1920 -> 2304, then $1152 taken.
             ambassador.AdjustFactionBudget(Faction, -ambassador.GetFactionBudget(Faction));
             relations.RunCycle();
+            Assert.That(relations.GetOwed(CMUCorporateRelationsSystem.ColonyBorrower), Is.EqualTo(1150));
             Assert.That(relations.GetOwed(Faction), Is.EqualTo(1920));
             relations.RunCycle();
+            Assert.That(relations.GetOwed(CMUCorporateRelationsSystem.ColonyBorrower), Is.EqualTo(1150));
             Assert.That(relations.GetOwed(Faction), Is.EqualTo(2304));
             relations.RunCycle();
             Assert.Multiple(() =>

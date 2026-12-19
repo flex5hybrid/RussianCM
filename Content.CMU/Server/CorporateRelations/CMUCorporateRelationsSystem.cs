@@ -1,4 +1,6 @@
 using System.Linq;
+using Content.Server.GameTicking;
+using Content.Shared.CMU14.PlanetSky;
 using Content.Server.Chat.Systems;
 using Content.Server.CMU14.Ambassador;
 using Content.Server.CMU14.Chat;
@@ -36,7 +38,11 @@ public sealed partial class CMUCorporateRelationsSystem : EntitySystem
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
 
-    public static readonly TimeSpan Cycle = TimeSpan.FromMinutes(15);
+    [Dependency] private GameTicker _ticker = default!;
+
+    public static readonly TimeSpan Cycle = CMUColonyClock.Day;
+    private int _completedDays;
+    private bool _aligned;
     public const int RentCap = 1500;
     public const string ColonyBorrower = "colony";
 
@@ -134,9 +140,17 @@ public sealed partial class CMUCorporateRelationsSystem : EntitySystem
             Start();
         }
 
+        // The colony can load in the lobby, before the ticker records round start.
+        if (!_aligned && _ticker.RunLevel == GameRunLevel.InRound)
+        {
+            _aligned = true;
+            _completedDays = CMUColonyClock.ShiftIndex(_ticker.RoundDuration()) / CMUColonyClock.ShiftsPerDay;
+            _nextCycleAt = _ticker.RoundStartTimeSpan + Cycle * (_completedDays + 1);
+        }
+
         UpdateWorkOrders(now);
 
-        if (now >= _nextCycleAt)
+        if (_aligned && _ticker.RunLevel == GameRunLevel.InRound && now >= _nextCycleAt)
         {
             _nextCycleAt += Cycle;
             RunCycle();
@@ -152,6 +166,8 @@ public sealed partial class CMUCorporateRelationsSystem : EntitySystem
     private void Start()
     {
         _started = true;
+        _completedDays = 0;
+        _aligned = false;
         _nextCycleAt = _timing.CurTime + Cycle;
         StartLoans();
     }
@@ -162,7 +178,8 @@ public sealed partial class CMUCorporateRelationsSystem : EntitySystem
     internal void RunCycle()
     {
         CollectRent();
-        CollectInstallments();
+        _completedDays++;
+        CollectInstallments(CMUColonyClock.StartingDebtDue(_completedDays));
         _workOrdersFrozen = false;
         UpdateAllUi();
     }
