@@ -73,8 +73,17 @@ highp vec4 cpRender(highp vec2 uv, highp vec2 data) {
     // Flames taper and advect vertically. The fireball cools from its irregular outside edge.
     highp float body = 0.86 - r + (n - 0.5) * 1.16;
     if (code < 3.5) {
-        highp float bend = (cpNoise(vec2(seed, p.y * 1.6 - age * 4.0)) - 0.5) * 0.58;
-        body = 0.79 - length(vec2((p.x + bend) * (1.1 + uv.y * 1.36), p.y + 0.21)) + (n - 0.5) * 1.4;
+        // The vertex carries the fuel colour. Keep the bright root anchored while
+        // two filaments shear apart and thin out towards the tip.
+        highp float bend = (cpNoise(vec2(seed, p.y * 1.9 - age * 3.7)) - 0.5) * (0.16 + 0.62 * uv.y);
+        highp float axis = p.x + bend;
+        highp float fork = abs(abs(axis) - uv.y * 0.22);
+        highp float width = mix(0.54, 0.025, smoothstep(0.14, 1.0, uv.y));
+        highp float plume = width - fork + (n - 0.5) * (0.42 + uv.y * 0.33);
+        highp float mask = smoothstep(-0.09, 0.12, plume) * rim * smoothstep(0.03, 0.23, uv.y);
+        highp float core = smoothstep(0.02, 0.52, plume) * (1.0 - uv.y);
+        return vec4(mix(vec3(0.92, 0.73, 0.68), vec3(1.95, 2.22, 2.74), core),
+            mask * (1.0 - smoothstep(0.63, 1.0, uv.y)));
     }
     highp float heat = clamp(body * 1.38 + n * 0.67 - age * 0.81 - p.y * 0.24, 0.0, 1.0);
     highp vec3 rgb = mix(vec3(0.13, 0.058, 0.028), vec3(1.18, 0.21, 0.01), smoothstep(0.03, 0.41, heat));

@@ -80,7 +80,8 @@ internal sealed record CMUColonySoundscape(
     {
         bool Has(string text) => id.Contains(text, StringComparison.OrdinalIgnoreCase);
 
-        if (Has("Cave") || Has("Tunnel") || Has("Underground") || Has("Mineshaft") || Has("Basement"))
+        if (Has("Cave") || Has("Tunnel") || Has("Underground") || Has("Mineshaft") || Has("Basement") ||
+            Has("Sewer") || Has("Catacomb") || Has("Subterranean") || Has("Cavern") || Has("Undercroft"))
             return "karst";
         if (Has("Medbay") || Has("Medical") || Has("Hospital") || Has("Morgue") || Has("Cryo"))
             return "Ship/coolant";

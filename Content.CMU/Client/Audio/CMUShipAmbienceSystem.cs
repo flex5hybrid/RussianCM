@@ -2,6 +2,7 @@ using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14;
+using Content.Shared.CMU14.Audio;
 using Content.Shared.CMU14.Dropship.MultiDeck;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Shuttles.Systems;
@@ -53,6 +54,8 @@ public sealed partial class CMUShipAmbienceSystem : EntitySystem
         public float Gain;
     }
 
+    private readonly Loop _breach = new("breach");
+    internal bool Hijacked { get; private set; }
     private readonly Loop _hull = new("hull");
     private readonly Loop _ducts = new("ducts");
     private readonly Dictionary<Room, Loop> _rooms = new()
@@ -66,7 +69,7 @@ public sealed partial class CMUShipAmbienceSystem : EntitySystem
     };
 
     private float _volume;
-    private float Output => _volume * _reports.AmbienceGain;
+    private float Output => _volume * _reports.AmbienceGain * CMUAmbienceMix.Master;
     private readonly HashSet<EntityUid> _inFlight = new();
     private EntityUid? _resonance;
     private float _resonanceGain;
@@ -98,6 +101,8 @@ public sealed partial class CMUShipAmbienceSystem : EntitySystem
     private void StopAll()
     {
         Stop(_hull);
+        Stop(_breach);
+        Hijacked = false;
         Stop(_ducts);
         foreach (var loop in _rooms.Values)
             Stop(loop);
@@ -157,7 +162,7 @@ public sealed partial class CMUShipAmbienceSystem : EntitySystem
         base.Update(frameTime);
         if (_volume <= 0 || _player.LocalEntity == null)
         {
-            if (CurrentRoom != Room.OffShip || _hull.Gain > 0)
+            if (CurrentRoom != Room.OffShip || _hull.Gain > 0 || _breach.Gain > 0)
                 StopAll();
             return;
         }
@@ -170,12 +175,14 @@ public sealed partial class CMUShipAmbienceSystem : EntitySystem
             if (room != CurrentRoom && room != Room.OffShip)
                 _nextDetail = now + TimeSpan.FromSeconds(_random.NextFloat(8, 19));
 
+            Hijacked = room != Room.OffShip && TryComp(_player.LocalEntity, out TransformComponent? listener) &&
+                HasComp<CMUHijackAcousticsComponent>(listener.MapUid);
             CurrentRoom = room;
             if (room != Room.OffShip)
                 ListenForLanding(now);
         }
 
-        if (CurrentRoom == Room.OffShip && _hull.Gain == 0)
+        if (CurrentRoom == Room.OffShip && _hull.Gain == 0 && _breach.Gain == 0)
             return;
 
         // The hull fades last so a deck transition never restarts the motors.
@@ -199,6 +206,9 @@ public sealed partial class CMUShipAmbienceSystem : EntitySystem
             vibration += 0.58f * MathF.Exp(-1.55f * t) * (1f + 0.36f * MathF.Sin(t * 21));
         }
 
+        Mix(_breach, Hijacked ? .125f : 0f, frameTime * .055f);
+        if (Hijacked)
+            air *= .35f;
         Mix(_hull, hull * (power ? 1f : 0.44f), frameTime * 0.055f, vibration);
         Mix(_ducts, power ? air : 0f, frameTime * 0.055f);
         foreach (var (room, loop) in _rooms)
@@ -207,7 +217,7 @@ public sealed partial class CMUShipAmbienceSystem : EntitySystem
         if (TryComp(_resonance, out AudioComponent? response))
             _audio.SetGain(_resonance, _resonanceGain * Output, response);
 
-        if (CurrentRoom == Room.OffShip && _hull.Gain == 0)
+        if (CurrentRoom == Room.OffShip && _hull.Gain == 0 && _breach.Gain == 0)
         {
             StopAll();
             return;
@@ -312,6 +322,12 @@ public sealed partial class CMUShipAmbienceSystem : EntitySystem
             Room.Quarters => ("strain", 78),
             _ => ("bleed", 44),
         };
+
+        if (Hijacked)
+        {
+            accent = "strain";
+            interval = 13;
+        }
 
         _nextDetail = now + TimeSpan.FromSeconds(interval * _random.NextFloat(0.72f, 1.43f));
         if (TryComp(_detail, out AudioComponent? _))

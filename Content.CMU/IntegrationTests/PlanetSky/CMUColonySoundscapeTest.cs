@@ -61,6 +61,12 @@ public sealed class CMUColonySoundscapeTest : GameTest
             await Server.WaitAssertion(() => SetArea("CMUAreaMcneilDeepCaves"));
             await Check("leaves", "karst", null);
 
+            await Server.WaitAssertion(() =>
+            {
+                SetArea("CMUAreaShepSRiver");
+                SEntMan.EnsureComponent<Content.Shared.CMU14.Audio.CMUCabinAcousticsComponent>(map.MapUid);
+            });
+            await Check("leaves", null, null);
             await Server.WaitAssertion(() => SEntMan.RemoveComponent<CMUMapAmbienceComponent>(map.MapUid));
             await Check(null, null, null);
         }
@@ -86,6 +92,12 @@ public sealed class CMUColonySoundscapeTest : GameTest
                 Assert.That(mix.Bed, Is.EqualTo(bed));
                 Assert.That(mix.LocalLayer, Is.EqualTo(area));
                 Assert.That(mix.WeatherLayer, Is.EqualTo(weather));
+                if (bed != null && area != "rapids")
+                {
+                    Assert.That(mix.Isolated, Is.EqualTo(weather == null));
+                    foreach (var name in new[] { "wind", "woodland", "crickets", "leaves", "weather/WeatherRain" })
+                        Assert.That(mix.TargetOf(name), Is.Zero, name);
+                }
             });
         }
     }

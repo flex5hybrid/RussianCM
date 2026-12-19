@@ -82,7 +82,7 @@ internal sealed partial class CMUCombatParticles
     }
 
     public void Muzzle(MapCoordinates point, Vector2 direction, double now, bool mortar,
-        CMUImpactSurface ground = CMUImpactSurface.Dust)
+        CMUImpactSurface ground = CMUImpactSurface.Dust, Vector2 platformVelocity = default)
     {
         var angle = MathF.Atan2(direction.Y, direction.X);
         if (mortar)
@@ -91,7 +91,7 @@ internal sealed partial class CMUCombatParticles
             GroundWash(point, now, .62f, 9, Dust(ground));
         }
 
-        // Short high-pressure jet followed by slower vapour escaping from the same fixed muzzle.
+        // Short high-pressure jet followed by slower vapour escaping from the moving muzzle.
         var count = mortar ? 14 : 6;
         for (var i = 0; i < count; i++)
         {
@@ -99,8 +99,10 @@ internal sealed partial class CMUCombatParticles
             var axis = Unit(angle + Rand(-.32f, .32f));
             var velocity = axis * ((1 - p) * (mortar ? 9 : 4.8f)) + Unit(Rand(0, MathF.Tau)) * (mortar ? 1.3f : .46f);
             var width = (mortar ? 2.05f : .75f) * Rand(.74f, 1.23f);
-            Emit(point, mortar, Shape.Cloud, now + p * (mortar ? .34f : .18f),
-                (mortar ? 2.14f : .86f) * Rand(.72f, 1.16f), velocity, mortar ? 4 : 6,
+            var delay = p * (mortar ? .34f : .18f);
+            var origin = new MapCoordinates(point.Position + platformVelocity * delay, point.MapId);
+            Emit(origin, mortar, Shape.Cloud, now + delay,
+                (mortar ? 2.14f : .86f) * Rand(.72f, 1.16f), velocity + platformVelocity, mortar ? 4 : 6,
                 new(width * (mortar ? .32f : .21f)), new(width, width * 1.18f),
                 Smoke, Rand(.19f, .45f), spin: Rand(-1.6f, 1.6f));
         }
@@ -266,23 +268,31 @@ internal sealed partial class CMUCombatParticles
         return true;
     }
 
+    internal static Vector4 FlameTint(Color color)
+    {
+        var peak = Math.Max(.01f, Math.Max(color.R, Math.Max(color.G, color.B)));
+        return new(.08f + .92f * color.R / peak, .08f + .92f * color.G / peak, .08f + .92f * color.B / peak, 1);
+    }
+
     // Continuous emitters don't consume burst slots. Staggering the tongues prevents synchronized fire tiles.
     public static Sample Fire(Vector2 center, int seed, int i, int intensity, double now)
     {
         var variant = unchecked(seed * 17 + i * 97) & 255;
         var k = .52f + .16f * intensity;
-        var speed = i == 0 ? .58 : i < 4 ? 1.85 : 1.16;
+        var speed = i == 0 ? .46 : i < 4 ? 1.42 : .87;
         var t = (float) ((now * (speed + variant * .0007) + variant * .239) % 1);
         var alpha = MathF.Sin(t * MathF.PI);
+        if (i >= 4)
+            alpha *= .72f * MathF.Max(0, MathF.Sin(variant * 9 + (float) now * 2.4f));
         var drift = MathF.Sin(variant + t * 4);
         if (i == 0)
             return new(Shape.Cloud, center + new Vector2(.23f * drift, .41f + 1.24f * t) * k,
-                new Vector2(.55f + t * 1.06f) * k, new(.16f, .15f, .14f, alpha * .66f), t, t, variant);
+                new Vector2(.55f + t * 1.06f) * k, new(.16f, .15f, .14f, alpha * .42f), t, t, variant);
         if (i < 4)
             return new(Shape.Flame, center + new Vector2((i - 2) * .215f + drift * .08f, .16f + t * .36f) * k,
-                new Vector2(.84f - t * .23f, 1.18f + drift * .26f) * k,
-                new(1, 1, 1, alpha * .89f), drift * .15f, t, variant);
+                new Vector2(.72f - t * .22f, 1.05f + drift * .23f + .37f * alpha) * k,
+                new(1, 1, 1, alpha * .78f), drift * .21f, t, variant);
         return new(Shape.Streak, center + new Vector2(.31f * drift, .28f + t * 1.22f) * k,
-            new(.094f, .12f), new(1, 1, 1, alpha), -.5f * drift, t, variant);
+            new(.052f, .087f), new(1, 1, 1, alpha), -.5f * drift, t, variant);
     }
 }

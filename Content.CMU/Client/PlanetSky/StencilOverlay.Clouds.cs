@@ -36,7 +36,7 @@ public sealed partial class StencilOverlay
         if (glow > 0)
             handle.DrawTextureRect(_cloudMask, bounds.Enlarged(3f), new Color(1f, .55f, .29f, glow));
         var drift = reduced ? Vector2.Zero : sky.Drift;
-        var haze = .12f * sky.Dawn + .095f * sky.Storm;
+        var haze = (.09f * sky.Dawn + .065f * sky.Storm) * CMUWindSystem.ParticleLight(sky.Night);
         if (sky.Sun > 0 || haze > .001f)
             DrawBanks(handle, bounds, sky, drift, haze);
 
@@ -97,27 +97,30 @@ public sealed partial class StencilOverlay
         var dust = !ash && sky.Sand > .01f;
         var offset = sky.Drift + (ash ? new Vector2(0, -.63f * sky.Time) : Vector2.Zero);
         var area = bounds.Enlarged(1);
-        var cell = Math.Max(ash ? 2 : 4, (int) MathF.Ceiling(MathF.Sqrt(area.Width * area.Height / 220)));
+        var cell = Math.Max(ash ? 2 : dust ? 7 : 5, (int) MathF.Ceiling(MathF.Sqrt(area.Width * area.Height / 220)));
         for (var x = (int) MathF.Floor((area.Left - offset.X) / cell); x * cell + offset.X < area.Right; x++)
         for (var y = (int) MathF.Floor((area.Bottom - offset.Y) / cell); y * cell + offset.Y < area.Top; y++)
         {
             var seed = Noise(x, y);
+            if (dust && (seed & 1) != 0)
+                continue;
             var phase = (seed >> 16) * .0001f + sky.Time * (1.1f + (seed & 7) * .18f);
             var point = (new Vector2(x, y) + Scatter(seed)) * cell + offset
                 + new Vector2(.28f * MathF.Sin(phase), .19f * MathF.Cos(phase));
             var pulse = .5f + .5f * MathF.Sin(phase * .57f);
+            var light = CMUWindSystem.ParticleLight(sky.Night);
             var strength = Math.Clamp((sky.Wind.Length() - .36f) * 1.24f, 0, 1);
             if (dust)
             {
                 var extent = new Vector2(1.5f + pulse, .36f + .4f * pulse);
-                var color = new Color(.86f, .7f, .49f, .25f * sky.Sand * strength * pulse * (1 - sky.Rain));
+                var color = new Color(.65f, .57f, .48f, .13f * light * sky.Sand * strength * pulse * (1 - sky.Rain));
                 handle.DrawTextureRect(_cloudMask!, new Box2(point - extent, point + extent), color);
                 continue;
             }
 
             var size = ash ? .028f : .076f;
             var wing = new Vector2(MathF.Sin(phase * 2), MathF.Cos(phase)) * size;
-            var opacity = (.25f + .7f * pulse) * (ash ? MathF.Sqrt(sky.Ash) : strength * (1 - sky.Storm));
+            var opacity = light * (.25f + .7f * pulse) * (ash ? MathF.Sqrt(sky.Ash) : strength * (1 - sky.Storm));
             var tint = ash
                 ? ((seed & 1) == 0 ? new Color(.31f, .29f, .31f, opacity) : new Color(.83f, .79f, .7f, opacity))
                 : sky.Woodland ? new Color(.68f, .64f, .24f, opacity) : new Color(.8f, .76f, .63f, opacity);
@@ -145,7 +148,7 @@ public sealed partial class StencilOverlay
         var center = _transform.GetWorldPosition(xform) + new Vector2(0, .31f + .16f * phase)
             + facing * (.12f + .28f * phase) + sky.Wind * (.2f * phase);
         var size = new Vector2(.13f + .28f * phase, .09f + .2f * phase);
-        var color = new Color(.86f, .94f, 1, .55f * sky.Snow * MathF.Sin(phase * MathF.PI));
+        var color = new Color(.86f, .94f, 1, .55f * CMUWindSystem.ParticleLight(sky.Night) * sky.Snow * MathF.Sin(phase * MathF.PI));
         args.WorldHandle.DrawTextureRect(_cloudMask!, new Box2(center - size, center + size), color);
     }
 
@@ -164,7 +167,7 @@ public sealed partial class StencilOverlay
                     !xform.Anchored)
                     continue;
                 _lamps.Add(uid);
-                if (_lamps.Count == 8)
+                if (_lamps.Count == 16)
                     break;
             }
             _lampCandidates.Clear();
@@ -176,12 +179,14 @@ public sealed partial class StencilOverlay
                 !_entManager.TryGetComponent(uid, out TransformComponent? xform) || xform.MapID != args.MapId)
                 continue;
             var center = _transform.GetWorldPosition(xform);
-            for (var i = 0; i < 3; i++)
+            var seed = _entManager.GetNetEntity(uid).GetHashCode();
+            var (count, fade) = CMUWindSystem.MothVisit(seed, sky.Time);
+            for (var i = 0; i < count; i++)
             {
-                var t = sky.Time * (2.5f + i) + i * 4 + (uid.GetHashCode() & 63);
+                var t = sky.Time * (2.5f + i) + i * 4 + (seed & 63);
                 var point = center + new Vector2(.43f * MathF.Cos(t), .28f * MathF.Sin(t * 1.58f));
                 var wing = new Vector2(.023f, .021f * MathF.Cos(t * 5));
-                args.WorldHandle.DrawLine(point - wing, point + wing, new Color(1f, .92f, .69f, .75f * sky.Night * (1 - sky.Storm)));
+                args.WorldHandle.DrawLine(point - wing, point + wing, new Color(1f, .92f, .69f, .46f * fade * sky.Night * (1 - sky.Storm)));
             }
         }
     }

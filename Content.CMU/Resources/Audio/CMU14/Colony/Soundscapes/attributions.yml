@@ -1,6 +1,5 @@
 - files:
   - "borer.ogg"
-  - "breakers.ogg"
   - "caldera.ogg"
   - "canopy.ogg"
   - "cinders.ogg"
@@ -26,9 +25,23 @@
   - "rockfall.ogg"
   - "sleet.ogg"
   - "spillway.ogg"
-  - "tinroof.ogg"
   - "viaduct.ogg"
   - "whiteout.ogg"
   license: "CC0-1.0"
   copyright: "Original procedural synthesis for RussianCM. No sampled audio."
   source: "https://github.com/Russian-Colonial-Marines/RussianCM"
+
+- files: ["breakers.ogg"]
+  license: "Public Domain"
+  copyright: "On a pebble beach by earthcalling via PDSounds. Excerpt, EQ, level adjustment and loop crossfade by RussianCM."
+  source: "https://commons.wikimedia.org/wiki/File:On_a_pebble_beach.ogg"
+
+- files: ["tinroof.ogg"]
+  license: "Public Domain"
+  copyright: "Rain on a veranda and t by ezwa via PDSounds. Excerpt, EQ, level adjustment and loop crossfade by RussianCM."
+  source: "https://commons.wikimedia.org/wiki/File:Rain_on_a_veranda_and_t.ogg"
+
+- files: ["wind.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "wind_2_1, wind_2_2 and wind_3_1 by Citadel Station 13. Filtered, retimed, layered and looped by RussianCM."
+  source: "https://github.com/Citadel-Station-13/Citadel-Station-13-RP/tree/28e11dee540e61b6c42fa293c1e1da087c1c2b0a"

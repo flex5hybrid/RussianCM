@@ -46,16 +46,28 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
 
         var player = _playerManager.LocalEntity;
 
-        if (player == null)
+        // CMU14 Begin - stop orphaned streams and leave rain, roofs and enclosed grids to the mixer.
+        if (!TryComp(player, out TransformComponent? playerXform))
+        {
+            var stale = EntityQueryEnumerator<WeatherStatusEffectComponent>();
+            while (stale.MoveNext(out var effect))
+                effect.Stream = _audio.Stop(effect.Stream);
             return;
+        }
 
-        var playerXform = Transform(player.Value);
+        var colony = HasComp<Content.Shared.CMU14.PlanetSky.CMUMapAmbienceComponent>(playerXform.MapUid) ||
+            HasComp<Content.Shared.CMU14.ZLevelBuilding.ZGeneratedStoneComponent>(playerXform.MapUid) ||
+            TryComp(playerXform.MapUid, out Content.Shared.CMU14.ZLevels.Core.Components.CMUZLevelMapComponent? level)
+                && level.Depth < 0 ||
+            EntityManager.System<Content.Client.CMU14.PlanetSky.CMUMapAmbienceSystem>()
+                .IsCabin(playerXform.GridUid, playerXform.MapUid);
+        // CMU14 End
         float? cachedOcclusion = null;
 
         var query = EntityQueryEnumerator<WeatherStatusEffectComponent, StatusEffectComponent>();
         while (query.MoveNext(out var uid, out var weather, out var status))
         {
-            if (weather.Sound == null || status.AppliedTo != playerXform.MapUid)
+            if (colony || weather.Sound == null || status.AppliedTo != playerXform.MapUid) // CMU14
             {
                 weather.Stream = _audio.Stop(weather.Stream);
                 continue;

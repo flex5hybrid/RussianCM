@@ -85,6 +85,11 @@ public sealed class CMUShipAmbienceTest : GameTest
                 SEntMan.Dirty(map.Grid.Owner, areas);
             });
             await Check(Room.Medical);
+            await Client.WaitAssertion(() => Assert.That(Client.System<CMUShipAmbienceSystem>().Hijacked, Is.False));
+            await Server.WaitAssertion(() =>
+                SEntMan.EnsureComponent<Content.Shared.CMU14.Audio.CMUHijackAcousticsComponent>(map.MapUid));
+            await Check(Room.Medical);
+            await Client.WaitAssertion(() => Assert.That(Client.System<CMUShipAmbienceSystem>().Hijacked, Is.True));
 
             await Server.WaitAssertion(() => SEntMan.RemoveComponent<ShipFactionComponent>(map.Grid.Owner));
             await Check(Room.OffShip);

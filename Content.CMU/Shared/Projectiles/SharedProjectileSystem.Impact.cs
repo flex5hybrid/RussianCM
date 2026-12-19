@@ -24,6 +24,7 @@ public enum CMUImpactSurface : byte
     Water,
     Armor,
     Ricochet,
+    Flesh,
 }
 
 // Piggyback on the existing predicted impact, including its shooter exclusion and PVS filter.
@@ -35,15 +36,25 @@ public sealed partial class ImpactEffectEvent
 
 public abstract partial class SharedProjectileSystem
 {
+    internal static CMUImpactSurface XenoSurface(string? id) => id switch
+    {
+        "RMCXenoCrusher" or "RMCXenoCrusherCharger" or "RMCXenoRavagerHedgehog" or
+            "CMXenoWarriorBulwark" => CMUImpactSurface.Armor,
+        _ => CMUImpactSurface.Flesh,
+    };
+
     internal CMUImpactSurface CMUHitSurface(EntityUid target)
     {
+        if (HasComp<Content.Shared._RMC14.Xenonids.XenoComponent>(target))
+            return XenoSurface(Prototype(target)?.ID);
+
         if (HasComp<MobStateComponent>(target) || HasComp<BloodstreamComponent>(target))
         {
             if (HasComp<CMArmorComponent>(target) ||
                 EntityManager.System<InventorySystem>().TryGetSlotEntity(target, "outerClothing", out var worn) &&
                 HasComp<CMArmorComponent>(worn))
                 return CMUImpactSurface.Armor;
-            return CMUImpactSurface.None;
+            return CMUImpactSurface.Flesh;
         }
         if (HasComp<BarricadeSandbagComponent>(target))
             return CMUImpactSurface.Dust;

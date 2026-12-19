@@ -28,6 +28,8 @@ public sealed class CMUVehicleInteriorPhysicsTest : GameTest
             cabin = SEntMan.GetComponent<VehicleInteriorComponent>(tank).Grid;
             Assert.That(SEntMan.GetComponent<PhysicsComponent>(tank).BodyType, Is.EqualTo(exterior));
 
+            var cabinMap = SEntMan.GetComponent<TransformComponent>(cabin).MapUid!.Value;
+            Assert.That(SEntMan.GetComponent<Content.Shared.CMU14.Audio.CMUCabinAcousticsComponent>(cabinMap).Tank, Is.True);
             var transform = Server.System<SharedTransformSystem>();
             position = transform.GetWorldPosition(cabin);
             rotation = transform.GetWorldRotation(cabin);

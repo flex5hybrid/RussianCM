@@ -1,3 +1,8 @@
+using Content.Shared._RMC14.Dropship;
+using Content.Shared.CMU14;
+using Content.Shared.CMU14.Audio;
+using Content.Shared.CMU14.Dropship.MultiDeck;
+using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Client.CMU14.Audio;
 using Content.Client.Weather;
 using Content.Shared.CCVar;
@@ -45,12 +50,13 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
     [Dependency] private CMUCombatParticleSystem _particles = default!;
     [Dependency] private CMUWindSystem _wind = default!;
 
-    private const int SearchRadius = 3;
-    private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(0.25);
-    private static readonly Vector2i[] Neighbours = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
-
-    private readonly Queue<TileRef> _frontier = new();
-    private readonly HashSet<Vector2i> _visited = new();
+    private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(.15);
+    private EntityUid? _gridUid;
+    private bool _sealed;
+    private bool _covered;
+    private bool _fading;
+    internal bool Isolated => _sealed;
+    internal float TargetOf(string name) => _layers.TryGetValue(name, out var layer) ? layer.Target : 0f;
 
     private readonly Dictionary<string, Layer> _layers = new();
     private sealed class Layer(SoundSpecifier sound)
@@ -64,7 +70,7 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
 
     private float _volume;
     private float _windSpeed;
-    private float Output => _volume * _reports.AmbienceGain;
+    private float Output => _volume * _reports.AmbienceGain * CMUAmbienceMix.Master;
     private string? _colony;
     private EntityUid? _mapUid;
     private TimeSpan _nextCheck;
@@ -100,32 +106,47 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
         _detail = _audio.Stop(_detail);
         _lastDetail = null;
         LocalLayer = WeatherLayer = Bed = _colony = null;
-        _mapUid = null;
+        _mapUid = _gridUid = null;
+        _covered = _sealed = _fading = false;
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
         if (_volume <= 0 || _player.LocalEntity is not { } player ||
-            !TryComp(player, out TransformComponent? xform) || xform.MapUid is not { } map ||
-            !TryComp(map, out CMUMapAmbienceComponent? ambience))
+            !TryComp(player, out TransformComponent? xform) || xform.MapUid is not { } map)
         {
-            if (_mapUid != null)
+            if (_mapUid != null || _layers.Count != 0)
                 Stop();
             return;
         }
 
         var now = _timing.CurTime;
-        if (_colony != ambience.ColonyMapId)
+        if (!TryComp(map, out CMUMapAmbienceComponent? ambience))
         {
-            Stop();
-            _colony = ambience.ColonyMapId;
-            _nextDetail = now + TimeSpan.FromSeconds(_random.NextFloat(12, 28));
+            if (_layers.Count == 0 && _mapUid == null)
+                return;
+            if (!_fading)
+            {
+                FadeOut();
+                _mapUid = _gridUid = null;
+                _colony = Bed = LocalLayer = WeatherLayer = null;
+                _fading = true;
+            }
         }
-
-        if (_mapUid != map || now >= _nextCheck)
+        else if (_mapUid != map || _gridUid != xform.GridUid || now >= _nextCheck ||
+                 _colony != ambience.ColonyMapId)
         {
+            if (_colony != ambience.ColonyMapId || _gridUid != xform.GridUid)
+            {
+                CancelDetail();
+                _colony = ambience.ColonyMapId;
+                _nextDetail = now + TimeSpan.FromSeconds(_random.NextFloat(12, 28));
+            }
+
+            _fading = false;
             _mapUid = map;
+            _gridUid = xform.GridUid;
             _nextCheck = now + CheckInterval;
             foreach (var layer in _layers.Values)
                 layer.Target = 0;
@@ -138,8 +159,8 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
         foreach (var (name, layer) in _layers)
         {
             var response = CMUColonySoundscape.Response(name, _facility.Powered, wildlife, _windSpeed);
-            var step = frameTime * (response == 0 ? 0.58f : 0.065f);
-            layer.Gain += Math.Clamp(layer.Target * response - layer.Gain, -step, step);
+            layer.Gain = CMUAmbienceMix.Approach(layer.Gain, layer.Target * response, frameTime,
+                _sealed || _fading || response == 0);
             if (layer.Gain <= 0)
             {
                 _audio.Stop(layer.Stream);
@@ -147,13 +168,14 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
                 continue;
             }
 
-            var gain = layer.Gain * output;
+            var gain = layer.Gain * output * CMUAmbienceMix.Trim(name);
             if (!TryComp(layer.Stream, out AudioComponent? audio))
             {
                 var parameters = layer.Sound.Params.WithLoop(true).WithPlayOffset((float) now.TotalSeconds)
                     .WithVolume(SharedAudioSystem.GainToVolume(gain));
                 layer.Stream = _audio.PlayGlobal(layer.Sound, Filter.Local(), false, parameters)?.Entity;
-                continue;
+                if (!TryComp(layer.Stream, out audio))
+                    continue;
             }
 
             _audio.SetGain(layer.Stream, gain, audio);
@@ -189,6 +211,24 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
         }
     }
 
+    private void CancelDetail()
+    {
+        _detail = _audio.Stop(_detail);
+        _lastDetail = null;
+    }
+
+    private void FadeOut()
+    {
+        CancelDetail();
+        foreach (var layer in _layers.Values)
+            layer.Target = 0;
+    }
+
+    // Use the listener's physical grid even when a gunner is looking through a remote camera.
+    internal bool IsCabin(EntityUid? grid, EntityUid? map) =>
+        HasComp<DropshipComponent>(grid) || HasComp<DropshipDeckComponent>(grid) ||
+        HasComp<ShipFactionComponent>(grid) || HasComp<CMUCabinAcousticsComponent>(map);
+
     private void Sample(EntityUid map, TransformComponent xform, CMUMapAmbienceComponent ambience)
     {
         CMUColonySoundscape.Profiles.TryGetValue(ambience.ColonyMapId, out var profile);
@@ -197,28 +237,45 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
         var area = _areas.TryGetArea(xform.Coordinates, out _, out var proto)
             ? CMUColonySoundscape.AreaLayer(proto.ID)
             : null;
-        var underground = HasComp<ZGeneratedStoneComponent>(map) || environment == ColonyEnvironment.Underground || area == "karst";
-        var sealedRoom = underground || environment == ColonyEnvironment.Sealed;
-        var occlusion = 0f;
-        var open = sealedRoom ? 0f : Exposure(xform, out occlusion);
-        var covered = open < 1;
-        _windSpeed = sealedRoom ? 0 : _wind.Velocity(_transform.GetMapCoordinates(xform)).Length();
-        var weather = SampleWeather(map, sealedRoom, covered);
-        var outdoors = open * (1 - 0.65f * weather);
-        var throughWalls = open == 0 ? ambience.IndoorOcclusion : occlusion;
-        var baseGain = ambience.IndoorGain + (1 - ambience.IndoorGain) * open;
-        if (ambience.Ambience is { } background)
+        WeatherLayer = LocalLayer = null;
+        if (xform.GridUid is not { } grid || IsCabin(grid, map))
         {
-            // Fiorina and Corsat keep a legacy engine layer alongside their district loops.
+            _sealed = _covered = true;
+            FadeOut();
+            return;
+        }
+
+        var underground = HasComp<ZGeneratedStoneComponent>(map) ||
+            TryComp(map, out CMUZLevelMapComponent? level) && level.Depth < 0 ||
+            environment == ColonyEnvironment.Underground || area == "karst";
+        var isolated = underground || environment == ColonyEnvironment.Sealed;
+        var covered = isolated || !Exposed(grid, xform);
+        if (covered != _covered || isolated != _sealed)
+        {
+            CancelDetail();
+            _nextDetail = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(12, 28));
+        }
+        _sealed = isolated;
+        _covered = covered;
+        // Only a true exterior tile gets wildlife. A nearby street must not turn a closed room into a forest.
+        var open = covered ? 0f : 1f;
+        var occlusion = covered ? ambience.IndoorOcclusion : 0f;
+        _windSpeed = covered ? 0 : _wind.Velocity(_transform.GetMapCoordinates(xform)).Length();
+        var weather = SampleWeather(map, isolated, covered);
+        var outdoors = open * (1 - 0.65f * weather);
+        var throughWalls = occlusion;
+        var baseGain = covered ? Math.Min(.14f, ambience.IndoorGain) : 1f;
+        if (ambience.Ambience is { } background && (!covered || environment == ColonyEnvironment.Sealed ||
+            environment == ColonyEnvironment.Underground))
+        {
             var layer = background is SoundPathSpecifier path && path.Path.ToString() == "/Audio/Ambience/Objects/engine_hum.ogg"
                 ? "engine"
                 : "background";
-            Request(layer, SharedAudioSystem.VolumeToGain(background.Params.Volume) * baseGain *
+            Request(layer, Math.Min(.13f, SharedAudioSystem.VolumeToGain(background.Params.Volume)) *
                 (1 - 0.45f * weather), throughWalls, background);
         }
         if (ambience.Outdoor is { } wind)
-            Request("wind", SharedAudioSystem.VolumeToGain(wind.Params.Volume) * outdoors *
-                (profile == null ? 1f : 0.38f), occlusion, wind);
+            Request("wind", Math.Min(.10f, SharedAudioSystem.VolumeToGain(wind.Params.Volume)) * outdoors, occlusion);
 
         var day = CMUColonySoundscape.DayWeight(CMUColonyClock.SolarTime(_ticker.RoundDuration()), ambience.DayCycle);
         LocalLayer = underground ? "karst" : area;
@@ -231,14 +288,18 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
         if (LocalLayer == "leaves" && !wildlife && environment != ColonyEnvironment.Sealed)
             LocalLayer = null;
 
+        if (covered && LocalLayer is "leaves" or "traffic" or "breakers" or "rapids" or "dunes" or "permafrost")
+            LocalLayer = null;
+
         if (profile != null)
         {
             // Sealed stations and underground colonies carry their own atmosphere into every room.
             var interior = environment is ColonyEnvironment.Sealed or ColonyEnvironment.Underground;
-            var distance = interior ? 1f : underground ? 0.14f : baseGain;
+            var distance = interior ? 1f : underground ? 0f :
+                profile.Bed is "habitat" or "liftshaft" or "pistons" or "borer" ? baseGain : open;
             var filter = interior ? 0 : throughWalls;
             Request(profile.Bed, 0.106f * distance * (1 - weather * 0.34f), filter);
-            var activity = (interior ? 1 : underground ? 0 : 0.2f + 0.8f * open) * (1 - weather * 0.82f);
+            var activity = (interior ? 1 : open) * (1 - weather * 0.82f);
             Request(profile.Day, activity * day * 0.092f, filter);
             Request(profile.Night, activity * (1 - day) * 0.076f, filter);
             Detail(profile, covered, day, weather);
@@ -272,7 +333,8 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
             return 0;
 
         var strength = 0f;
-        var hasSound = false;
+        SoundSpecifier? direct = null;
+        var directId = string.Empty;
         var query = EntityQueryEnumerator<WeatherStatusEffectComponent, StatusEffectComponent>();
         while (query.MoveNext(out var uid, out var weather, out var status))
         {
@@ -286,15 +348,21 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
                 continue;
 
             strength = amount;
-            hasSound = weather.Sound != null;
+            direct = weather.Sound;
+            directId = id;
             WeatherLayer = layer;
         }
 
-        // WeatherSystem already owns the direct rain/wind stream, including its own occlusion.
+        // One envelope owns both the authored exterior and the rain heard through the roof.
+        if (!covered && direct != null)
+        {
+            var gain = Math.Min(.12f, SharedAudioSystem.VolumeToGain(direct.Params.Volume));
+            Request("weather/" + directId, gain * strength, sound: direct);
+        }
         if (WeatherLayer != null)
         {
-            var gain = WeatherLayer == "tinroof" ? 0.135f : covered ? 0.035f : hasSound ? 0.056f : 0.12f;
-            Request(WeatherLayer, gain * strength, covered && WeatherLayer != "tinroof" ? 1.5f : 0);
+            var gain = WeatherLayer == "tinroof" ? .074f : covered ? 0 : direct != null ? .036f : .094f;
+            Request(WeatherLayer, gain * strength);
         }
 
         return strength;
@@ -376,52 +444,11 @@ public sealed partial class CMUMapAmbienceSystem : EntitySystem
         return sand >= 5 ? "dunes" : null;
     }
 
-    /// <summary>Nearest weather-exposed tile within <see cref="SearchRadius"/>, and the occlusion to it.</summary>
-    private float Exposure(TransformComponent xform, out float occlusion)
+    private bool Exposed(EntityUid gridUid, TransformComponent listener)
     {
-        occlusion = 0f;
-        if (xform.GridUid is not { } gridUid || !TryComp(gridUid, out MapGridComponent? grid))
-            return 0;
-
-        TryComp(gridUid, out RoofComponent? roof);
-        var seed = _map.GetTileRef(gridUid, grid, xform.Coordinates);
-        _frontier.Clear();
-        _visited.Clear();
-        _frontier.Enqueue(seed);
-
-        EntityCoordinates? nearest = null;
-        while (_frontier.TryDequeue(out var node))
-        {
-            if (!_visited.Add(node.GridIndices))
-                continue;
-
-            if (_weather.CanWeatherAffect((gridUid, grid, roof), node))
-            {
-                if (node.GridIndices == seed.GridIndices)
-                    return 1;
-
-                nearest = new EntityCoordinates(gridUid, node.GridIndices + grid.TileSizeHalfVector);
-                break;
-            }
-
-            foreach (var offset in Neighbours)
-            {
-                var next = node.GridIndices + offset;
-                if ((next - seed.GridIndices).Length > SearchRadius || _visited.Contains(next))
-                    continue;
-
-                _frontier.Enqueue(_map.GetTileRef(gridUid, grid, next));
-            }
-        }
-
-        _frontier.Clear();
-        _visited.Clear();
-        if (nearest is not { } target)
-            return 0;
-
-        var from = _transform.GetMapCoordinates(xform);
-        var delta = _transform.ToMapCoordinates(target).Position - from.Position;
-        occlusion = _audio.GetOcclusion(from, delta, delta.Length());
-        return 0.65f / MathF.Max(1, delta.Length());
+        if (!TryComp(gridUid, out MapGridComponent? grid))
+            return false;
+        var tile = _map.GetTileRef(gridUid, grid, listener.Coordinates);
+        return _weather.CanWeatherAffect((gridUid, grid, CompOrNull<RoofComponent>(gridUid)), tile);
     }
 }

@@ -101,7 +101,7 @@ public sealed partial class CMUFacilityAudioSystem : EntitySystem
             Sample(listener, now);
         }
 
-        var volume = _volume * _reports.AmbienceGain;
+        var volume = _volume * _reports.AmbienceGain * CMUAmbienceMix.Master;
         if (TryComp(_detail, out AudioComponent? detail))
             _audio.SetGain(_detail, volume * _detailGain, detail);
 
@@ -162,7 +162,8 @@ public sealed partial class CMUFacilityAudioSystem : EntitySystem
             if (clip is "fence" or "drain")
             {
                 if (now < _nextDetail || distance >= bestDetail ||
-                    clip == "fence" && _wind.Velocity(_transform.GetMapCoordinates(xf)).LengthSquared() < 0.64f)
+                    clip == "fence" && (_wind.Velocity(origin) == Vector2.Zero ||
+                        _wind.Velocity(_transform.GetMapCoordinates(xf)).LengthSquared() < 0.64f))
                     continue;
 
                 bestDetail = distance;
@@ -196,7 +197,7 @@ public sealed partial class CMUFacilityAudioSystem : EntitySystem
         var path = rattle ? $"/Audio/Effects/fence_rattle{_random.Next(1, 4)}.ogg" : CMUColonySoundscape.Path("drips");
         _detailGain = rattle ? 0.061f : 0.11f;
         var parameters = AudioParams.Default.WithPitchScale(_random.NextFloat(0.88f, 1.08f))
-            .WithVolume(SharedAudioSystem.GainToVolume(_detailGain * _volume * _reports.AmbienceGain))
+            .WithVolume(SharedAudioSystem.GainToVolume(_detailGain * _volume * _reports.AmbienceGain * CMUAmbienceMix.Master))
             .WithMaxDistance(Range);
         _detail = _audio.PlayEntity(new SoundPathSpecifier(path), Filter.Local(), detail.Value, false, parameters)?.Entity;
     }

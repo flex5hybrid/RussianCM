@@ -1,4 +1,9 @@
-- files: ["woodland.ogg", "traffic.ogg", "report.ogg"]
+- files: ["traffic.ogg", "report.ogg"]
   license: "CC0-1.0"
   copyright: "Original procedural synthesis for RussianCM. No recorded samples."
   source: "https://github.com/Russian-Colonial-Marines/RussianCM"
+
+- files: ["woodland.ogg"]
+  license: "Public Domain"
+  copyright: "Birdsong mild sunny day by stephan via PDSounds. Excerpt, EQ, level adjustment and loop crossfade by RussianCM."
+  source: "https://commons.wikimedia.org/wiki/File:Birdsong_mild_sunny_day.ogg"

@@ -19,6 +19,10 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
 
     private void OnProjectileImpact(ImpactEffectEvent ev)
     {
+        // CMU14 Begin - blood spray replaces the stock unshaded bullet spark on flesh.
+        if (ev.Surface == CMUImpactSurface.Flesh)
+            return;
+        // CMU14 End
         var coords = GetCoordinates(ev.Coordinates);
 
         if (Deleted(coords.EntityId))

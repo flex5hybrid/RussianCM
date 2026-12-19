@@ -616,20 +616,22 @@ public sealed partial class GunSystem : SharedGunSystem
             track.OriginOffset = originOffset; // RMC14
         }
 
-        // CMU14: particles on the muzzle flash (particle explosions)
+        // CMU14 Begin - use the rendered gun before the first TrackUser update. All
+        // emitters see the same tip, even on a rotating or translating gunship.
+        var particles = EntityManager.System<CMU14.PlanetSky.CMUCombatParticleSystem>();
+        var direction = message.Angle.ToVec();
+        if (!droneFlash && TryComp(ent, out TrackUserComponent? tracking))
+        {
+            var worldOffset = particles.MuzzleOffset(gunUid, message.Angle, offset, originOffset);
+            tracking.Offset = (-message.Angle).RotateVec(worldOffset);
+            tracking.OriginOffset = Vector2.Zero;
+            Transform(ent).ActivelyLerping = false;
+            TransformSystem.SetWorldPosition(ent, TransformSystem.GetWorldPosition(gunXform) + worldOffset);
+        }
         var cmuFlashEv = new CMU14.Particles.CMUMuzzleFlashCreatedEvent(ent, message.Angle);
         RaiseLocalEvent(gunUid, ref cmuFlashEv);
-        // CMU14
-
-        // CMU14 Begin: smoke detaches from the flash at the firing position.
-        // MuzzleFlash receives mapDirection.ToAngle(), measured from +X.
-        var direction = message.Angle.ToVec();
-        var smokeOffset = droneFlash || HasComp<VehicleTurretTrackedMuzzleFlashComponent>(ent)
-            ? Vector2.Zero
-            : message.Angle.RotateVec(offset) + TransformSystem.GetWorldRotation(gunUid).RotateVec(originOffset);
-        var particles = EntityManager.System<CMU14.PlanetSky.CMUCombatParticleSystem>();
         if (!TryComp<Content.Shared.CMU14.Particles.ParticleOnMuzzleFlashComponent>(gunUid, out var authored) || authored.Reverse)
-            particles.Smoke(ent, smokeOffset, direction, weapon: gunUid);
+            particles.Smoke(ent, Vector2.Zero, direction, weapon: gunUid);
         if (authored == null)
             particles.Backblast(gunUid, direction);
         // CMU14 End

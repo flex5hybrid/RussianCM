@@ -106,10 +106,11 @@ public sealed partial class StencilOverlay
             return true;
 
         _dropCount = 0;
+        alpha *= CMUWindSystem.ParticleLight(sky.Night);
         var reduced = _config.GetCVar(CCVars.ReducedMotion);
         var time = sky.Outdoor ? sky.Time : (float) _timing.CurTime.TotalSeconds;
         var (wind, driftDistance) = sky.Outdoor ? (sky.Wind, sky.Drift) : CMUWindSystem.Flow(time, .5f);
-        var intensity = Intensity(id);
+        var intensity = Intensity(id) * (kind is Fall.Grit or Fall.Sand ? .58f : 1f);
         var area = args.WorldAABB.Enlarged(1);
         var wet = kind is Fall.Rain or Fall.Acid;
         var sand = kind is Fall.Sand or Fall.Grit;

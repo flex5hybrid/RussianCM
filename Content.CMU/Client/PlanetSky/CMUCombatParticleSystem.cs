@@ -60,8 +60,11 @@ public sealed partial class CMUCombatParticleSystem : EntitySystem
 
         var muzzle = new MapCoordinates(point.Position + offset, point.MapId);
         Particles.Wind = _wind.Velocity(muzzle);
+        var velocity = weapon is { } uid && Transform(uid).GridUid is { } grid
+            ? _physics.GetMapLinearVelocity(_transform.ToCoordinates(grid, muzzle))
+            : Vector2.Zero;
         Particles.Muzzle(muzzle, direction, _timing.CurTime.TotalSeconds, mortar,
-            mortar ? Ground(point) : CMUImpactSurface.None);
+            mortar ? Ground(point) : CMUImpactSurface.None, velocity);
         if (NearEye(point, mortar ? 31 : 18))
             DisturbWildlife();
         if (weapon is { } gun && !mortar)
@@ -70,7 +73,7 @@ public sealed partial class CMUCombatParticleSystem : EntitySystem
 
     private void Impact(ImpactEffectEvent ev)
     {
-        if (ParticleQuality == 0 || ev.Surface == CMUImpactSurface.None || !TryGetEntity(ev.Coordinates.NetEntity, out var parent) || Deleted(parent))
+        if (ParticleQuality == 0 || ev.Surface is CMUImpactSurface.None or CMUImpactSurface.Flesh || !TryGetEntity(ev.Coordinates.NetEntity, out var parent) || Deleted(parent))
             return;
 
         var point = _transform.ToMapCoordinates(GetCoordinates(ev.Coordinates));
@@ -152,11 +155,16 @@ public sealed partial class CMUCombatParticleSystem : EntitySystem
                     ? 1 + (int) level
                     : 2;
                 var breeze = system.FireWind(uid, new MapCoordinates(center, args.MapId));
+                // TileFire is shared by fuel spills, chemical napalm and persistent fires.
+                var fuel = system.TryComp(uid, out Robust.Client.GameObjects.PointLightComponent? light)
+                    ? FlameTint(light.Color)
+                    : FlameTint(Color.Orange);
                 for (var i = 0; i < 6; i++)
                 {
                     var sample = Fire(center, uid.GetHashCode(), i, strength, now);
-                    var drift = i == 0 ? 1.5f : i < 4 ? .09f : .64f;
-                    Add(sample with { Center = sample.Center + breeze * (drift * sample.Phase) }, ref end);
+                    var drift = i == 0 ? 1.5f : i < 4 ? .23f : .64f;
+                    var tint = sample.Hot ? sample.Tint * fuel : sample.Tint;
+                    Add(sample with { Center = sample.Center + breeze * (drift * sample.Phase), Tint = tint }, ref end);
                 }
             }
 

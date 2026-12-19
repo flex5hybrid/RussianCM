@@ -19,7 +19,18 @@ public sealed class CMUColonyAtmosphereTest : GameTest
         {
             var sky = SEntMan.System<CMUZLevelAmbientLightSystem>();
             sky.ApplyPlanetDayCycle(map.MapUid, "StableGarrisonRedux", []);
-            Assert.That(SEntMan.GetComponent<DayNightCycleComponent>(map.MapUid).ColonyClock, Is.True);
+            var clock = SEntMan.GetComponent<DayNightCycleComponent>(map.MapUid);
+            Assert.That(clock.ColonyClock, Is.True);
+            var previous = clock.CurrentCycleTime;
+            clock.CurrentCycleTime = .5f;
+            var noon = DayNightCycleSystem.GetInterpolatedColor(clock);
+            for (var second = 600; second < 900; second += 5)
+            {
+                clock.CurrentCycleTime = Content.Shared.CMU14.PlanetSky.CMUColonyClock.SolarTime(TimeSpan.FromSeconds(second));
+                var night = DayNightCycleSystem.GetInterpolatedColor(clock);
+                Assert.That(MathF.Max(night.R, MathF.Max(night.G, night.B)), Is.LessThan(noon.R * .4f));
+            }
+            clock.CurrentCycleTime = previous;
             sky.ApplyPlanetDayCycle(map.MapUid, "CMUCharonsCrucible", []);
             Assert.That(SEntMan.HasComponent<DayNightCycleComponent>(map.MapUid), Is.False);
         });

@@ -1,5 +1,8 @@
 using System.Numerics;
 using Content.Client.CMU14.Audio;
+using Content.Client._RMC14.Vehicle;
+using Content.Shared.CMU14.Dropship.AttachmentPoint;
+using Content.Shared.CMU14.Dropship.DirectFire;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Water;
 using Content.Shared.CMU14.Audio;
@@ -23,6 +26,8 @@ public sealed partial class CMUCombatParticleSystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
 
+    [Dependency] private VehicleTurretMuzzleOffsetSystem _turrets = default!;
+
     private readonly Dictionary<EntityUid, Barrel> _barrels = new();
     private readonly Dictionary<EntityUid, Vector2> _fireWind = new();
     private readonly List<EntityUid> _stale = new();
@@ -42,6 +47,8 @@ public sealed partial class CMUCombatParticleSystem
         public double NextSmoke;
         public float Heat;
         public Vector2 Offset;
+        public EntityUid Parent;
+        public bool Turret;
         public MapId Map;
     }
 
@@ -142,6 +149,22 @@ public sealed partial class CMUCombatParticleSystem
         Particles.ShortCircuit(point, Now);
     }
 
+    public Vector2 MuzzleOffset(EntityUid gun, Angle direction, Vector2 offset, Vector2 origin)
+    {
+        var xform = Transform(gun);
+        var mount = xform.ParentUid;
+        if (TryComp(mount, out CMUDoorGunVisualComponent? door))
+            return direction.ToVec() * door.BarrelLightDistance;
+        if (TryComp(gun, out GunshipDirectFireWeaponComponent? direct) &&
+            TryComp(mount, out GunshipDirectFirePointComponent? point) && xform.GridUid is { } grid)
+        {
+            var lateral = HasComp<MohawkChinGunComponent>(mount) ? point.LateralOffset : 0f;
+            return _transform.GetWorldRotation(grid).RotateVec(new Vector2(lateral, point.ForwardOffset))
+                   + direction.ToVec() * Math.Max(0, direct.MuzzleOffset);
+        }
+        return direction.RotateVec(offset) + _transform.GetWorldRotation(xform).RotateVec(origin);
+    }
+
     private void HeatBarrel(EntityUid gun, MapCoordinates muzzle)
     {
         if (!NearEye(muzzle, 20) || !TryComp(gun, out TransformComponent? xform))
@@ -156,7 +179,11 @@ public sealed partial class CMUCombatParticleSystem
         state.LastShot = Now;
         state.NextSmoke = Now + .23;
         state.Map = muzzle.MapId;
-        state.Offset = muzzle.Position - _transform.GetWorldPosition(xform);
+        state.Parent = xform.ParentUid;
+        state.Turret = _turrets.TryGetGunPose(gun, null, out var pivot, out var rotation);
+        var origin = state.Turret ? _transform.ToMapCoordinates(pivot).Position : _transform.GetWorldPosition(xform);
+        var facing = state.Turret ? rotation : _transform.GetWorldRotation(xform);
+        state.Offset = (-facing).RotateVec(muzzle.Position - origin);
     }
 
     internal static float HeatAfterShot(float heat, double elapsed)
@@ -168,14 +195,27 @@ public sealed partial class CMUCombatParticleSystem
         foreach (var (gun, state) in _barrels)
         {
             var heat = state.Heat - (float) (now - state.LastShot) * 1.7f;
-            if (heat <= 0 || !TryComp(gun, out TransformComponent? xform) || xform.MapID != state.Map)
+            if (heat <= 0 || !TryComp(gun, out TransformComponent? xform) || xform.MapID != state.Map ||
+                xform.ParentUid != state.Parent)
             {
                 _stale.Add(gun);
                 continue;
             }
             if (now < state.NextSmoke || heat < 2.4f)
                 continue;
-            var point = new MapCoordinates(_transform.GetWorldPosition(xform) + state.Offset, state.Map);
+            var origin = _transform.GetWorldPosition(xform);
+            var facing = _transform.GetWorldRotation(xform);
+            if (state.Turret)
+            {
+                if (!_turrets.TryGetGunPose(gun, null, out var pivot, out facing))
+                    continue;
+                origin = _transform.ToMapCoordinates(pivot).Position;
+            }
+            var tip = origin + facing.RotateVec(state.Offset);
+            if (TryComp(state.Parent, out CMUDoorGunVisualComponent? door))
+                tip = _transform.GetWorldPosition(state.Parent) +
+                      (_transform.GetWorldRotation(state.Parent) + door.AimOffset).ToWorldVec() * door.BarrelLightDistance;
+            var point = new MapCoordinates(tip, state.Map);
             state.NextSmoke = now + .28;
             if (!NearEye(point, 20))
                 continue;

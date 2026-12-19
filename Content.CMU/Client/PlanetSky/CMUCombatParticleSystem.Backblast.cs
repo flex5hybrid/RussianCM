@@ -9,7 +9,7 @@ namespace Content.Client.CMU14.PlanetSky;
 
 public sealed partial class CMUCombatParticleSystem
 {
-    [Dependency] private SharedPhysicsSystem _backblastPhysics = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
     private readonly Dictionary<string, bool> _launcherFamilies = new();
 
     // CMUBackblast is server-only. Match the rocket family, not generic grenade launchers.
@@ -53,7 +53,7 @@ public sealed partial class CMUCombatParticleSystem
         const float range = 2.6f;
         var reach = range;
         var ray = new CollisionRay(origin.Position, rear, (int) (CollisionGroup.Opaque | CollisionGroup.Impassable));
-        foreach (var hit in _backblastPhysics.IntersectRay(origin.MapId, ray, range, ignoredEnt: gun, returnOnFirstHit: true))
+        foreach (var hit in _physics.IntersectRay(origin.MapId, ray, range, ignoredEnt: gun, returnOnFirstHit: true))
         {
             reach = Math.Clamp(hit.Distance - .1f, .15f, range);
             break;

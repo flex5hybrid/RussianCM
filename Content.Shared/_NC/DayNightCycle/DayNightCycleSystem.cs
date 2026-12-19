@@ -89,7 +89,7 @@ namespace Content.Shared._NC14.DayNightCycle
             }
         }
 
-        private Color GetInterpolatedColor(DayNightCycleComponent component)
+        internal static Color GetInterpolatedColor(DayNightCycleComponent component) // CMU14
         {
             var entries = component.TimeEntries;
             var time = component.CurrentCycleTime;
@@ -110,7 +110,7 @@ namespace Content.Shared._NC14.DayNightCycle
             return InterpolateHexColors(lastEntry.ColorHex, firstEntry.ColorHex, wrappedT);
         }
 
-        private Color InterpolateHexColors(string hexColor1, string hexColor2, float t)
+        private static Color InterpolateHexColors(string hexColor1, string hexColor2, float t) // CMU14
         {
             Color color1 = Color.FromHex(hexColor1);
             Color color2 = Color.FromHex(hexColor2);

@@ -163,11 +163,19 @@ public sealed partial class RoofOverlay : Overlay
             return false;
         }
 
-        if (viewport.PreviousTarget == eye.Target)
+        // CMU14 Begin - only the dedicated interior peek anchor bypasses roof shading.
+        // Driving and gun cameras draw the actual exterior even while the body is on the cabin map.
+        if (!IsInteriorPeek(viewport.PeekTarget, target, viewport.PreviousTarget))
             return false;
+        // CMU14 End
 
         return targetXform.MapID != MapId.Nullspace &&
                targetXform.MapID != playerXform.MapID &&
                targetXform.MapID == drawnMap;
     }
+
+    // CMU14 Begin
+    internal static bool IsInteriorPeek(EntityUid? peek, EntityUid target, EntityUid? previous)
+        => peek == target && target != previous;
+    // CMU14 End
 }

@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared.CMU14.Audio;
 using Content.Shared.CMU14.PlanetSky;
 using Content.Shared.CMU14.ZLevelBuilding;
+using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Weather;
@@ -66,6 +67,23 @@ public sealed partial class CMUWindSystem : EntitySystem
     internal static float SnowIntensity(string mapId, string weather, float strength) =>
         CMUClimate.AllowsSnow(mapId) && CMUClimate.IsSnow(weather) ? strength : 0f;
 
+    internal static float ParticleLight(float night) => 1f - .74f * Math.Clamp(night, 0, 1);
+
+    // Stagger visits across lamps. No frame-by-frame randomness or network traffic.
+    internal static (int Count, float Fade) MothVisit(int lamp, float time)
+    {
+        var start = time + (unchecked((uint) lamp * 2654435761u) >> 24) * .134f;
+        var period = (uint) (start / 34f);
+        var seed = unchecked(((uint) lamp ^ period * 2246822519u) * 3266489917u);
+        seed ^= seed >> 16;
+        var duration = 4f + ((seed >> 8) & 7);
+        var age = start % 34f;
+        if ((seed & 7) >= 3 || age >= duration)
+            return default;
+        var count = ((seed >> 12) & 15) switch { 0 => 3, < 5 => 2, _ => 1 };
+        return (count, Math.Clamp(Math.Min(age, duration - age), 0, 1));
+    }
+
     internal Sky Sample(EntityUid map)
     {
         if (map == _lastMap && _timing.CurTime == _lastTime)
@@ -74,7 +92,8 @@ public sealed partial class CMUWindSystem : EntitySystem
         _lastMap = map;
         _lastTime = _timing.CurTime;
         _lastSample = default;
-        if (!TryComp(map, out CMUMapAmbienceComponent? ambience) || HasComp<ZGeneratedStoneComponent>(map))
+        if (!TryComp(map, out CMUMapAmbienceComponent? ambience) || HasComp<ZGeneratedStoneComponent>(map) ||
+            TryComp(map, out CMUZLevelMapComponent? level) && level.Depth < 0)
             return default;
         CMUColonySoundscape.Profiles.TryGetValue(ambience.ColonyMapId, out var profile);
         if (profile?.Environment is ColonyEnvironment.Sealed or ColonyEnvironment.Underground)
@@ -84,7 +103,7 @@ public sealed partial class CMUWindSystem : EntitySystem
         var rain = 0f;
         var snow = 0f;
         var ash = profile?.Bed == "caldera" ? .36f : 0f;
-        var sand = profile?.Bed is "dunes" or "mesa" ? .44f : 0f;
+        var sand = 0f;
         var weather = EntityQueryEnumerator<WeatherStatusEffectComponent, StatusEffectComponent>();
         while (weather.MoveNext(out var uid, out _, out var status))
         {
@@ -116,6 +135,9 @@ public sealed partial class CMUWindSystem : EntitySystem
         var sun = ambience.DayCycle ? Math.Max(0, MathF.Sin((solar - .25f) * MathF.Tau)) : 0f;
         var night = ambience.DayCycle ? 1 - CMUColonySoundscape.DayWeight(solar, true) : 0f;
         var dawn = ambience.DayCycle ? Math.Max(0, 1 - MathF.Abs(solar - .25f) / .082f) : 0f;
+        // A rocky mesa is not a permanent sandstorm. Only loose dunes drift in dry gusts.
+        if (profile?.Bed == "dunes" && storm == 0)
+            sand = .15f * Math.Max(0, MathF.Sin(time * .093f) - .25f) * (1 - night);
         var (wind, drift) = Flow(time, storm);
         return _lastSample = new Sky(true, time, sun, night, dawn, storm, rain, snow, ash, sand,
             profile?.Environment == ColonyEnvironment.Wild, profile?.Environment == ColonyEnvironment.City, wind, drift);
