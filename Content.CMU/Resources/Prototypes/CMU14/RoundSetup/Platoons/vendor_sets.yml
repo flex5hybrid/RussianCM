@@ -107,6 +107,7 @@
   id: WYPMC
   parent: AU14BasePlatoonVendorSet
   vendors:
+    CommanderWeapons: CMUWYPMCBattalionCommanderCombatVendor
     MessFood: CMUNutriCoVendorPMC
     Clothing: AU14WYclothingequipmentvendor
     ShipsideUniform: AU14WYShipsideUniformVendor

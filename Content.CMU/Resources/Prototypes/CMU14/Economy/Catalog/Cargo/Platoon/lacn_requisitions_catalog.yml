@@ -529,6 +529,8 @@
         crate: RMCCrateBoxShellsShotgunFlechette
       - cost: 300
         crate: RMCCrateBoxShellsShotgunBuckshot
+      - cost: 300
+        crate: CMUCrateBoxShellsShotgunBeanbag
       - cost: 1000
         crate: AU14CrateM7SLAWAPRocket
       - cost: 1250

@@ -138,6 +138,20 @@
     spawn: CMUSmokeGrenade
     range: 3
 
+- type: entity
+  parent: CMUSmokeGrenade
+  id: CMUSmokePoisonGrenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EvenSmoke
+    spawn: CMUSmokePoisonGrenade
+    range: 3
+  - type: NeurotoxinInjector
+    neuroPerSecond: 6
+    toxinDamage:
+      types:
+        Poison: 15
+
 # Signal smoke
 - type: entity
   parent: CMGrenadeSmoke

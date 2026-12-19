@@ -661,6 +661,9 @@ public abstract partial class SharedStunSystem : EntitySystem
 
     private void OnKnockdownStatusRemoved(Entity<KnockdownStatusEffectComponent> entity, ref StatusEffectRemovedEvent args)
     {
+        if (HasComp<StunnedStatusEffectComponent>(entity)) // RuMC edit: stun ends before knockdown whatever the handler order
+            TryUnstun(args.Target);
+
         TryCompleteExplicitParalyzeClear(args.Target, _explicitParalyzeClears.Contains(args.Target));
     }
 

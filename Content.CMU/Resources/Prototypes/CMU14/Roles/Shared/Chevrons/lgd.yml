@@ -1,0 +1,150 @@
+- type: entity
+  parent: RMCArmbandBase
+  id: CMUChevronLGDBase
+  abstract: true
+  suffix: Legion of the Golden Dragon rank pin
+  description: A rank pin for the Legion of the Golden Dragon. It smells like chemicals.
+
+- type: entity
+  parent: CMUChevronLGDBase
+  id: CMUChevronLGDRecruit
+  name: Jī-teng Peng rank pin
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+    state: ranks_s1
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+      state: equipped-ranks_s
+  - type: RankChanger
+    rank: CMURankLGDRecruit
+    override: true
+
+- type: entity
+  parent: CMUChevronLGDBase
+  id: CMUChevronLGDPrivate
+  name: It-teng Peng rank pin
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+    state: ranks_s1
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+      state: equipped-ranks_s
+  - type: RankChanger
+    rank: CMURankLGDPrivate
+    override: true
+
+- type: entity
+  parent: CMUChevronLGDBase
+  id: CMUChevronLGDPrivateTrained
+  name: Siong-teng Peng rank pin
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+    state: ranks_s2
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+      state: equipped-ranks_s
+  - type: RankChanger
+    rank: CMURankLGDPrivateTrained
+    override: true
+
+- type: entity
+  parent: CMUChevronLGDBase
+  id: CMUChevronLGDCorporal
+  name: Ha-su rank pin
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+    state: ranks_s3
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+      state: equipped-ranks_s
+  - type: RankChanger
+    rank: CMURankLGDCorporal
+    override: true
+
+- type: entity
+  parent: CMUChevronLGDBase
+  id: CMUChevronLGDMasterCorporal
+  name: Chung-sṳ rank pin
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+    state: ranks_s4
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+      state: equipped-ranks_s
+  - type: RankChanger
+    rank: CMURankLGDMasterCorporal
+    override: true
+
+- type: entity
+  parent: CMUChevronLGDBase
+  id: CMUChevronLGDSergeant
+  name: Song-sṳ rank pin
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+    state: ranks_s5
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+      state: equipped-ranks_s
+  - type: RankChanger
+    rank: CMURankLGDSergeant
+    override: true
+
+- type: entity
+  parent: CMUChevronLGDBase
+  id: CMUChevronLGDSecondLieutenant
+  name: Siau-ui rank pin
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+    state: ranks_o9
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+      state: equipped-ranks_o
+  - type: RankChanger
+    rank: CMURankLGDSecondLieutenant
+    override: true
+
+- type: entity
+  parent: CMUChevronLGDBase
+  id: CMUChevronLGDLieutenant
+  name: Tiong-ui rank pin
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+    state: ranks_o10
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+      state: equipped-ranks_o
+  - type: RankChanger
+    rank: CMURankLGDLieutenant
+    override: true
+
+- type: entity
+  parent: CMUChevronLGDBase
+  id: CMUChevronLGDCaptain
+  name: Siong-ui rank pin
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+    state: ranks_o12
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+      state: equipped-ranks_o
+  - type: RankChanger
+    rank: CMURankLGDCaptain
+    override: true

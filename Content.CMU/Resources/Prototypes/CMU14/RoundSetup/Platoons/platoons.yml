@@ -284,25 +284,37 @@
         requirements: []
 
     CMUJobDroneOperatorBase:
-      CMU14RankLACNThirdClassSergeant:
-        entity: CMU14ChevronLACNThirdClassSergeant
+      CMU14RankLACNFirstClassCorporal:
+        entity: CMU14ChevronLACNFirstClassCorporal
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
-          time: 36000 #10 hours
-      CMU14RankLACNFirstClassCorporal:
-        entity: CMU14ChevronLACNFirstClassCorporal
+          time: 108000 # 30 hours
+      CMU14RankLACNSecondClassCorporal:
+        entity: CMU14ChevronLACNSecondClassCorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 36000 # 10 hours
+      CMU14RankLACNThirdClassCorporal:
+        entity: CMU14ChevronLACNThirdClassCorporal
         requirements: []
 
     CMUJobMortarOperatorBase:
-      CMU14RankLACNThirdClassSergeant:
-        entity: CMU14ChevronLACNThirdClassSergeant
+      CMU14RankLACNFirstClassCorporal:
+        entity: CMU14ChevronLACNFirstClassCorporal
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORMortarOperator
-          time: 36000 #10 hours
-      CMU14RankLACNFirstClassCorporal:
-        entity: CMU14ChevronLACNFirstClassCorporal
+          time: 108000 # 30 hours
+      CMU14RankLACNSecondClassCorporal:
+        entity: CMU14ChevronLACNSecondClassCorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 # 10 hours
+      CMU14RankLACNThirdClassCorporal:
+        entity: CMU14ChevronLACNThirdClassCorporal
         requirements: []
 
     AU14JobSquadAutomaticRiflemanBase:
@@ -370,7 +382,7 @@
         entity: CMU14ChevronLACNSecondClassCorporal
         requirements: []
 
-    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+    AU14JobRadioTelephoneOperatorBase:
       CMU14RankLACNSecondClassCorporal:
         entity: CMU14ChevronLACNSecondClassCorporal
         requirements: []
@@ -390,11 +402,6 @@
           time: 36000 #10 hours
       CMU14RankLACNSecondClassCorporal:
         entity: CMU14ChevronLACNSecondClassCorporal
-        requirements: []
-
-    AU14JobRadioTrafficOperatorBase:
-      CMU14RankLACNThirdClassCorporal:
-        entity: CMU14ChevronLACNThirdClassCorporal
         requirements: []
 
     AU14JobVehicleCrewmanBase:
@@ -628,25 +635,37 @@
         requirements: []
 
     CMUJobDroneOperatorBase:
-      UPP_SeniorSergeant:
-        entity: AU14ChevronUPPNISeniorSergeant
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
-          time: 36000 #10 hours
-      UPP_Sergeant:
-        entity: AU14ChevronUPPNISergeant
+          time: 108000 # 30 hours
+      UPP_Corporal:
+        entity: AU14ChevronUPPNICorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 36000 # 10 hours
+      UPP_SeniorGefreiter:
+        entity: AU14ChevronUPPNISeniorGefreiter
         requirements: []
 
     CMUJobMortarOperatorBase:
-      UPP_SeniorSergeant:
-        entity: AU14ChevronUPPNISeniorSergeant
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORMortarOperator
-          time: 36000 #10 hours
-      UPP_Sergeant:
-        entity: AU14ChevronUPPNISergeant
+          time: 108000 # 30 hours
+      UPP_Corporal:
+        entity: AU14ChevronUPPNICorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 # 10 hours
+      UPP_SeniorGefreiter:
+        entity: AU14ChevronUPPNISeniorGefreiter
         requirements: []
 
     AU14JobSquadAutomaticRiflemanBase:
@@ -714,7 +733,7 @@
         entity: AU14ChevronUPPNICorporal
         requirements: []
 
-    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+    AU14JobRadioTelephoneOperatorBase:
       UPP_Plutonowy:
         entity: AU14ChevronUPPNIPlutonowy
         requirements: []
@@ -734,11 +753,6 @@
           time: 36000 #10 hours
       UPP_Corporal:
         entity: AU14ChevronUPPNICorporal
-        requirements: []
-
-    AU14JobRadioTrafficOperatorBase:
-      UPP_SeniorGefreiter:
-        entity: AU14ChevronUPPNISeniorGefreiter
         requirements: []
 
     AU14JobVehicleCrewmanBase:
@@ -984,25 +998,37 @@
         requirements: []
 
     CMUJobDroneOperatorBase:
-      UPP_SeniorSergeant:
-        entity: AU14ChevronUPPNISeniorSergeant
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
-          time: 36000 #10 hours
-      UPP_Sergeant:
-        entity: AU14ChevronUPPNISergeant
+          time: 108000 # 30 hours
+      UPP_Corporal:
+        entity: AU14ChevronUPPNICorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 36000 # 10 hours
+      UPP_SeniorGefreiter:
+        entity: AU14ChevronUPPNISeniorGefreiter
         requirements: []
 
     CMUJobMortarOperatorBase:
-      UPP_SeniorSergeant:
-        entity: AU14ChevronUPPNISeniorSergeant
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORMortarOperator
-          time: 36000 #10 hours
-      UPP_Sergeant:
-        entity: AU14ChevronUPPNISergeant
+          time: 108000 # 30 hours
+      UPP_Corporal:
+        entity: AU14ChevronUPPNICorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 # 10 hours
+      UPP_SeniorGefreiter:
+        entity: AU14ChevronUPPNISeniorGefreiter
         requirements: []
 
     AU14JobSquadAutomaticRiflemanBase:
@@ -1070,7 +1096,7 @@
         entity: AU14ChevronUPPNICorporal
         requirements: []
 
-    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+    AU14JobRadioTelephoneOperatorBase:
       UPP_Plutonowy:
         entity: AU14ChevronUPPNIPlutonowy
         requirements: []
@@ -1090,11 +1116,6 @@
           time: 36000 #10 hours
       UPP_Corporal:
         entity: AU14ChevronUPPNICorporal
-        requirements: []
-
-    AU14JobRadioTrafficOperatorBase:
-      UPP_SeniorGefreiter:
-        entity: AU14ChevronUPPNISeniorGefreiter
         requirements: []
 
     AU14JobVehicleCrewmanBase:
@@ -1327,25 +1348,37 @@
         requirements: []
 
     CMUJobDroneOperatorBase:
-      AU14RankWeYuEnforcerLead:
-        entity: AU14ChevronWeYuEnforcerLead
+      AU14RankWeYuEnforcerSenior:
+        entity: AU14ChevronWeYuEnforcerSenior
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
-          time: 36000 #10 hours
-      AU14RankWeYuEnforcerSenior:
-        entity: AU14ChevronWeYuEnforcerSenior
+          time: 108000 # 30 hours
+      AU14RankWeYuEnforcer:
+        entity: AU14ChevronWeYuEnforcer
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 36000 # 10 hours
+      AU14RankWeYuSeniorOperator:
+        entity: AU14ChevronWeYuSeniorOperator
         requirements: []
 
     CMUJobMortarOperatorBase:
-      AU14RankWeYuEnforcerLead:
-        entity: AU14ChevronWeYuEnforcerLead
+      AU14RankWeYuEnforcerSenior:
+        entity: AU14ChevronWeYuEnforcerSenior
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORMortarOperator
-          time: 36000 #10 hours
-      AU14RankWeYuEnforcerSenior:
-        entity: AU14ChevronWeYuEnforcerSenior
+          time: 108000 # 30 hours
+      AU14RankWeYuEnforcer:
+        entity: AU14ChevronWeYuEnforcer
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 # 10 hours
+      AU14RankWeYuSeniorOperator:
+        entity: AU14ChevronWeYuSeniorOperator
         requirements: []
 
     AU14JobSquadAutomaticRiflemanBase:
@@ -1413,7 +1446,7 @@
         entity: AU14ChevronWeYuEnforcer
         requirements: []
 
-    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+    AU14JobRadioTelephoneOperatorBase:
       AU14RankWeYuEnforcer:
         entity: AU14ChevronWeYuEnforcer
         requirements: []
@@ -1433,11 +1466,6 @@
           time: 36000 #10 hours
       AU14RankWeYuEnforcer:
         entity: AU14ChevronWeYuEnforcer
-        requirements: []
-
-    AU14JobRadioTrafficOperatorBase:
-      AU14RankWeYuEnforcerSenior:
-        entity: AU14ChevronWeYuEnforcerSenior
         requirements: []
 
     AU14JobVehicleCrewmanBase:
@@ -1617,13 +1645,37 @@
         requirements: []
 
     CMUJobDroneOperatorBase:
-      AU14RankCMBChiefDeputy:
+      AU14RankCMBSrDeputy:
         entity: AU14ChevronCMBSrDeputy
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 108000 # 30 hours
+      AU14RankCMBDeputy:
+        entity: AU14ChevronCMBDeputy
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 36000 # 10 hours
+      AU14RankCMBProbDeputy:
+        entity: AU14ChevronCMBProbDeputy
         requirements: []
 
     CMUJobMortarOperatorBase:
-      AU14RankCMBChiefDeputy:
+      AU14RankCMBSrDeputy:
         entity: AU14ChevronCMBSrDeputy
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 108000 # 30 hours
+      AU14RankCMBDeputy:
+        entity: AU14ChevronCMBDeputy
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 # 10 hours
+      AU14RankCMBProbDeputy:
+        entity: AU14ChevronCMBProbDeputy
         requirements: []
 
     AU14JobSquadAutomaticRiflemanBase:
@@ -1679,7 +1731,7 @@
         entity: AU14ChevronCMBDeputy
         requirements: []
 
-    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+    AU14JobRadioTelephoneOperatorBase:
       AU14RankCMBDeputy:
         entity: AU14ChevronCMBDeputy
         requirements: []
@@ -1687,11 +1739,6 @@
     AU14JobMilitaryPoliceBase:
       AU14RankCMBSrDeputy:
         entity: AU14ChevronCMBSrDeputy
-        requirements: []
-
-    AU14JobRadioTrafficOperatorBase:
-      AU14RankCMBDeputy:
-        entity: AU14ChevronCMBDeputy
         requirements: []
 
     AU14JobVehicleCrewmanBase:
@@ -1885,13 +1932,37 @@
         requirements: []
 
     CMUJobDroneOperatorBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 108000 # 30 hours
       VAI_Engineer:
         entity: AU14ChevronVASCEngineer
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 36000 # 10 hours
+      VAI_Mercenary:
+        entity: AU14ChevronVASCMercenary
         requirements: []
 
     CMUJobMortarOperatorBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 108000 # 30 hours
       VAI_Engineer:
         entity: AU14ChevronVASCEngineer
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 # 10 hours
+      VAI_Mercenary:
+        entity: AU14ChevronVASCMercenary
         requirements: []
 
     AU14JobSquadAutomaticRiflemanBase:
@@ -1929,17 +2000,12 @@
         entity: CMU14ChevronVASCSpecialist
         requirements: []
 
-    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+    AU14JobRadioTelephoneOperatorBase:
       VAI_VASCSpecialist:
         entity: CMU14ChevronVASCSpecialist
         requirements: []
 
     AU14JobMilitaryPoliceBase:
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobRadioTrafficOperatorBase:
       VAI_VASCSpecialist:
         entity: CMU14ChevronVASCSpecialist
         requirements: []
@@ -2158,25 +2224,37 @@
         requirements: []
 
     CMUJobDroneOperatorBase:
-      RMC_ColourSergeant:
-        entity: AU14ChevronRMCCoourlourSergeant
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
-          time: 36000 #10 hours
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
+          time: 108000 # 30 hours
+      RMC_Corporal:
+        entity: AU14ChevronRMCCorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 36000 # 10 hours
+      RMC_LanceCorporal:
+        entity: AU14ChevronRMCLanceCorporal
         requirements: []
 
     CMUJobMortarOperatorBase:
-      RMC_ColourSergeant:
-        entity: AU14ChevronRMCCoourlourSergeant
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORMortarOperator
-          time: 36000 #10 hours
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
+          time: 108000 # 30 hours
+      RMC_Corporal:
+        entity: AU14ChevronRMCCorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 # 10 hours
+      RMC_LanceCorporal:
+        entity: AU14ChevronRMCLanceCorporal
         requirements: []
 
     AU14JobSquadAutomaticRiflemanBase:
@@ -2244,7 +2322,7 @@
         entity: AU14ChevronRMCCorporal
         requirements: []
 
-    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+    AU14JobRadioTelephoneOperatorBase:
       RMC_Corporal:
         entity: AU14ChevronRMCCorporal
         requirements: []
@@ -2264,11 +2342,6 @@
           time: 36000 #10 hours
       RMC_Corporal:
         entity: AU14ChevronRMCCorporal
-        requirements: []
-
-    AU14JobRadioTrafficOperatorBase:
-      RMC_LanceCorporal:
-        entity: AU14ChevronRMCLanceCorporal
         requirements: []
 
     AU14JobVehicleCrewmanBase:
@@ -2554,14 +2627,37 @@
         requirements: []
 
     CMUJobDroneOperatorBase:
-      AU14RankPrDEnforcerLead:
-        entity: AU14ChevronPrDEnforcerLead
+      AU14RankPrDEnforcerSenior:
+        entity: AU14ChevronPrDEnforcerSenior
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
-          time: 36000 #10 hours
+          time: 108000 # 30 hours
+      AU14RankPrDEnforcer:
+        entity: AU14ChevronPrDEnforcer
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 36000 # 10 hours
+      AU14RankPrDSeniorOperator:
+        entity: AU14ChevronPrDSeniorOperator
+        requirements: []
+
+    CMUJobMortarOperatorBase:
       AU14RankPrDEnforcerSenior:
         entity: AU14ChevronPrDEnforcerSenior
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 108000 # 30 hours
+      AU14RankPrDEnforcer:
+        entity: AU14ChevronPrDEnforcer
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 # 10 hours
+      AU14RankPrDSeniorOperator:
+        entity: AU14ChevronPrDSeniorOperator
         requirements: []
 
     AU14JobSquadAutomaticRiflemanBase:
@@ -2629,7 +2725,7 @@
         entity: AU14ChevronPrDSeniorOperator
         requirements: []
 
-    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+    AU14JobRadioTelephoneOperatorBase:
       AU14RankPrDSeniorOperator:
         entity: AU14ChevronPrDSeniorOperator
         requirements: []
@@ -2649,11 +2745,6 @@
           time: 36000 #10 hours
       AU14RankPrDSeniorOperator:
         entity: AU14ChevronPrDSeniorOperator
-        requirements: []
-
-    AU14JobRadioTrafficOperatorBase:
-      AU14RankPrDOperator:
-        entity: AU14ChevronPrDOperator
         requirements: []
 
     AU14JobVehicleCrewmanBase:

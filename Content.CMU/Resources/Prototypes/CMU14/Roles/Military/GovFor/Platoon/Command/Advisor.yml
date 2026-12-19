@@ -31,10 +31,11 @@
     suffix: "05"
     commandElement: true
   - type: SeeNewPlayers
-  - type: ANPRCRadioUser
   - type: ANPRCCryptoAuthority
   - type: Skills
     preset: AU14SkillPresetPlatoonAdvisor
+    skills:
+      CMUSkillRadio: 1
   - type: InnateCommandSpeech # RMC-14/RMC-14#10523: command speech is toggled with an action
   - type: JobPrefix
     prefix: au14-job-prefix-govforadvisor

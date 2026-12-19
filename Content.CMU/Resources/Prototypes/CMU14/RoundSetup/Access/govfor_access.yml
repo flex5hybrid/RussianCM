@@ -19,6 +19,11 @@
   accessGroup: GOVFOR Access
 
 - type: accessLevel
+  id: CMUAccessGovforCommandingOfficer
+  name: cmu-access-govfor-commanding-officer
+  accessGroup: GOVFOR Access
+
+- type: accessLevel
   id: AU14AccessGovforSecurity
   name: cmu-access-govfor-security
   accessGroup: GOVFOR Access

@@ -31,4 +31,33 @@ public sealed partial class ServerDbSqliteTests
             Assert.That(restored.MemberwiseEquals(profile), Is.True);
         });
     }
+
+    [Test]
+    public async Task RestoresRadioTelephoneOperatorPreferences()
+    {
+        const string oldGovforJob = "AU14JobGOVFORRadioTrafficOperator";
+        const string govforJob = "AU14JobGOVFORRadioTelephoneOperator";
+        const string oldRmcJob = "AU14JobGOVFORRadioTrafficOperatorRMC";
+        const string rmcJob = "AU14JobGOVFORRadioTelephoneOperatorRMC";
+        const string gamemode = "ForceOnForce";
+
+        var db = GetDb(Server);
+        var user = NewUserId();
+        var profile = CharlieCharlieson()
+            .WithJobPriority(oldGovforJob, JobPriority.High)
+            .WithGamemodeJobPriority(gamemode, oldRmcJob, JobPriority.High);
+        await db.InitPrefsAsync(user, CharlieCharlieson());
+        await db.SaveCharacterSlotAsync(user, profile, 0);
+
+        var saved = await db.GetPlayerPreferencesAsync(user);
+        var preferences = (ServerPreferencesManager) Server.ResolveDependency<IServerPreferencesManager>();
+        await Server.WaitAssertion(() =>
+        {
+            var restored = preferences.ConvertProfiles(saved!.Profiles.Single(p => p.Slot == 0));
+            Assert.That(restored.JobPriorities[govforJob], Is.EqualTo(JobPriority.High));
+            Assert.That(restored.JobPriorities.ContainsKey(oldGovforJob), Is.False);
+            Assert.That(restored.GetJobPriorityForGamemode(gamemode, rmcJob), Is.EqualTo(JobPriority.High));
+            Assert.That(restored.GetJobPriorityForGamemode(gamemode, oldRmcJob), Is.EqualTo(JobPriority.Never));
+        });
+    }
 }

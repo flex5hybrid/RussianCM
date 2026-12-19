@@ -83,6 +83,10 @@ public sealed partial class PlayTimeTrackingManager : ISharedPlaytimeManager, IP
         ["AU14JobOpforRadioTelephoneOoperator"] = "AU14JobGOVFORRadioTelephoneOperator",
         ["AU14JobGOVFORRadioTelephoneOoperator"] = "AU14JobGOVFORRadioTelephoneOperator",
 
+        // Radio operator IDs used before the original names were restored.
+        ["AU14JobGOVFORRadioTrafficOperator"] = "AU14JobGOVFORRadioTelephoneOperator",
+        ["AU14JobOPFORRadioTrafficOperator"] = "AU14JobOPFORRadioTelephoneOperator",
+
         // Casing
         ["AU14Jobmobboss"] = "AU14JobMobBoss",
         ["AU14Jobmobgoon"] = "AU14JobMobGoon",

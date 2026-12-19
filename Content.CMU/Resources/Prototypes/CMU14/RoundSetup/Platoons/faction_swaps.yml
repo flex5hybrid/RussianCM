@@ -8,6 +8,7 @@
 # ├──[ Doors ]──────────────────────────────────────────┤
     CMAirlockCommandGovforGlassLocked: CMAirlockCommandOpforGlassLocked
     CMAirlockCommandGovforLocked: CMAirlockCommandOpforLocked
+    CMUAirlockCommandingOfficerGovforLocked: CMUAirlockCommandingOfficerOpforLocked
     CMAirlockEngineerGovforGlassLocked: CMAirlockEngineerOpforGlassLocked
     CMAirlockEngineerGovforLocked: CMAirlockEngineerOpforLocked
     CMAirlockGovforGlassLocked: CMAirlockOpforGlassLocked

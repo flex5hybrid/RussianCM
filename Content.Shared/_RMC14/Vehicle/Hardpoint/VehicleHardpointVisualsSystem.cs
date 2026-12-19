@@ -15,19 +15,21 @@ public sealed partial class VehicleHardpointVisualsSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<VehicleHardpointVisualsComponent, ComponentInit>(OnInit);
+        // SubscribeLocalEvent<VehicleHardpointVisualsComponent, ComponentInit>(OnInit); // RuMC edit: slots may not exist yet
         SubscribeLocalEvent<VehicleHardpointVisualsComponent, MapInitEvent>(OnInit);
         SubscribeLocalEvent<VehicleHardpointVisualsComponent, HardpointSlotsChangedEvent>(OnHardpointSlotsChanged);
         SubscribeLocalEvent<HardpointIntegrityComponent, HardpointIntegrityChangedEvent>(OnHardpointIntegrityChanged);
     }
 
-    private void OnInit(Entity<VehicleHardpointVisualsComponent> ent, ref ComponentInit args)
-    {
-        if (_net.IsClient)
-            return;
-
-        UpdateAppearance(ent.Owner);
-    }
+    // RuMC edit start
+    // private void OnInit(Entity<VehicleHardpointVisualsComponent> ent, ref ComponentInit args)
+    // {
+    //     if (_net.IsClient)
+    //         return;
+    //
+    //     UpdateAppearance(ent.Owner);
+    // }
+    // RuMC edit end
 
     private void OnInit(Entity<VehicleHardpointVisualsComponent> ent, ref MapInitEvent args)
     {

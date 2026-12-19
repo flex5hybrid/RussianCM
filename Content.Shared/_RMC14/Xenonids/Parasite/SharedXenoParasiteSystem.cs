@@ -538,11 +538,16 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
 
     private void OnVictimInfectedRemoved(Entity<VictimInfectedComponent> victim, ref ComponentRemove args)
     {
-        if (_status.HasStatusEffect(victim, "Unconscious", null))
+        // RuMC edit start: deletion removes the status components itself
+        if (!TerminatingOrDeleted(victim))
         {
-            _status.TryRemoveStatusEffect(victim, "Unconscious");
+            if (_status.HasStatusEffect(victim, "Unconscious", null))
+            {
+                _status.TryRemoveStatusEffect(victim, "Unconscious");
+            }
+            _standing.Stand(victim);
         }
-        _standing.Stand(victim);
+        // RuMC edit end
         var changed = new VictimInfectionChangedEvent(victim.Owner);
         RaiseLocalEvent(ref changed);
     }

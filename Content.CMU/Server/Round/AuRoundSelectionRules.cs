@@ -14,6 +14,22 @@ internal static class AuRoundSelectionRules
             choices.RemoveAll(choice => id(choice) == previous);
     }
 
+    public static bool IsThirdPartyAllowed(
+        ThirdPartyPrototype proto,
+        string currentGamemode,
+        string? currentThreat,
+        string? govforPlatoon,
+        string? opforPlatoon,
+        int playerCount)
+        => IsThirdPartyAllowed(
+            proto,
+            currentGamemode,
+            currentThreat,
+            govforPlatoon,
+            opforPlatoon,
+            null,
+            playerCount);
+
     public static bool IsExplicitlyWhitelistedForGamemode(ThirdPartyPrototype proto, string gamemode)
     {
         return ContainsIgnoreCase(proto.WhitelistedGamemodes, gamemode);
@@ -30,6 +46,7 @@ internal static class AuRoundSelectionRules
         string? currentThreat,
         string? govforPlatoon,
         string? opforPlatoon,
+        string? activeInsurgencyFaction,
         int playerCount)
     {
         if (IsBlacklistedForGamemode(proto, currentGamemode))
@@ -47,6 +64,11 @@ internal static class AuRoundSelectionRules
 
         if (proto.WhitelistedThreats.Count > 0 &&
             (currentThreat == null || !ContainsIgnoreCase(proto.WhitelistedThreats, currentThreat)))
+            return false;
+
+        if (proto.WhitelistedInsurgencyFactions.Count > 0 &&
+            (activeInsurgencyFaction == null ||
+             !ContainsIgnoreCase(proto.WhitelistedInsurgencyFactions, activeInsurgencyFaction)))
             return false;
 
         if (govforPlatoon != null && ContainsIgnoreCase(proto.BlacklistedPlatoons, govforPlatoon))

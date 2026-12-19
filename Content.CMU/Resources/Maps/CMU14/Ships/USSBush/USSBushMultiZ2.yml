@@ -4800,7 +4800,6 @@ entities:
       - CMUIdJobGovforFTL
       - CMUIdJobGovforCommand
       - CMUIdJobGovforRifleman
-      jobGroups: []
 - proto: CMUPipeRiserDown
   entities:
   - uid: 68

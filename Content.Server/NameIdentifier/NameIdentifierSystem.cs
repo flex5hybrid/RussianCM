@@ -39,7 +39,8 @@ public sealed partial class NameIdentifierSystem : SharedNameIdentifierSystem
 
         if (!CurrentIds.TryGetValue(ent.Comp.Group, out var ids))
         {
-            _nameModifier.RefreshNameModifiers(ent.Owner);
+            if (!TerminatingOrDeleted(ent.Owner)) // RuMC edit: no components on terminating entities
+                _nameModifier.RefreshNameModifiers(ent.Owner);
             return;
         }
 
@@ -61,7 +62,8 @@ public sealed partial class NameIdentifierSystem : SharedNameIdentifierSystem
             ids.Add(ent.Comp.Identifier);
         }
 
-        _nameModifier.RefreshNameModifiers(ent.Owner);
+        if (!TerminatingOrDeleted(ent.Owner)) // RuMC edit: no components on terminating entities
+            _nameModifier.RefreshNameModifiers(ent.Owner);
     }
 
     /// <summary>

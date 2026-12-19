@@ -16,6 +16,8 @@
   whitelisted: true
   whitelistParent: RuCMWhitelistEasy
   displayWeight: 10
+  access:
+  - CMUAccessGovforCommandingOfficer
   accessGroups:
   - AU14GovforCommand
   - aulegacygroupcommand # NOTE: should remove & hard migrate
@@ -34,10 +36,11 @@
     commandElement: true
   - type: CommendationGiver
   - type: InnateCommandSpeech
-  - type: ANPRCRadioUser
   - type: ANPRCCryptoAuthority
   - type: Skills
     preset: CMUSkillPresetPlatoonCommanderBattalion
+    skills:
+      CMUSkillRadio: 1
   - type: JobPrefix
     prefix: au14-job-prefix-govforplatco
   - type: AU14SilenceOrderAbility
@@ -124,6 +127,8 @@
   supervisors: au14-job-supervisors-opforplatco
   startingGear: AU14GearOPFORPlatCo
   dummyStartingGear: AU14GearOPFORPlatCoDummy
+  access:
+  - CMUAccessOpforCommandingOfficer
   accessGroups:
   - AU14OpforCommand
 

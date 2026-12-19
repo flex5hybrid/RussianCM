@@ -52,6 +52,14 @@
     access: [["AU14AccessOpforCommand"]]
 
 - type: entity
+  parent: CMAirlockCommandOpforLocked
+  id: CMUAirlockCommandingOfficerOpforLocked
+  suffix: Commanding Officer, Opfor, Locked
+  components:
+  - type: AccessReader
+    access: [["CMUAccessOpforCommandingOfficer"]]
+
+- type: entity
   parent: CMAirlockCommandGovforGlassLocked
   id: CMAirlockCommandOpforGlassLocked
   suffix: Command, Opfor, Glass, Locked

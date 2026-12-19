@@ -76,14 +76,14 @@
   - type: CMUFoxtrotSquad
     slots:
       SquadSergeant: 1
-      RadioTrafficOperator: 1
+      RadioTelephoneOperator: 1
       SquadCombatTech: 2
       PlatoonCorpsman: 1
       SquadRifleman: 2
     # the squad leader, RTO, corpsman and riflemen can help build the FOB; the combat technicians keep their own skills
     skillRoles:
     - SquadSergeant
-    - RadioTrafficOperator
+    - RadioTelephoneOperator
     - PlatoonCorpsman
     - SquadRifleman
     skills:

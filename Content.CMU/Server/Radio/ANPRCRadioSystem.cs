@@ -16,6 +16,7 @@ using Content.Shared.CMU14.Radio;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Language.Prototypes;
 using Content.Shared._RMC14.Language.Systems;
+using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.PropCalling;
 using Content.Shared.Chat;
 using Content.Shared.Containers.ItemSlots;
@@ -152,6 +153,7 @@ public sealed partial class ANPRCRadioSystem : EntitySystem
         // PropCaller only exists on RMCAdminObserver, so this hands aghosts radio
         // training without editing the upstream prototype file
         SubscribeLocalEvent<PropCallerComponent, MapInitEvent>(OnAdminObserverMapInit);
+        SubscribeLocalEvent<SkillsComponent, SkillChangedEvent>(OnRadioSkillChanged);
 
         SubscribeLocalEvent<ANPRCRadioComponent, ANPRCDirectScanSwitchedEvent>(OnDirectScanSwitched);
         SubscribeLocalEvent<ANPRCRadioComponent, ANPRCDirectTrafficReceivedEvent>(OnDirectTrafficReceived);
@@ -700,7 +702,30 @@ public sealed partial class ANPRCRadioSystem : EntitySystem
 
     private void OnAdminObserverMapInit(Entity<PropCallerComponent> ent, ref MapInitEvent args)
     {
-        EnsureComp<ANPRCRadioUserComponent>(ent);
+        _skills.SetSkill(ent.Owner, ANPRCRadioUserComponent.RadioSkill, 1);
+    }
+
+    private void OnRadioSkillChanged(Entity<SkillsComponent> ent, ref SkillChangedEvent args)
+    {
+        if (args.Skill == ANPRCRadioUserComponent.RadioSkill)
+            SetRadioTraining(ent.Owner, args.NewLevel >= 1);
+    }
+
+    private void SetRadioTraining(EntityUid user, bool trained)
+    {
+        if (trained == HasComp<ANPRCRadioUserComponent>(user))
+            return;
+
+        if (trained)
+            EnsureComp<ANPRCRadioUserComponent>(user);
+        else
+            RemComp<ANPRCRadioUserComponent>(user);
+
+        if (TryComp(user, out WearingANPRCComponent? wearing) &&
+            TryComp(wearing.Radio, out ANPRCRadioComponent? radio))
+        {
+            UpdateBuiState((wearing.Radio, radio));
+        }
     }
 
     private void OnCryptoChanged(Entity<ANPRCRadioComponent> ent, ref ANPRCCryptoChangedEvent args)

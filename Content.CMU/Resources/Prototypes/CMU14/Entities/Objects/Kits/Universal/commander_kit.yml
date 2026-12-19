@@ -17,3 +17,18 @@
     - id: RMCArmorVestCommandingOfficer
     - id: RMCArmorM3CO
     - id: CMArmorHelmetM11CCO
+
+- type: entity
+  parent: BaseItem
+  id: CMUCommanderOverwatchConsoleDeployer
+  name: overwatch console deployer
+  description: Hold this deployer and click a clear floor tile to set up your side's overwatch console.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+    state: closed
+  - type: Item
+    size: Small
+  - type: CMUCommanderOverwatchDeployer
+    console: RMCOverwatchConsoleGovfor
+    opforConsole: RMCOverwatchConsoleOpfor

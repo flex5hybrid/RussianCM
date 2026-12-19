@@ -282,10 +282,10 @@
 - type: entity
   parent: CMUDogTagsGOVFOR
   id: AU14IDCardGOVFORRadioTrafficOperator
-  name: radio traffic operator dog tags
+  name: radio telephone operator dog tags
   components:
   - type: PresetIdCard
-    job: AU14JobGOVFORRadioTrafficOperator
+    job: AU14JobGOVFORRadioTelephoneOperator
 
 - type: entity
   parent: AU14IDCardGOVFOR

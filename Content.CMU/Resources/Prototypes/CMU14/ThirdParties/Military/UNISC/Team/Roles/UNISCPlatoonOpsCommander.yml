@@ -62,6 +62,8 @@
   greeting: au14-unisc-greeting
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-govforplatco
+  whitelisted: true
+  whitelistParent: RuCMWhitelistEasy # RuMC edit
   accessGroups:
   - AU14GovforSquad
   - AU14GovforCommand

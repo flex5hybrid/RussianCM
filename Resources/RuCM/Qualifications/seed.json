@@ -1,7 +1,7 @@
 {
   "MigrationGroups": {
     "communications": [
-      "AU14JobGOVFORRadioTrafficOperator"
+      "AU14JobGOVFORRadioTelephoneOperator"
     ],
     "field_engineering": [
       "AU14JobGOVFORSquadCombatTech",
@@ -33,7 +33,6 @@
       "AU14JobGOVFORSquadSergeantWYPMC",
       "AU14JobGOVFORSectionSergeant",
       "AU14JobGOVFORSquadSergeantUPP",
-      "AU14JobGOVFORRadioTrafficOperator",
       "AU14JobGOVFORDSPilot",
       "AU14JobGOVFORSectionSergeantRMC",
       "AU14JobGOVFORDCCUPP",
@@ -916,13 +915,13 @@
     },
     "AU14JobGOVFORRadioTelephoneOperatorWYPMC": {
       "Professional": [
-        "squad_leader"
+        "communications"
       ],
       "Enabled": true,
       "JobId": "AU14JobGOVFORRadioTelephoneOperatorWYPMC",
       "Tracker": "",
       "Govfor": true,
-      "MinimumLevel": 1
+      "MinimumLevel": 2
     },
     "AU14JobGOVFOROfficerEngiWYPMC": {
       "Professional": [
@@ -1102,13 +1101,13 @@
     },
     "AU14JobGOVFORRadioTelephoneOperator": {
       "Professional": [
-        "squad_leader"
+        "communications"
       ],
       "Enabled": true,
       "JobId": "AU14JobGOVFORRadioTelephoneOperator",
       "Tracker": "",
       "Govfor": true,
-      "MinimumLevel": 1
+      "MinimumLevel": 2
     },
     "AU14JobGOVFOREngineeringTech": {
       "Professional": [
@@ -1150,13 +1149,13 @@
     },
     "AU14JobGOVFORRadioTelephoneOperatorRMC": {
       "Professional": [
-        "squad_leader"
+        "communications"
       ],
       "Enabled": true,
       "JobId": "AU14JobGOVFORRadioTelephoneOperatorRMC",
       "Tracker": "",
       "Govfor": true,
-      "MinimumLevel": 1
+      "MinimumLevel": 2
     },
     "AU14JobGOVFORPlatCo": {
       "Professional": [
@@ -1405,16 +1404,6 @@
       "Tracker": "",
       "Govfor": true,
       "MinimumLevel": 3
-    },
-    "AU14JobGOVFORRadioTrafficOperator": {
-      "Professional": [
-        "communications"
-      ],
-      "Enabled": true,
-      "JobId": "AU14JobGOVFORRadioTrafficOperator",
-      "Tracker": "",
-      "Govfor": true,
-      "MinimumLevel": 2
     },
     "AU14JobGOVFORSquadRifleman": {
       "Professional": [],
@@ -1750,13 +1739,13 @@
     },
     "AU14JobGOVFORRadioTelephoneOperatorUPP": {
       "Professional": [
-        "squad_leader"
+        "communications"
       ],
       "Enabled": true,
       "JobId": "AU14JobGOVFORRadioTelephoneOperatorUPP",
       "Tracker": "",
       "Govfor": true,
-      "MinimumLevel": 1
+      "MinimumLevel": 2
     },
     "AU14JobGOVFORSectionSergeantUPP": {
       "Professional": [],
