@@ -366,7 +366,7 @@
     camouflageVariations: {}
 
 - type: entity
-  parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase ]
+  parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase, CMUBaseDistantReport ]
   id: AU14AttachmentGP45GrenadeLauncher
   name: GP-45 grenade launcher
   description: A weapon-mounted, reloadable grenade launcher.

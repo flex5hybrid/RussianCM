@@ -70,7 +70,8 @@ public sealed partial class CMUWeatherCommand : LocalizedCommands
             }
         }
 
-        _entities.System<CMUWeatherSystem>().TrySetWeather((target.Value, levelComp), weather, duration);
+        if (!_entities.System<CMUWeatherSystem>().TrySetWeather((target.Value, levelComp), weather, duration))
+            shell.WriteError(Loc.GetString("cmu-weather-map-rejected"));
     }
 
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)

@@ -61,7 +61,10 @@ public sealed partial class WeatherSetCommand : LocalizedEntityCommands
                 shell.WriteError(Loc.GetString("cmd-weather-error-wrong-time"));
         }
 
-        _weather.TrySetWeather(mapId, weatherProto, out _, duration);
+        // CMU14 Begin: surface rejected weather requests to admins.
+        if (!_weather.TrySetWeather(mapId, weatherProto, out _, duration))
+            shell.WriteError(Loc.GetString("cmu-weather-map-rejected"));
+        // CMU14 End
     }
 
 

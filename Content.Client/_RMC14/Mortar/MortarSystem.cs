@@ -35,10 +35,18 @@ public sealed partial class MortarSystem : SharedMortarSystem
             return;
         }
 
-        // CMU14: particle explosions
-        _particles.CreateParticle(LaunchSmoke, mortarId.Value, attach: false);
-        _particles.CreateParticle(LaunchFlash, mortarId.Value, attach: false);
-        // CMU14
+        // CMU14 Begin: keep the authored fallback, never stack both plumes.
+        if (_particles.ParticlesOff)
+        {
+            _particles.CreateParticle(LaunchSmoke, mortarId.Value, attach: false);
+            _particles.CreateParticle(LaunchFlash, mortarId.Value, attach: false);
+        }
+        else
+        {
+            EntityManager.System<CMU14.PlanetSky.CMUCombatParticleSystem>().Smoke(mortarId.Value,
+                System.Numerics.Vector2.UnitY * 0.35f, System.Numerics.Vector2.UnitY, mortar: true);
+        }
+        // CMU14 End
 
         if (_animation.HasRunningAnimation(mortarId.Value, AnimationKey))
             return;

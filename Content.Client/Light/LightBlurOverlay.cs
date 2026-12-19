@@ -11,6 +11,7 @@ public sealed partial class LightBlurOverlay : Overlay
 {
     public override OverlaySpace Space => OverlaySpace.BeforeLighting;
 
+    [Dependency] private IEntityManager _entities = default!; // CMU14
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IOverlayManager _overlay = default!;
 
@@ -42,8 +43,11 @@ public sealed partial class LightBlurOverlay : Overlay
         }
 
         var target = beforeLightRes.EnlargedLightTarget;
-        // Yeah that's all this does keep walkin.
-        _clyde.BlurRenderTarget(args.Viewport, target, res.BlurTarget, args.Viewport.Eye, 14f * 5f);
+        // CMU14 Begin: soften ambient light on both the ground and lit smoke below overhangs.
+        // Point lights, occluders and the Z visibility mask are separate passes.
+        var colony = _entities.HasComponent<Content.Shared.CMU14.PlanetSky.CMUMapAmbienceComponent>(args.MapUid);
+        _clyde.BlurRenderTarget(args.Viewport, target, res.BlurTarget, args.Viewport.Eye, colony ? 104f : 70f);
+        // CMU14 End
     }
 
     protected override void DisposeBehavior()

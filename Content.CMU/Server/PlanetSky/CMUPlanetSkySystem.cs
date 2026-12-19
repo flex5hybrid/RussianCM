@@ -6,6 +6,7 @@ using Content.Shared.CMU14.PlanetSky;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.Parallax;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Audio;
 
 namespace Content.Server.CMU14.PlanetSky;
 
@@ -18,6 +19,9 @@ public sealed partial class CMUPlanetSkySystem : EntitySystem
     [Dependency] private AuRoundSystem _auRound = default!;
     [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+
+    private static readonly SoundSpecifier Wind = new SoundPathSpecifier("/Audio/Effects/Weather/wind_2_1.ogg",
+        AudioParams.Default.WithVolume(-19));
 
     private readonly HashSet<EntityUid> _pendingShips = new();
     private readonly HashSet<EntityUid> _pendingPlanets = new();
@@ -129,8 +133,12 @@ public sealed partial class CMUPlanetSkySystem : EntitySystem
 
         var planets = new List<EntityUid>(_pendingPlanets);
         _pendingPlanets.Clear();
-        if (!TryGetSky(out var sky) || sky.AmbienceSound == null && sky.OutdoorSound == null)
+        if (_auRound.GetSelectedPlanetId() is not { } id ||
+            !_prototypes.TryIndex<EntityPrototype>(id, out var proto) ||
+            !proto.TryComp(out RMCPlanetMapPrototypeComponent? planetInfo, EntityManager.ComponentFactory))
             return;
+
+        proto.TryComp(out CMUPlanetSkyComponent? sky, EntityManager.ComponentFactory);
 
         foreach (var planet in planets)
         {
@@ -141,8 +149,11 @@ public sealed partial class CMUPlanetSkySystem : EntitySystem
             foreach (var level in _zLevels.GetAllNetworkMaps(planet))
             {
                 var ambience = EnsureComp<CMUMapAmbienceComponent>(level);
-                ambience.Ambience = sky.AmbienceSound;
-                ambience.Outdoor = sky.OutdoorSound;
+                ambience.ColonyMapId = planetInfo.MapId;
+                ambience.Ambience = sky?.AmbienceSound;
+                ambience.Outdoor = sky == null ? Wind : sky.OutdoorSound;
+                ambience.TerrainSounds = sky?.TerrainSounds ?? true;
+                ambience.DayCycle = planetInfo.DaycycleEnabled;
                 Dirty(level, ambience);
             }
         }

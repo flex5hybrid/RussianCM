@@ -1,0 +1,42 @@
+// CC0-1.0. UV2.x selects a silhouette, UV2.y controls the life of a splash.
+uniform sampler2D shelter;
+
+void fragment() {
+    // SCREEN_UV is derived from quad UV2 in Clyde. UV2 carries particle data
+    // here, so sample the mask using actual viewport pixels instead.
+    highp float cover = texture(shelter, FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy).r;
+    highp float kind = UV2.x;
+    highp vec4 result = vec4(1.0);
+    highp vec2 p = UV * 2.0 - 1.0;
+    if (kind < 1.5) {
+        // Sky shadows, mist, wind-blown litter, and unrecognised prototype sprites.
+        result = zTexture(UV);
+    } else if (kind < 2.5) {
+        // Broader, reflective leading edge trailing into a hairline.
+        highp float head = smoothstep(0.0, 0.86, UV.y);
+        highp float width = 0.46 + 0.51 * head;
+        result.a = (1.0 - smoothstep(0.0, width, abs(p.x))) *
+            (0.18 + 0.82 * head) * (1.0 - smoothstep(0.80, 1.0, UV.y)) * smoothstep(0.0, 0.18, UV.y);
+        result.rgb *= 0.76 + 0.36 * head;
+    } else if (kind < 3.5) {
+        highp float radius = length(p);
+        result.a = 1.0 - smoothstep(0.11, 0.94, radius);
+        result.rgb *= 0.84 + 0.26 * p.y;
+    } else if (kind < 4.5) {
+        highp float d = max(abs(p.x + 0.23 * p.y), abs(p.y - 0.37 * p.x));
+        result.a = 1.0 - smoothstep(0.29, 0.83, d);
+        result.rgb *= 0.75 + 0.36 * smoothstep(-0.4, 0.25, p.y + p.x);
+    } else {
+        // An elliptical wavelet and two short-lived beads. Avoid a grid of white crosses.
+        highp float age = UV2.y;
+        highp float arc = length(vec2(p.x, (p.y + 0.27) * 2.35));
+        highp float rim = abs(arc - (0.18 + 0.73 * age));
+        highp vec2 beads = vec2(abs(p.x) - 0.50 * age - 0.12, p.y - 3.2 * age * (1.0 - age) + 0.24);
+        result.a = (1.0 - smoothstep(0.02, 0.24, rim)) * (0.28 + 0.36 * abs(p.x));
+        result.a += (1.0 - smoothstep(0.0, 0.23, length(beads))) * (1.0 - age);
+        result.a *= 1.0 - age;
+    }
+    // Cut rain off just inside the eaves. Low mist has a wider penumbra.
+    result.a *= 1.0 - smoothstep(0.02, kind < 1.5 ? 0.90 : 0.69, cover);
+    COLOR = result;
+}

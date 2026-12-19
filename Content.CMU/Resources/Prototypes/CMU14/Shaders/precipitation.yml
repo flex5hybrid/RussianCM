@@ -1,0 +1,9 @@
+- type: shader
+  id: CMUShelter
+  kind: source
+  path: /Textures/CMU14/Effects/shelter.swsl
+
+- type: shader
+  id: CMUPrecipitation
+  kind: source
+  path: /Textures/CMU14/Effects/precipitation.swsl

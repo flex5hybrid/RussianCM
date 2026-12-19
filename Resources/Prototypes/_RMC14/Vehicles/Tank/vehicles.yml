@@ -80,7 +80,7 @@
 
   - type: CMUVehicleEngineSound
     startSound:
-      path: /Audio/_RMC14/Vehicle/crooner__helicopter-turbine_tank_startup.ogg
+      path: /Audio/CMU14/Vehicle/ignition.ogg # CMU14: positional mono
       params:
         maxDistance: 12
         volume: -2
@@ -99,11 +99,11 @@
       params:
         maxDistance: 12
     stallSound:
-      path: /Audio/_RMC14/Vehicle/crooner__helicopter-turbine_tank_shutdown.ogg
+      path: /Audio/CMU14/Vehicle/stop.ogg # CMU14: positional mono
       params:
         maxDistance: 12
     offSound:
-      path: /Audio/_RMC14/Vehicle/crooner__helicopter-turbine_tank_shutdown.ogg
+      path: /Audio/CMU14/Vehicle/stop.ogg # CMU14: positional mono
       params:
         volume : -2
         maxDistance: 12

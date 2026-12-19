@@ -89,7 +89,11 @@ public sealed partial class CMUZLevelsSystem : CMUSharedZLevelsSystem
             EnsureComp<ZAuthoredLevelComponent>(authoredMain.Value);
 
         if (ev.GameMap.MapsAbove.Count == 0 && ev.GameMap.MapsBelow.Count == 0)
+        {
+            if (authoredMain is { } single)
+                _ambientLight.ApplyPlanetDayCycle(single, ev.GameMap.ID, Array.Empty<EntityUid>());
             return;
+        }
 
         var stationNetwork = CreateZNetwork();
         _meta.SetEntityName(stationNetwork, $"Station z-Network: {ev.GameMap.MapName}");

@@ -21,9 +21,17 @@ public sealed partial class CMUWeatherSystem : EntitySystem
 
         var resolvedNetwork = (network.Owner, network.Comp);
 
-        var success = false;
+        var floors = _zLevels.GetOrderedNetworkMaps(resolvedNetwork);
+        if (proto is { } weather)
+        {
+            // Reject the command before mutating any floor if the network has mixed climates.
+            foreach (var (_, map) in floors)
+                if (!_weather.ClimateAllows(map, weather))
+                    return false;
+        }
 
-        foreach (var (_, map) in _zLevels.GetOrderedNetworkMaps(resolvedNetwork))
+        var success = false;
+        foreach (var (_, map) in floors)
         {
             if (!TryComp<MapComponent>(map, out var mapComp))
                 continue;

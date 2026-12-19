@@ -4,6 +4,11 @@
   components:
   - type: CMUColonyLanguage
     defaultLanguage: English
+  - type: CMUPlanetSky
+    ambienceSound:
+      path: /Audio/Ambience/Objects/engine_hum.ogg
+      params:
+        volume: -20
   - type: RMCPlanetMapPrototype
     votename: "Fiorina Prison"
     mapId: aufiorina

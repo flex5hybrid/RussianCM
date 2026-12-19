@@ -129,9 +129,23 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
         // it's here so this check is only done once before possible hit
         var attemptEv = new ProjectileReflectAttemptEvent(uid, component, false);
+        var incoming = ourBody.LinearVelocity; // CMU14
         RaiseLocalEvent(target, ref attemptEv);
         if (attemptEv.Cancelled)
         {
+            // CMU14 Begin: cancellation alone can also mean a shield absorbed the hit.
+            var outgoing = ourBody.LinearVelocity;
+            if (_net.IsServer && component.ImpactEffect?.Id == "BulletImpactEffect" &&
+                outgoing.LengthSquared() > 0.01f && outgoing != incoming)
+            {
+                var bounce = Transform(uid).Coordinates;
+                RaiseNetworkEvent(new ImpactEffectEvent("BulletImpactEffect", GetNetCoordinates(bounce))
+                {
+                    Surface = CMUImpactSurface.Ricochet,
+                    Heading = CMUHeading(outgoing),
+                }, Filter.Pvs(bounce, entityMan: EntityManager));
+            }
+            // CMU14 End
             SetShooter(uid, component, target);
             return;
         }
@@ -161,6 +175,11 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
         var coordinates = Transform(projectile).Coordinates;
         var otherName = ToPrettyString(target);
+        // CMU14 Begin - a destructive hit can remove the target before its effect is sent.
+        var surface = component.ImpactEffect?.Id == "BulletImpactEffect" && (_net.IsServer || IsClientSide(uid))
+            ? CMUHitSurface(target)
+            : CMUImpactSurface.None;
+        // CMU14 End
         var damageRequired = GetRemainingDestructionDamage(target);
         var modifiedDamage = _net.IsServer
             ? _damageableSystem.TryChangeDamage(target,
@@ -284,6 +303,13 @@ public abstract partial class SharedProjectileSystem : EntitySystem
         if ((_net.IsServer || IsClientSide(uid)) && impactEffect != null)
         {
             var impactEffectEv = new ImpactEffectEvent(impactEffect, GetNetCoordinates(coordinates));
+            // CMU14 Begin
+            if (component.ImpactEffect?.Id == "BulletImpactEffect")
+            {
+                impactEffectEv.Surface = CMULivingImpact(surface, modifiedDamage);
+                impactEffectEv.Heading = CMUHeading(incoming);
+            }
+            // CMU14 End
             if (_net.IsServer)
                 RaiseNetworkEvent(impactEffectEv, filter);
             else

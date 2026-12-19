@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: RMCBaseMeleeWeapon
+  parent: [ RMCBaseMeleeWeapon, CMUBaseDistantReport ] # CMU14
   id: CMBaseWeaponGun
   components:
   - type: UsableWhileDevoured

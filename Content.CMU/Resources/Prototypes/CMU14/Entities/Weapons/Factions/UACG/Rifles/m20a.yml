@@ -194,7 +194,7 @@
   id: AU14CartridgeRifleM20A
 
 - type: entity
-  parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase ]
+  parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase, CMUBaseDistantReport ]
   id: AU14AttachmentM20AUnderbarrelShotgun
   name: M20A underbarrel shotgun
   components:

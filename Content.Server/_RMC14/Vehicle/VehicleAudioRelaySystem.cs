@@ -79,7 +79,10 @@ public sealed partial class VehicleAudioRelaySystem : EntitySystem
         if (filter.Count == 0)
             return;
         if (_audio.PlayGlobal(specifier, actor.PlayerSession, audioParams) is { } sound)
+        {
+            EnsureComp<Content.Shared.CMU14.Audio.CMUHullFilteredComponent>(sound.Entity); // CMU14
             _cmuBudget.Track(sound.Component, filter);
+        }
     }
 
     private bool IsListeningOutside(EntityUid occupant)

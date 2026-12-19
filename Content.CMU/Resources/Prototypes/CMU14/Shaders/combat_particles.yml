@@ -1,0 +1,9 @@
+- type: shader
+  id: CMUCombatDust
+  kind: source
+  path: /Textures/CMU14/Effects/combat_particles.swsl
+
+- type: shader
+  id: CMUCombatHeat
+  kind: source
+  path: /Textures/CMU14/Effects/combat_heat.swsl

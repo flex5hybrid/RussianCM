@@ -4,7 +4,6 @@ using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
-using Robust.Shared.Timing;
 
 namespace Content.Shared.CMU14.Audio;
 
@@ -16,11 +15,26 @@ public abstract partial class CMUSharedAudioBudgetSystem : EntitySystem
 {
     [Dependency] protected SharedAudioSystem Audio = default!;
     [Dependency] protected IConfigurationManager Configuration = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    // Reserve headroom for voices, unbudgeted vanilla streams, music and the client's own effects.
+    internal const int PerListener = 48;
+    protected const int ClientWatermark = 96;
 
-    private readonly Dictionary<(ICommonSession Listener, string File), List<AudioComponent>> _active = new();
-    private readonly List<(ICommonSession Listener, string File)> _empty = new();
-    private TimeSpan _nextCleanup;
+    private sealed class Voices
+    {
+        public int Total;
+        public readonly Dictionary<string, int> Files = new();
+    }
+
+    private readonly Dictionary<ICommonSession, Voices> _active = new();
+    private readonly Dictionary<EntityUid, (string File, List<ICommonSession> Listeners)> _owners = new();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        // The Z system handles shutdown. Return the budget slot on actual component removal,
+        // when the source can no longer be restarted.
+        SubscribeLocalEvent<AudioComponent, ComponentRemove>(OnAudioEnded);
+    }
 
     public virtual (EntityUid Entity, AudioComponent Component)? PlayPredicted(
         SoundSpecifier? sound, EntityUid source, EntityUid? user, AudioParams? parameters = null)
@@ -37,13 +51,8 @@ public abstract partial class CMUSharedAudioBudgetSystem : EntitySystem
         var admitted = Filter.Empty();
         foreach (var listener in audience.Recipients)
         {
-            var count = 0;
-            if (_active.TryGetValue((listener, file), out var playing))
-            {
-                playing.RemoveAll(static audio => audio.Deleted);
-                count = playing.Count;
-            }
-            if (count < limit)
+            if (limit > 0 && (!_active.TryGetValue(listener, out var playing) ||
+                playing.Total < PerListener && playing.Files.GetValueOrDefault(file) < limit))
                 admitted.AddPlayer(listener);
         }
         return admitted;
@@ -51,39 +60,41 @@ public abstract partial class CMUSharedAudioBudgetSystem : EntitySystem
 
     public void Track(AudioComponent audio, Filter audience)
     {
-        if (audio.Params.Loop)
+        if (audio.Params.Loop || audience.Count == 0 || _owners.ContainsKey(audio.Owner))
             return;
 
+        // Keep a snapshot: the caller may reuse the filter for other effects.
+        var owners = new List<ICommonSession>(audience.Count);
+        _owners.Add(audio.Owner, (audio.FileName, owners));
         foreach (var listener in audience.Recipients)
         {
-            var key = (listener, audio.FileName);
-            if (!_active.TryGetValue(key, out var playing))
-                _active.Add(key, playing = new());
-            playing.Add(audio);
+            owners.Add(listener);
+            if (!_active.TryGetValue(listener, out var playing))
+                _active.Add(listener, playing = new());
+            playing.Total++;
+            playing.Files[audio.FileName] = playing.Files.GetValueOrDefault(audio.FileName) + 1;
         }
     }
 
-    public override void Update(float frameTime)
+    private void OnAudioEnded(Entity<AudioComponent> ent, ref ComponentRemove args)
     {
-        if (_timing.CurTime < _nextCleanup)
+        if (!_owners.Remove(ent.Owner, out var owners))
             return;
-        _nextCleanup = _timing.CurTime + TimeSpan.FromSeconds(1);
-        _empty.Clear();
-        foreach (var (key, playing) in _active)
+
+        foreach (var listener in owners.Listeners)
         {
-            playing.RemoveAll(static audio => audio.Deleted);
-            if (playing.Count == 0)
-                _empty.Add(key);
+            var playing = _active[listener];
+            if (--playing.Total == 0)
+                _active.Remove(listener);
+            else if (--playing.Files[owners.File] == 0)
+                playing.Files.Remove(owners.File);
         }
-        foreach (var key in _empty)
-            _active.Remove(key);
-        _empty.Clear();
     }
 
     public override void Shutdown()
     {
         _active.Clear();
-        _empty.Clear();
+        _owners.Clear();
         base.Shutdown();
     }
 }

@@ -8,6 +8,8 @@ namespace Content.Shared._NC14.DayNightCycle
     {
         [Dependency] private IGameTiming _gameTiming = default!;
 
+        [Dependency] private Content.Shared.GameTicking.SharedGameTicker _ticker = default!; // CMU14
+
         private const float EARLY_MORNING_TIME = 0.2f; // This represents 20% into the cycle, which is early morning
 
         public override void Initialize()
@@ -61,8 +63,15 @@ namespace Content.Shared._NC14.DayNightCycle
             var query = EntityQueryEnumerator<DayNightCycleComponent, MapLightComponent>();
             while (query.MoveNext(out var uid, out var dayNight, out var mapLight))
             {
-                dayNight.CurrentCycleTime += frameTime / (dayNight.CycleDurationMinutes * 60f);
-                dayNight.CurrentCycleTime %= 1f; // Keep it between 0 and 1
+                // CMU14 Begin: colony clock
+                if (dayNight.ColonyClock)
+                    dayNight.CurrentCycleTime = CMU14.PlanetSky.CMUColonyClock.SolarTime(_ticker.RoundDuration());
+                else
+                {
+                    dayNight.CurrentCycleTime += frameTime / (dayNight.CycleDurationMinutes * 60f);
+                    dayNight.CurrentCycleTime %= 1f;
+                }
+                // CMU14 End
 
                 UpdateLightColor(dayNight, mapLight, uid);
             }
@@ -80,7 +89,7 @@ namespace Content.Shared._NC14.DayNightCycle
             }
         }
 
-        private Color GetInterpolatedColor(DayNightCycleComponent component)
+        internal static Color GetInterpolatedColor(DayNightCycleComponent component) // CMU14
         {
             var entries = component.TimeEntries;
             var time = component.CurrentCycleTime;
@@ -97,11 +106,11 @@ namespace Content.Shared._NC14.DayNightCycle
             // If we're here, we're between the last and first entry
             var lastEntry = entries.Last();
             var firstEntry = entries.First();
-            var wrappedT = (time - lastEntry.Time) / (1f + firstEntry.Time - lastEntry.Time);
+            var wrappedT = (time + (time < firstEntry.Time ? 1f : 0f) - lastEntry.Time) /* CMU14: midnight wrap */ / (1f + firstEntry.Time - lastEntry.Time);
             return InterpolateHexColors(lastEntry.ColorHex, firstEntry.ColorHex, wrappedT);
         }
 
-        private Color InterpolateHexColors(string hexColor1, string hexColor2, float t)
+        private static Color InterpolateHexColors(string hexColor1, string hexColor2, float t) // CMU14
         {
             Color color1 = Color.FromHex(hexColor1);
             Color color2 = Color.FromHex(hexColor2);

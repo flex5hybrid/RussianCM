@@ -21,11 +21,11 @@ public abstract partial class CMUSharedZLevelsSystem
     }
 
     /// <summary>
-    /// Projects an ordnance sound that is already playing (mortar, OB, CAS, explosions) onto every other level of
-    /// its z-network at the same spot, through roofs and floors, for listeners within its range there. The
-    /// original is no longer projected through openings, so nobody hears it twice. Server only.
+    /// Projects an ordnance warning through the column with loss for each intervening surface.
+    /// With blastRange, only the near field on an adjacent open level receives the dry attack.
+    /// The combat report system owns the remaining paths. Server only.
     /// </summary>
-    public virtual void ProjectOrdnanceAudioAcrossZ((EntityUid Entity, AudioComponent Component)? played)
+    public virtual void ProjectOrdnanceAudioAcrossZ((EntityUid Entity, AudioComponent Component)? played, float? blastRange = null)
     {
     }
 }

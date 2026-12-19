@@ -1,19 +1,19 @@
+using Content.Server.CMU14.Audio;
+using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared.CMU14.Vehicle;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
+using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Map;
-using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Server.CMU14.Vehicle;
 
-/// <summary>
-/// Plays a gun's distant shot to listeners too far off to hear its own, placed on the map so it
-/// still reaches them where the gun is out of their view.
-/// </summary>
+/// <summary>Rate-limit acoustic reports independently of the weapon's direct, predicted shot.</summary>
 public sealed class CMUGunDistantSoundSystem : EntitySystem
 {
-    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private CMUCombatReportSystem _reports = default!;
+    [Dependency] private CMGunSystem _guns = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
@@ -22,28 +22,20 @@ public sealed class CMUGunDistantSoundSystem : EntitySystem
         SubscribeLocalEvent<CMUGunDistantSoundComponent, GunShotEvent>(OnShot);
     }
 
+    // Both integrated and removable suppressors shorten the modified shot's audible range.
+    public static bool HasDistantReport(SoundSpecifier? shot) =>
+        shot != null && shot.Params.MaxDistance >= SharedAudioSystem.DefaultSoundRange;
+
     private void OnShot(Entity<CMUGunDistantSoundComponent> ent, ref GunShotEvent args)
     {
         var now = _timing.CurTime;
-        if (now < ent.Comp.NextShot)
+        if (ent.Comp.MaxRange <= ent.Comp.MinRange || now < ent.Comp.NextShot ||
+            !TryComp<GunComponent>(ent, out var gun) ||
+            !HasDistantReport(gun.SoundGunshotModified))
             return;
 
         ent.Comp.NextShot = now + ent.Comp.MinInterval;
-        var position = _transform.GetMapCoordinates(ent);
-        if (position.MapId == MapId.Nullspace || _transform.GetMap(ent.Owner) is not { } map)
-            return;
-
-        var filter = Filter.Empty()
-            .AddInRange(position, ent.Comp.MaxRange)
-            .RemoveInRange(position, ent.Comp.MinRange);
-
-        if (filter.Count == 0)
-            return;
-
-        var audioParams = ent.Comp.Sound.Params
-            .WithReferenceDistance(ent.Comp.MinRange)
-            .WithMaxDistance(ent.Comp.MaxRange);
-
-        _audio.PlayStatic(ent.Comp.Sound, filter, new EntityCoordinates(map, position.Position), true, audioParams);
+        _reports.Gun(_transform.GetMapCoordinates(ent.Owner), _guns.GetReportKind(ent.Owner),
+            ent.Comp.MinRange, ent.Comp.MaxRange, ent.Comp.Sound);
     }
 }

@@ -5,6 +5,8 @@
   description: A carpentry tool, used to drive nails into tough surfaces. Of course, if there isn't anything there, that's just a very sharp nail launching at high velocity...
   suffix: Filled
   components:
+  - type: CMUGunDistantSound # CMU14
+    maxRange: 0
 #cmu edit start: pre-resprite sprites (reverts RMC-14#5979)
   - type: Sprite
     sprite: CMU14/Weapons/SMGs/nailgun_old.rsi

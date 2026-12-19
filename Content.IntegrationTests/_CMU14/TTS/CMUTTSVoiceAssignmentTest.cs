@@ -44,6 +44,20 @@ public sealed class CMUTTSVoiceAssignmentTest : GameTest
     }
 
     [Test]
+    public async Task RetiredCharacterVoicesFallBackToRandom()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var id in new[] { "NECO", "ANGRY_NECO_ARC", "MITA", "MITADREAM", "ZIGGS", "TURRET_FLOOR" })
+            {
+                Assert.That(CMUTTSVoiceSelection.IsSelectable(SProtoMan.Index<TTSVoicePrototype>(id)), Is.False, id);
+                Assert.That(HumanoidCharacterProfile.ValidateTTSVoice(id, SProtoMan),
+                    Is.EqualTo(CMUTTSVoiceSelection.RandomVoice), id);
+            }
+        });
+    }
+
+    [Test]
     public async Task MapInitializationAssignsFemaleVoiceAndPreservesFixedVoices()
     {
         var map = await Pair.CreateTestMap();

@@ -83,8 +83,14 @@ public sealed partial class StencilOverlay : Overlay
         var drawWeather = args.Viewport.Eye is not ScalingViewport.ZEye { Depth: < 0 } ||
                           _config.GetCVar(CMUZLevelsCVars.WeatherLowerLayers);
 
-        if (drawWeather && TryGetWeatherEffectsForPass(args, mapUid, out _weatherSet))
-            DrawWeather(args, _weatherSet);
+        // CMU14 Begin: cloud shadows share the weather roof mask, including in clear weather.
+        if (drawWeather)
+        {
+            var sky = OutdoorSky(mapUid);
+            if (TryGetWeatherEffectsForPass(args, mapUid, out _weatherSet) || sky.Outdoor)
+                DrawWeather(args, _weatherSet, sky);
+        }
+        // CMU14 End
 
         if (_entManager.TryGetComponent<RestrictedRangeComponent>(mapUid, out var restrictedRangeComponent))
             DrawRestrictedRange(args, res, restrictedRangeComponent, invMatrix);
@@ -100,13 +106,14 @@ public sealed partial class StencilOverlay : Overlay
         base.DisposeBehavior();
     }
 
-    private sealed class CachedResources : IDisposable
+    private sealed partial class CachedResources : IDisposable // CMU14
     {
         public IRenderTexture? Blep;
 
         public void Dispose()
         {
             Blep?.Dispose();
+            DisposeWeather(); // CMU14
         }
     }
 

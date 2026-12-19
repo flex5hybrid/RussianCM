@@ -10,7 +10,7 @@ public sealed partial class StencilOverlay
 {
     private void DrawWeather(
         in OverlayDrawArgs args,
-        HashSet<Entity<WeatherStatusEffectComponent, StatusEffectComponent>> weathers)
+        HashSet<Entity<WeatherStatusEffectComponent, StatusEffectComponent>>? weathers, CMU14.PlanetSky.CMUWindSystem.Sky sky) // CMU14
     {
         var worldHandle = args.WorldHandle;
         var worldAABB = args.WorldAABB;
@@ -32,18 +32,26 @@ public sealed partial class StencilOverlay
             tileOffset: tileOffset,
             drawAdditionalMask: DrawWeatherBlockers);
 
-        worldHandle.SetTransform(Matrix3x2.Identity);
-        worldHandle.UseShader(_protoManager.Index(StencilMask).Instance());
-        worldHandle.DrawTextureRect(stencil.Texture, worldBounds);
+        // CMU14 Begin: sample a feathered roof mask for both ambient effects and precipitation.
+        PrepareWeather(args, stencil.Texture);
         var curTime = _timing.RealTime;
+        DrawOutdoor(args, sky);
+        if (weathers == null)
+        {
+            worldHandle.UseShader(null);
+            return;
+        }
 
         foreach (var (uid, weather, status) in weathers)
         {
             var alpha = _weather.GetWeatherPercent((uid, status));
-            var sprite = _sprite.GetFrame(weather.Sprite, curTime);
+            var id = _entManager.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID ?? string.Empty;
+            if (DrawPrecipitation(args, id, alpha, sky))
+                continue;
 
-            // Draw the rain
-            worldHandle.UseShader(_protoManager.Index(StencilDraw).Instance());
+            // Preserve custom effects unrecognised by the colony renderer.
+            var sprite = _sprite.GetFrame(weather.Sprite, curTime);
+            // CMU14 End
             _parallax.DrawParallax(worldHandle,
                 worldAABB,
                 sprite,

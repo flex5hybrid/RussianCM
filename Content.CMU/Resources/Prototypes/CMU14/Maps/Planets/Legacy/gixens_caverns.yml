@@ -4,6 +4,11 @@
   components:
   - type: CMUColonyLanguage
     defaultLanguage: English
+  - type: CMUPlanetSky
+    ambienceSound:
+      path: /Audio/Ambience/Objects/flowing_water_open.ogg
+      params:
+        volume: -20
   - type: RMCPlanetMapPrototype
     votename: "Gixens Caverns"
     mapId: GixensCaverns

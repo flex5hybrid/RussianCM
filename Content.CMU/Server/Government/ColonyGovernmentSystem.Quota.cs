@@ -1,14 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 using System.Linq;
+using Content.Server.GameTicking;
+using Content.Server.Chat.Systems;
+using Content.Server.CMU14.Chat;
+using Content.Shared.CMU14.PlanetSky;
 using Content.Shared.CMU14.Government;
 
 namespace Content.Server.CMU14.Government;
 
 // The quota of the metropolis (see ColonyQuota.cs). A plan in money is set for a time; the mayor pays it into the plan out of the budget; when the sum is paid the metropolis gives a grant that is greater than
-// it, and when the time is out unpaid, what was paid goes back, the budget is fined, and every faction thinks the worse of the city. The next plan comes after a pause. Nothing is announced: the plan, what is
+// it, and when the time is out unpaid, what was paid goes back, the budget is fined, and every faction thinks the worse of the city. The next plan comes after a pause. The new plan is announced. What is
 // paid, the time, and what came of the last plans are in the window of the mayor.
 public sealed partial class ColonyGovernmentSystem
 {
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private ChatSystem _chat = default!;
+
     public const int MaxQuotaLog = 8;
 
     private ColonyQuotaPrototype? QuotaProto()
@@ -26,14 +33,14 @@ public sealed partial class ColonyGovernmentSystem
 
     private void UpdateQuota(ColonyGovernmentComponent comp, TimeSpan now)
     {
-        if (QuotaProto() is not { } proto)
+        if (_ticker.RunLevel != GameRunLevel.InRound || QuotaProto() is not { } proto)
             return;
 
         // The first plan is set after a pause, so that the town has time to fill the budget.
         if (!comp.QuotaStarted)
         {
             comp.QuotaStarted = true;
-            comp.QuotaNext = now + TimeSpan.FromSeconds(proto.PauseSeconds);
+            comp.QuotaNext = CMUColonyClock.NextShift(_ticker.RoundStartTimeSpan, now, proto.PauseSeconds);
         }
 
         if (!comp.QuotaActive)
@@ -44,7 +51,11 @@ public sealed partial class ColonyGovernmentSystem
             comp.QuotaActive = true;
             comp.QuotaAmount = QuotaAmountFor(proto, comp.QuotaLevel);
             comp.QuotaPaid = 0;
-            comp.QuotaDeadline = now + TimeSpan.FromSeconds(proto.DurationSeconds);
+            comp.QuotaDeadline = CMUColonyClock.NextShift(_ticker.RoundStartTimeSpan, now, proto.DurationSeconds);
+            _chat.DispatchFilteredAnnouncement(ColonyAnnouncements.Recipients(),
+                Loc.GetString("cmu-clock-quota", ("amount", comp.QuotaAmount),
+                    ("minutes", (int) Math.Ceiling((comp.QuotaDeadline - now).TotalMinutes))),
+                sender: Loc.GetString("cmu-clock-sender"), playSound: false);
             return;
         }
 
@@ -65,7 +76,7 @@ public sealed partial class ColonyGovernmentSystem
         comp.QuotaLevel = 0;
         comp.QuotaActive = false;
         comp.QuotaPaid = 0;
-        comp.QuotaNext = now + TimeSpan.FromSeconds(proto.PauseSeconds);
+        comp.QuotaNext = CMUColonyClock.NextShift(_ticker.RoundStartTimeSpan, now, proto.PauseSeconds);
     }
 
     private static void AddQuotaLog(ColonyGovernmentComponent comp, string line)
@@ -79,7 +90,8 @@ public sealed partial class ColonyGovernmentSystem
     private void OnPayQuota(Entity<ColonyGovernmentConsoleComponent> console, ref PayQuotaMessage msg)
     {
         var comp = EnsureGovernment().Comp;
-        if (QuotaProto() is not { } proto || !comp.QuotaActive)
+        if (_ticker.RunLevel != GameRunLevel.InRound || QuotaProto() is not { } proto ||
+            !comp.QuotaActive || _timing.CurTime >= comp.QuotaDeadline)
             return;
 
         var pay = Math.Min(msg.Amount, Math.Min(comp.QuotaAmount - comp.QuotaPaid, (int) _budget.GetBudget()));
@@ -102,7 +114,7 @@ public sealed partial class ColonyGovernmentSystem
             comp.QuotaLevel++;
             comp.QuotaActive = false;
             comp.QuotaPaid = 0;
-            comp.QuotaNext = _timing.CurTime + TimeSpan.FromSeconds(proto.PauseSeconds);
+            comp.QuotaNext = CMUColonyClock.NextShift(_ticker.RoundStartTimeSpan, _timing.CurTime, proto.PauseSeconds);
         }
 
         Refresh();

@@ -10,7 +10,7 @@ cmu-contracts-borrower-colony = the colony
 
 cmu-contracts-budget-corporate = Corporate budget: ${$amount}
 cmu-contracts-budget-borrower = Your budget: ${$amount} | Weyland-Yutani budget: ${$corporate}
-cmu-contracts-next-cycle = Next payment cycle in {$time}. Rent and loan instalments fall due then.
+cmu-contracts-next-cycle = Rent and regular loan payments are due at dawn in {$time}.
 cmu-contracts-withdrawal-countdown = WEYLAND-YUTANI WITHDRAWAL IN {$time}
 cmu-contracts-withdrawn = Weyland-Yutani has withdrawn from the colony. Prices are up and payouts are down.
 
@@ -45,10 +45,7 @@ cmu-contracts-loan-active = {$borrower} owes ${$owed} at {$interest}% over {$lef
     [one] cycle
    *[other] cycles
 }.
-cmu-contracts-loan-starting-debt = {$borrower} owes ${$owed} in existing debt at {$interest}%, over {$left} more {$left ->
-    [one] cycle
-   *[other] cycles
-}.
+cmu-contracts-loan-starting-debt = Starting debt · {$borrower} · ${$owed} at {$interest}%. Payments remaining {$left}. Collected every second dawn after round start.
 cmu-contracts-loan-our-turn = {$borrower}: ${$amount} at {$interest}% interest. Your move.
 cmu-contracts-loan-their-turn = {$borrower}: ${$amount} at {$interest}% interest. Waiting for the other side.
 cmu-contracts-amount = Amount
@@ -94,7 +91,7 @@ cmu-contracts-announce-loan-missed = {$borrower} missed a loan payment to Weylan
 }
 cmu-contracts-announce-loan-forced = {$borrower} has missed three loan payments in a row. Weyland-Yutani has collected the ${$amount} instalment by force.
 cmu-contracts-announce-loan-called-paid = Weyland-Yutani has called in its loan. {$borrower} paid the ${$owed} balance.
-cmu-contracts-announce-loan-called-short = Weyland-Yutani has called in its loan. {$borrower} can't pay and now owes ${$owed}, all due next cycle.
+cmu-contracts-announce-loan-called-short = Weyland-Yutani has called in its loan. {$borrower} can't pay and now owes ${$owed}, due in full on the next payment date.
 cmu-contracts-announce-withdrawal-started = Weyland-Yutani has begun withdrawing from the colony. Withdrawal in {$minutes} minutes. All outstanding loans will be called in.
 cmu-contracts-announce-withdrawal-done = Weyland-Yutani has withdrawn from the colony. All outstanding loans have been collected. Colony prices rise and payouts fall by {$percent}%.
 

@@ -106,6 +106,11 @@ public sealed partial class ParticleOnEventSystem : EntitySystem
         }
         foreach (var effect in ent.Comp.Effects)
         {
+            // Keep any other authored emitters alongside the directed exhaust.
+            if (ent.Comp.Reverse && effect.Id == "CMURocketBackblast" &&
+                EntityManager.System<CMU14.PlanetSky.CMUCombatParticleSystem>().Backblast(ent.Owner, args.Angle.ToVec()))
+                continue;
+
             _particles.CreateParticle(effect, coords, direction, ent.Comp.ColorOverride);
         }
     }

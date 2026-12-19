@@ -25,7 +25,7 @@ public sealed partial class CMUZLevelAmbientLightSystem : EntitySystem
     /// <summary>
     ///     Sets the ground map's sky from its planet's <c>daycycleenabled</c> flag, so every floor that follows it cycles
     ///     (or doesn't) together. Map saves often keep the cycle on an upper or lower floor instead of the ground; its
-    ///     timings are moved to the ground. Maps that aren't a planet keep whatever lighting they were saved with.
+    ///     palette follows the colony clock on the ground. Maps that aren't a planet keep whatever lighting they were saved with.
     /// </summary>
     public void ApplyPlanetDayCycle(EntityUid ground, string gameMapId, IEnumerable<EntityUid> floors)
     {
@@ -39,18 +39,26 @@ public sealed partial class CMUZLevelAmbientLightSystem : EntitySystem
         }
 
         EnsureComp<MapLightComponent>(ground);
-        if (HasComp<DayNightCycleComponent>(ground))
+        if (TryComp<DayNightCycleComponent>(ground, out var existing))
+        {
+            existing.ColonyClock = true;
+            existing.CycleDurationMinutes = (float) Content.Shared.CMU14.PlanetSky.CMUColonyClock.Day.TotalMinutes;
+            Dirty(ground, existing);
             return;
+        }
 
         var saved = floors
             .Where(floor => floor != ground)
             .Select(floor => CompOrNull<DayNightCycleComponent>(floor))
             .FirstOrDefault(cycle => cycle != null);
 
-        var cycle = new DayNightCycleComponent();
+        var cycle = new DayNightCycleComponent
+        {
+            ColonyClock = true,
+            CycleDurationMinutes = (float) Content.Shared.CMU14.PlanetSky.CMUColonyClock.Day.TotalMinutes,
+        };
         if (saved != null)
         {
-            cycle.CycleDurationMinutes = saved.CycleDurationMinutes;
             cycle.TimeEntries = saved.TimeEntries.ToList();
         }
 

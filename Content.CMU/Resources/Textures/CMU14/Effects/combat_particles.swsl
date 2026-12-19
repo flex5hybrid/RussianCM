@@ -1,0 +1,97 @@
+// CC0-1.0. Animated density fields for CMU combat particles. UV2 holds normalized age and shape + seed.
+highp float cpHash(highp vec2 p) {
+    highp vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+highp float cpNoise(highp vec2 p) {
+    highp vec2 i = floor(p);
+    highp vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(cpHash(i), cpHash(i + vec2(1.0, 0.0)), f.x),
+        mix(cpHash(i + vec2(0.0, 1.0)), cpHash(i + vec2(1.0)), f.x), f.y);
+}
+
+highp float cpCloud(highp vec2 p) {
+    return cpNoise(p) * 0.57 + cpNoise(p * 2.03 + 3.1) * 0.29 + cpNoise(p * 4.21 - 7.4) * 0.14;
+}
+
+highp vec4 cpRender(highp vec2 uv, highp vec2 data) {
+    highp float age = data.x;
+    highp float code = floor(data.y);
+    highp float seed = fract(data.y) * 1024.0;
+    highp vec2 p = uv * 2.0 - 1.0;
+    highp float r = length(p);
+
+    if (code > 9.5) {
+        highp float core = exp(-r * r * 5.0);
+        return vec4(1.6, 0.22 + core * 0.54, 0.045, core);
+    }
+    if (code > 8.5) {
+        return vec4(vec3(0.88 + 0.28 * p.y), 1.0 - smoothstep(0.58, 1.0, r));
+    }
+    if (code > 7.5) {
+        highp float ash = cpNoise(uv * 8.0 + seed);
+        return vec4(vec3(0.75 + ash * 0.45), 1.0 - smoothstep(0.14, 0.86, r + 0.48 * (ash - 0.5)));
+    }
+    if (code > 6.5) {
+        highp float ring = abs(r - 0.82 + 0.015 * sin(p.x * 17.0 + seed));
+        return vec4(vec3(1.0), (1.0 - smoothstep(0.01, 0.074, ring)) * (1.0 - age));
+    }
+    if (code > 5.5) {
+        highp float a = exp(-r * r * 6.0) + 0.36 * exp(-abs(p.y) * 24.0 - abs(p.x) * 3.5);
+        return vec4(1.6, 1.14, 0.62, min(1.0, a) * (1.0 - age));
+    }
+    if (code > 4.5) {
+        highp float line = exp(-p.x * p.x * 11.0);
+        highp float hot = uv.y * (1.0 - 0.86 * age);
+        return vec4(mix(vec3(1.0, 0.13, 0.012), vec3(1.7, 1.37, 0.64), hot),
+            line * smoothstep(0.0, 0.77, uv.y) * (1.0 - smoothstep(0.81, 1.0, uv.y)));
+    }
+    if (code > 0.5 && code < 1.5) {
+        highp float cut = max(abs(p.x + p.y * 0.23), abs(p.y - 0.12 * p.x));
+        return vec4(vec3(0.69 + step(0.0, p.x + p.y) * 0.53), 1.0 - smoothstep(0.63, 0.85, cut));
+    }
+
+    highp vec2 flow = p * 2.6 + vec2(seed, seed * 0.71 - age * 2.3);
+    highp float n = cpCloud(flow + 0.69 * vec2(p.y, -p.x) * sin(age * 3.0 + r * 3.6));
+    highp float rim = 1.0 - smoothstep(0.75, 1.0, r);
+    if (code < 0.5) {
+        // A low-density fringe disperses as the plume ages. Both lobes reach zero
+        // before the quad boundary, including when a backlit puff crosses a roof.
+        highp float density = smoothstep(-0.09, 0.77, 0.90 - r + 0.93 * (n - 0.5));
+        highp float fringe = (1.0 - smoothstep(0.28, 0.99, r)) * (0.42 + 0.65 * n);
+        highp float opacity = mix(density * rim, fringe, 0.22 + 0.41 * age);
+        return vec4(vec3(0.66 + n * 0.55 + p.y * 0.18), opacity);
+    }
+    if (code < 2.5) {
+        highp float wave = abs(r - 0.85 + (n - 0.5) * 0.096);
+        return vec4(vec3(1.0), (1.0 - smoothstep(0.0, 0.085, wave)) * (1.0 - age) * n);
+    }
+
+    // Flames taper and advect vertically. The fireball cools from its irregular outside edge.
+    highp float body = 0.86 - r + (n - 0.5) * 1.16;
+    if (code < 3.5) {
+        // The vertex carries the fuel colour. Keep the bright root anchored while
+        // two filaments shear apart and thin out towards the tip.
+        highp float bend = (cpNoise(vec2(seed, p.y * 1.9 - age * 3.7)) - 0.5) * (0.16 + 0.62 * uv.y);
+        highp float axis = p.x + bend;
+        highp float fork = abs(abs(axis) - uv.y * 0.22);
+        highp float width = mix(0.54, 0.025, smoothstep(0.14, 1.0, uv.y));
+        highp float plume = width - fork + (n - 0.5) * (0.42 + uv.y * 0.33);
+        highp float mask = smoothstep(-0.09, 0.12, plume) * rim * smoothstep(0.03, 0.23, uv.y);
+        highp float core = smoothstep(0.02, 0.52, plume) * (1.0 - uv.y);
+        return vec4(mix(vec3(0.92, 0.73, 0.68), vec3(1.95, 2.22, 2.74), core),
+            mask * (1.0 - smoothstep(0.63, 1.0, uv.y)));
+    }
+    highp float heat = clamp(body * 1.38 + n * 0.67 - age * 0.81 - p.y * 0.24, 0.0, 1.0);
+    highp vec3 rgb = mix(vec3(0.13, 0.058, 0.028), vec3(1.18, 0.21, 0.01), smoothstep(0.03, 0.41, heat));
+    rgb = mix(rgb, vec3(1.5, 0.75, 0.062), smoothstep(0.39, 0.81, heat));
+    rgb = mix(rgb, vec3(1.8, 1.44, 0.85), smoothstep(0.8, 1.0, heat));
+    return vec4(rgb, rim * smoothstep(0.0, 0.26, body));
+}
+
+void fragment() {
+    COLOR = cpRender(UV, UV2);
+}

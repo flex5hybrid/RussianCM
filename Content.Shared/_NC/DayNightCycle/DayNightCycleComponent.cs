@@ -10,6 +10,9 @@ namespace Content.Shared._NC14.DayNightCycle
         [DataField("cycleDuration")]
         public float CycleDurationMinutes { get; set; } = 45f; // Default cycle duration is 45 minutes
 
+        [AutoNetworkedField] // CMU14: only the main colony follows the round clock.
+        public bool ColonyClock { get; set; }
+
         [DataField("timeEntries")]
         public List<TimeEntry> TimeEntries { get; set; } = new()
         {

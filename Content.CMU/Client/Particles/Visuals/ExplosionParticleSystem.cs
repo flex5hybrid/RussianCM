@@ -45,8 +45,19 @@ public sealed partial class ExplosionParticleSystem : EntitySystem
 
     private void OnExplosionStartup(Entity<ExplosionVisualsComponent> ent, ref ComponentStartup args)
     {
-        if (!_prototype.TryIndex<ExplosionPrototype>(ent.Comp.ExplosionType, out var type) ||
-            (ent.Comp.CMUParticlesOverride ?? type.Particles) is not { } particlesId ||
+        if (!_prototype.TryIndex<ExplosionPrototype>(ent.Comp.ExplosionType, out var type))
+            return;
+
+        // One owner for the startup event. Preserve explicitly authored directional and special effects.
+        if (ent.Comp.CMUParticlesOverride == null && type.Particles?.Id is null or "CMUExplosionParticlesDefault")
+        {
+            if (!_particles.ParticlesOff && ent.Comp.Intensity.Count != 0 &&
+                (ent.Comp.CMUStartTime <= TimeSpan.Zero || _timing.LastRealTime() - ent.Comp.CMUStartTime <= MaxAge))
+                EntityManager.System<CMU14.PlanetSky.CMUCombatParticleSystem>().Explosion(ent);
+            return;
+        }
+
+        if ((ent.Comp.CMUParticlesOverride ?? type.Particles) is not { } particlesId ||
             !particlesId.TryGet(out var particles, _prototype, _compFactory) ||
             ent.Comp.Intensity.Count == 0)
         {

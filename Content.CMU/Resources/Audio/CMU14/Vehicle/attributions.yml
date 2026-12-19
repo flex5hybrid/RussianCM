@@ -1,0 +1,4 @@
+- files: ["hull.ogg", "diesel.ogg", "tracks.ogg", "ignition.ogg", "stop.ogg", "knock.ogg", "spall.ogg", "concussion.ogg"]
+  license: "CC0-1.0"
+  copyright: "RussianCM. Procedural engine, hull and track synthesis. Impact edits use the project's CC0 plate0, plate1 and buried0."
+  source: "https://github.com/Russian-Colonial-Marines/RussianCM"

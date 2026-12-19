@@ -18,7 +18,6 @@ public sealed partial class CMUParticleEffectEventSystem : EntitySystem
 
     private static readonly ProtoId<ParticleEffectPrototype> ImpactSmoke = "CMUImpactSmoke";
     private static readonly ProtoId<ParticleEffectPrototype> ImpactFlash = "CMUImpactFlash";
-    // CMU: hits only throw a few small blood flecks; RMC also drew two bursts of smoke-blob blood
     private static readonly ProtoId<ParticleEffectPrototype> BloodSpray = "CMUParticleBloodSplatterSpray";
 
     private readonly Dictionary<NetEntity, List<ActiveEmitter>> _bySource = new();
