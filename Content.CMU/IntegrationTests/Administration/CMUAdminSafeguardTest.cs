@@ -51,7 +51,7 @@ public sealed class CMUAdminSafeguardTest : GameTest
                 Assert.That(SEntMan.HasComponent<InjectorComponent>(tool), Is.False);
                 Assert.That(SEntMan.HasComponent<HyposprayComponent>(tool), Is.False);
                 Assert.That(SEntMan.HasComponent<SolutionManagerComponent>(tool), Is.False);
-                Assert.That(SEntMan.GetComponent<MetaDataComponent>(tool).EntityDescription, Does.Contain("living"));
+                Assert.That(SEntMan.GetComponent<MetaDataComponent>(tool).EntityDescription, Does.Contain(Loc.GetString("rumc-experiment-living-subject"))); // RuMC edit
                 Assert.That(experiments.TryApply((tool, comp), user, item), Is.False);
                 Assert.That(experiments.TryApply((tool, comp), user, target), Is.True);
                 Assert.That(experiments.TryApply((tool, comp), user, other), Is.False);

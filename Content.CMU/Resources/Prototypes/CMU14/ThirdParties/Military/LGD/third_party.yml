@@ -381,6 +381,10 @@
     back: RMCSatchelSPPMedic
     pocket1: RMCPouchMedkitFillSPP
     pocket2: AU14PouchMedicalFilled
+  # RuMC edit start
+  storage:
+    belt: []
+  # RuMC edit end
 
 - type: job
   parent: CMJobBase
@@ -585,6 +589,10 @@
     back: RMCSatchelSPPMedic
     pocket1: RMCPouchMedkitFillSPP
     pocket2: AU14PouchMedicalFilled
+  # RuMC edit start
+  storage:
+    belt: []
+  # RuMC edit end
 
 - type: job
   parent: CMJobBase
